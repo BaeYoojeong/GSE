@@ -44,7 +44,7 @@ namespace Ashen
         case Nature::Giver:
             return L"나누는 사람";
         case Nature::Cautious:
-            return L"불씨를 찾는 사람";
+            return L"별빛 분수를 찾는 사람";
         default:
             return L"길을 걷는 사람";
         }
@@ -175,7 +175,7 @@ namespace Ashen
             Region& region = regions[actor->chunk];
             choiceMade = region.lastTalkLife == life.id;
             dialogue = region.lit ? L"“불이 켜져 있으니, 오늘 밤은 버틸 수 있겠어요.”"
-                                  : L"“물자 셋이면 저 불씨를 되살릴 수 있어요.”";
+                                  : L"“물자 셋이면 저 별빛 분수를 되살릴 수 있어요.”";
             dialogue += region.aid > 0 ? L"\n“당신들이 나누어 준 것을 기억하고 있어요.”"
                                        : L"\n“새 생명들은 떠난 사람의 습관을 닮는다고 하더군요.”";
             dialogue += L"\n앞으로 어떤 마음으로 살아가고 싶나요?";

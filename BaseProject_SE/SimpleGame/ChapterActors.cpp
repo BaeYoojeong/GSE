@@ -26,7 +26,7 @@ namespace Ashen
         case ChapterTwo::Stage::Complete:
             return L"E 복구한 종탑 · 다음 삶의 거점으로 지정";
         default:
-            return L"E 옛 수도원의 종탑 · Q 원정 목표";
+            return L"E 달빛 성소의 종탑 · Q 원정 목표";
         }
     }
 
@@ -69,11 +69,7 @@ namespace Ashen
             if (DistanceSquared(player, impact) <= remainingRange * remainingRange && game.immunity <= 0 &&
                 game.ClearPath(impact, player))
             {
-                game.health = (std::max)(0.0f, game.health - (std::max)(18.0f, game.MaxHealth() *
-                                                                                   (enraged ? .18f : .13f)));
-                game.immunity = .75f;
-                game.hero->flash = .35f;
-                game.dirty = true;
+                game.ReceiveDamage((std::max)(18.f, game.MaxHealth() * (enraged ? .18f : .13f)), false, .75f);
                 RenderProfiler::Event("chapter_boss_hit", "pattern=" + std::to_string(variant));
             }
             return;

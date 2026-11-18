@@ -1,3 +1,5 @@
+#include "WandPose.h"
+#include <cctype>
 #include "GltfModel.h"
 #include "GltfMath.h"
 #include <algorithm>
@@ -80,6 +82,74 @@ namespace GltfModel
             }
         }
 
+        struct WandRig
+        {
+            int upper = -1, forearm = -1, hand = -1;
+        };
+
+        WandRig FindWandRig(const Model& model)
+        {
+            WandRig rig;
+            for (unsigned i = 0; i < model.nodes.size(); ++i)
+            {
+                std::string name;
+                for (unsigned char c : model.nodes[i].name)
+                {
+                    if (std::isalnum(c))
+                    {
+                        name += static_cast<char>(std::tolower(c));
+                    }
+                }
+                if (name == "upperarml" || name == "leftarm" || name == "mixamorigleftarm")
+                {
+                    rig.upper = static_cast<int>(i);
+                }
+                if (name == "forearml" || name == "leftforearm" || name == "mixamorigleftforearm")
+                {
+                    rig.forearm = static_cast<int>(i);
+                }
+                if (name == "handl" || name == "lefthand" || name == "mixamoriglefthand")
+                {
+                    rig.hand = static_cast<int>(i);
+                }
+            }
+            return rig;
+        }
+
+        Rotation TwistX(Rotation rotation, float angle)
+        {
+            const float sine = std::sin(angle * .5f), cosine = std::cos(angle * .5f);
+            return Normalize(
+                {rotation[0] * cosine + rotation[3] * sine, rotation[1] * cosine + rotation[2] * sine,
+                 rotation[2] * cosine - rotation[1] * sine, rotation[3] * cosine - rotation[0] * sine});
+        }
+
+        bool InverseAffine(const Matrix& m, Matrix& out)
+        {
+            const float a = m[0], b = m[4], c = m[8], d = m[1], e = m[5], f = m[9], g = m[2], h = m[6],
+                        i = m[10];
+            const float det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+            if (!std::isfinite(det) || std::fabs(det) < .0000001f)
+            {
+                return false;
+            }
+            out = Identity();
+            out[0] = (e * i - f * h) / det;
+            out[4] = (c * h - b * i) / det;
+            out[8] = (b * f - c * e) / det;
+            out[1] = (f * g - d * i) / det;
+            out[5] = (a * i - c * g) / det;
+            out[9] = (c * d - a * f) / det;
+            out[2] = (d * h - e * g) / det;
+            out[6] = (b * g - a * h) / det;
+            out[10] = (a * e - b * d) / det;
+            for (unsigned row = 0; row < 3; ++row)
+            {
+                out[12 + row] = -(out[row] * m[12] + out[4 + row] * m[13] + out[8 + row] * m[14]);
+            }
+            return true;
+        }
+
         std::vector<Matrix> Globals(const Model& model, const Pose& request)
         {
             std::vector<Transform> pose;
@@ -119,6 +189,18 @@ namespace GltfModel
                     {
                         pose[i].rotation = model.nodes[i].bind.rotation;
                     }
+                }
+            }
+            if (request.wandCarry && request.wandCastFrame > 0)
+            {
+                const auto rig = FindWandRig(model);
+                if (rig.upper >= 0 && rig.forearm >= 0)
+                {
+                    pose[rig.upper].rotation = TwistX(
+                        pose[rig.upper].rotation, Ashen::WandAnimation::UpperAngle(request.wandCastFrame));
+                    pose[rig.forearm].rotation =
+                        TwistX(pose[rig.forearm].rotation,
+                               Ashen::WandAnimation::ForearmAngle(request.wandCastFrame));
                 }
             }
             std::vector<Matrix> global(model.nodes.size());
@@ -202,6 +284,13 @@ namespace GltfModel
             }
             primitive.restBoundsValid = !primitive.vertices.empty();
         }
+    }
+
+    bool SupportsWandRig(const Model& model)
+    {
+        const auto rig = FindWandRig(model);
+        return rig.upper >= 0 && rig.forearm >= 0 && !model.nodes[rig.upper].matrixOnly &&
+               !model.nodes[rig.forearm].matrixOnly;
     }
 
     bool Project(const Model& model, const Pose& pose, const Projection& projection,
@@ -315,6 +404,58 @@ namespace GltfModel
                 triangle.emission = primitive.emission;
                 triangle.twoSided = primitive.doubleSided;
                 triangles.push_back(triangle);
+            }
+        }
+        if (pose.wandCarry && projection.heldWand >= 0 && SupportsWandRig(model))
+        {
+            const auto rig = FindWandRig(model);
+            const unsigned joint = static_cast<unsigned>(rig.hand >= 0 ? rig.hand : rig.forearm);
+            const auto bind = Globals(model, {});
+            Matrix inverse;
+            if (InverseAffine(bind[joint], inverse))
+            {
+                float length = 0;
+                for (float value : model.nodes[rig.forearm].bind.translation)
+                {
+                    length += value * value;
+                }
+                length = std::sqrt(length) * .78f;
+                const Vector grip = Point(bind[joint], {0, rig.hand >= 0 ? 0.f : length * .94f, 0});
+                const Ashen::WandAnimation::Pose canonical = {{}, {}, {0, 0, 0}, {0, 0, 1}};
+                const auto faces = Ashen::WandAnimation::Geometry(
+                    static_cast<Ashen::ItemId>(projection.heldWand), canonical, projection.wandGlove);
+                for (const auto& face : faces)
+                {
+                    std::array<Vector, 4> corners;
+                    for (unsigned corner = 0; corner < 4; ++corner)
+                    {
+                        const auto& v = face.points[corner];
+                        const Vector offset = {grip[0] + v.x / scale, grip[1] + v.z / scale,
+                                               grip[2] - v.y / scale};
+                        const auto value = Point(global[joint], Point(inverse, offset));
+                        const float x = (value[0] - centerX) * scale, y = -(value[2] - centerZ) * scale;
+                        corners[corner] = {cosine * x - sine * y, sine * x + cosine * y,
+                                           (value[1] - low[1]) * scale};
+                    }
+                    for (unsigned triangleIndex = 0; triangleIndex < 2; ++triangleIndex)
+                    {
+                        Triangle triangle;
+                        triangle.points = {corners[0], corners[triangleIndex ? 2 : 1],
+                                           corners[triangleIndex ? 3 : 2]};
+                        triangle.color = face.color;
+                        triangle.twoSided = true;
+                        triangle.depth = 0;
+                        for (unsigned c = 0; c < 3; ++c)
+                        {
+                            triangle.emission[c] = face.color[c] * (face.emission - 1);
+                        }
+                        for (const auto& point : triangle.points)
+                        {
+                            triangle.depth += point[0] + point[1] + 2 * point[2];
+                        }
+                        triangles.push_back(triangle);
+                    }
+                }
             }
         }
         std::stable_sort(triangles.begin(), triangles.end(),

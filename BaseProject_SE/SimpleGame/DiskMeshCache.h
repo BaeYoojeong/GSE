@@ -5,7 +5,7 @@
 namespace DiskMeshCache
 {
     // Bump when model generation or camera-dependent baked geometry changes.
-    constexpr std::uint32_t GeometryRevision = 3;
+    constexpr std::uint32_t GeometryRevision = 6;
     void Initialize();
     void Poll();
     void Shutdown();

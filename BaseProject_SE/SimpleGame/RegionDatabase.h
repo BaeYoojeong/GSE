@@ -15,8 +15,10 @@ namespace Ashen
         RegionDatabase(const RegionDatabase&) = delete;
         RegionDatabase& operator=(const RegionDatabase&) = delete;
         bool Open(const std::wstring& path);
+        static bool ContainsCore(const std::wstring& path);
         void Close();
         bool Backup(const std::wstring& path);
+        bool Reset();
 
         bool IsOpen() const
         {

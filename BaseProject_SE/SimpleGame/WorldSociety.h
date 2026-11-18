@@ -3,6 +3,7 @@
 #include "WorldTypes.h"
 #include "TownWorld.h"
 #include "ItemCatalog.h"
+#include "CombatEffects.h"
 #include <array>
 #include <cstddef>
 #include <deque>
@@ -70,6 +71,15 @@ namespace Ashen
         std::array<TownNews, TownWorld::Count> reports;
     };
 
+    constexpr std::uint64_t FixedVendorBase = 1ull << 63;
+    constexpr unsigned FixedVendorCount = TownWorld::Count * 2;
+
+    struct VendorAccount
+    {
+        int coins = 200;
+        int goods = 30;
+    };
+
     struct CitizenRecord
     {
         std::uint64_t id = 0;
@@ -85,6 +95,8 @@ namespace Ashen
         int coins = 24;
         int goods = 2;
         int insight = 0;
+        std::array<ItemId, ArmorSlotCount> outfit = {ItemId::Count, ItemId::Count, ItemId::Count,
+                                                     ItemId::Count, ItemId::Count};
         float actionTimer = 0;
         float attackTimer = 0;
         float hostileSeconds = 0;
@@ -106,6 +118,10 @@ namespace Ashen
         // Derived decision diagnostics, not authoritative save data.
         float decisionTimer = 0;
         float intentionAge = 0;
+        float huntStallSeconds = 0;
+        float huntBestDistance = 1e20f;
+        int huntAvoidSlot = -1;
+        float huntAvoidSeconds = 0;
         int quarrySlot = -1;
         Activity goalActivity = Activity::Dead;
         Vec2 activityGoal = {};
@@ -114,6 +130,7 @@ namespace Ashen
         float attackVisualSeconds = 0;
         Vec2 attackVisualTarget = {};
         float hitVisualSeconds = 0;
+        CombatEffects effects;
         unsigned journey = 0;
         unsigned huntingTrip = 0;
         float travelCommitSeconds = 0;
@@ -208,9 +225,18 @@ namespace Ashen
         bool Read(std::istream& in, std::uint64_t currentLife);
         void Write(std::ostream& out) const;
         bool DamageCitizen(Game& game, std::uint64_t id, float damage);
+        bool DamageByMonster(Game& game, std::uint64_t id, float damage, bool poison = false,
+                             bool hitReaction = true);
         bool DamageQuarry(Game& game, ChunkKey village, int slot, float damage);
         bool Trade(Game& game, std::uint64_t id, bool buy);
         bool PurchaseItem(Game& game, std::uint64_t id, ItemId item);
+        std::array<VendorAccount, FixedVendorCount> vendors;
+        bool MerchantAvailable(std::uint64_t id) const;
+        bool MerchantAccount(std::uint64_t id, int*& coins, int*& goods, ChunkKey& village);
+        bool CanBuyClothes(const CitizenRecord& npc) const;
+        bool BuyClothes(Game& game, CitizenRecord& npc);
+        bool ReadEquipment(std::istream& in);
+        void WriteEquipment(std::ostream& out) const;
         bool SellSupplies(Game& game, std::uint64_t id);
         static constexpr unsigned MarketVisitorLimit = 3;
         unsigned MarketVisitors(ChunkKey village, unsigned site, std::uint64_t exclude = 0) const;
@@ -306,8 +332,9 @@ namespace Ashen
         bool PlaceQuarry(Game& game, HuntingGround& ground, bool respawn);
         void ReportSpacing(Game& game) const;
         bool Exchange(CitizenRecord& seller, CitizenRecord& buyer, int price);
-        bool DefendAgainstMonsters(Game& game, CitizenRecord& npc);
+        bool DefendAgainstMonsters(Game& game, CitizenRecord& npc, float dt);
         void ShowAttack(CitizenRecord& npc, Vec2 target);
+        void Hunt(Game& game, CitizenRecord& npc, float dt);
         void SyncActors(Game& game);
         static float CitizenDamage(const CitizenRecord& npc);
         static float CitizenCooldown(const CitizenRecord& npc);

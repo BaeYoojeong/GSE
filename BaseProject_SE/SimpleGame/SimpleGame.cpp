@@ -30,7 +30,7 @@ namespace
     struct WindowState
     {
         bool focused = false, iconified = false, resized = true;
-        int width = 1120, height = 784;
+        int width = 1280, height = 720;
         unsigned resizeEvents = 0;
         unsigned long long renderedFrames = 0;
     };
@@ -117,7 +117,7 @@ namespace
             WorldScene::Key(']', down);
             return;
         }
-        if (key >= GLFW_KEY_F1 && key <= GLFW_KEY_F10)
+        if (key >= GLFW_KEY_F1 && key <= GLFW_KEY_F12)
         {
             WorldScene::Arrow(static_cast<Special>(static_cast<int>(Special::F1) + key - GLFW_KEY_F1), down);
             return;
@@ -173,10 +173,8 @@ namespace
     void Cursor(GLFWwindow* window, double, double)
     {
         Ashen::Vec2 point;
-        if (CursorPoint(window, point))
-        {
-            WorldScene::PointerMove(point.x, point.y);
-        }
+        const bool valid = CursorPoint(window, point);
+        WorldScene::PointerMove(point.x, point.y, valid);
     }
 
     void Scroll(GLFWwindow* window, double, double steps)
@@ -213,6 +211,10 @@ namespace
         {
             glfwPollEvents();
         }
+        if (WorldScene::WantsClose())
+        {
+            glfwSetWindowShouldClose(window, GLFW_TRUE);
+        }
         if (glfwWindowShouldClose(window))
         {
             return false;
@@ -231,6 +233,11 @@ namespace
         {
             WorldScene::Update(static_cast<float>((std::max)(0., now - lastUpdate)));
             lastUpdate = now;
+        }
+        if (WorldScene::WantsClose())
+        {
+            glfwSetWindowShouldClose(window, GLFW_TRUE);
+            return false;
         }
         if (!drawable)
         {
@@ -326,7 +333,7 @@ namespace
         check(!WorldScene::InspectInput().sprint && State(window).iconified, "iconify_callback_clears_input");
         Iconify(window, GLFW_FALSE);
         const auto prior = State(window).resizeEvents;
-        glfwSetWindowSize(window, 1000, 700);
+        glfwSetWindowSize(window, 1280, 720);
         glfwPollEvents();
         int width = 0, height = 0;
         glfwGetFramebufferSize(window, &width, &height);
@@ -434,7 +441,7 @@ namespace
         glfwWindowHint(GLFW_SRGB_CAPABLE, GLFW_FALSE);
         glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_FALSE);
         glfwWindowHint(GLFW_VISIBLE, benchmark.enabled ? GLFW_FALSE : GLFW_TRUE);
-        lifetime.window = glfwCreateWindow(1120, 784, "Ashen Inheritance - Living World", nullptr, nullptr);
+        lifetime.window = glfwCreateWindow(1280, 720, u8"마법소녀 겜도카 겜기카", nullptr, nullptr);
         if (!lifetime.window)
         {
             return 1;
@@ -484,7 +491,7 @@ namespace
             return FrameworkBenchmark::Run(
                 benchmark, "GLFW", [] { glfwPollEvents(); }, [&] { glfwSwapBuffers(window); });
         }
-        std::cout << "Ashen Inheritance | GLFW | Arrows: move | C: run | Space: attack | E: interact/trade | "
+        std::cout << "Gemdoka Gemgika | GLFW | Arrows: move | C: run | Space: attack | E: interact/trade | "
                      "I: inventory | M: map\n"
                      "E: interact/trade | G: share | I: inventory | H: potion | P: PK | V: residents | M: "
                      "map | Q: quest\n"

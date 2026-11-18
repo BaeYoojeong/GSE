@@ -16,7 +16,14 @@ namespace ChapterGeometry
     {
         if (!BlenderAssets::Append(enraged ? "keeper_enraged" : "keeper_dark", vertices))
         {
-            AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::Enemy, 0, 3, false, enraged);
+            const auto start = vertices.size();
+            AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::EnemyHexer, 0, 3, false,
+                                     enraged);
+            for (auto i = start; i < vertices.size(); ++i)
+            {
+                vertices[i].x *= 1.45f;
+                vertices[i].y *= 1.45f;
+            }
         }
     }
 
@@ -24,13 +31,8 @@ namespace ChapterGeometry
     {
         if (!BlenderAssets::Append("cottage_" + std::to_string(style % 4), vertices))
         {
-            const auto start = vertices.size();
-            AshenGeometry::Building(vertices, false, true, style % 4);
-            for (auto i = start; i < vertices.size(); ++i)
-            {
-                vertices[i].x *= .55f;
-                vertices[i].y *= .55f;
-            }
+            // Keep the smaller footprint, but preserve house height relative to the chibi inhabitants.
+            AshenGeometry::Building(vertices, false, true, style % 4, .55f);
         }
     }
 } // namespace ChapterGeometry

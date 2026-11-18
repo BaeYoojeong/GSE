@@ -224,7 +224,8 @@ namespace Ashen
         std::map<ChunkKey, ActorId> chunks;
         std::vector<ActorSample> actors;
         Location player;
-        bool initialized = false, dead = false, pkEnabled = false, healthy = true, hasWorker = false;
+        bool initialized = false, dead = false, paused = false, pkEnabled = false, healthy = true,
+             hasWorker = false;
         std::uint64_t stored = 0, sequence = 0;
         std::string sessionId;
         FarSimulation::Statistics worker;
@@ -395,6 +396,7 @@ namespace Ashen
             sample->player = game.Absolute(game.hero->position);
             sample->initialized = game.initialized;
             sample->dead = game.Dead();
+            sample->paused = game.Paused();
             sample->pkEnabled = game.pkEnabled;
             sample->healthy = game.StorageHealthy();
             sample->stored = game.StoredRegionCount();
@@ -558,6 +560,7 @@ namespace Ashen
         json.Object("game");
         json.Boolean("running", game.initialized);
         json.Boolean("player_dead", game.Dead());
+        json.Boolean("paused", game.paused);
         json.Boolean("pk_enabled", game.pkEnabled);
         json.EndObject();
         json.Object("world_streaming");
@@ -590,6 +593,7 @@ namespace Ashen
         json.Number("quarry_slots", society.hunting.size());
         json.Number("ordinary_monster_alive_known", ordinaryAlive);
         json.Number("ordinary_monster_loaded", ordinaryLoaded);
+        json.Number("fixed_vendor_total", FixedVendorCount);
         json.Number("loaded_chunks", game.chunks.size());
         json.Number("known_chunks", knownChunks.size());
         json.Number("trades", society.trades);
@@ -882,6 +886,21 @@ namespace Ashen
             json.String("deaths", std::to_string(npc.deaths));
             json.String("target", std::to_string(npc.target));
             json.Number("quarry_slot", npc.quarrySlot);
+            json.Number("hunt_stall_seconds", npc.huntStallSeconds);
+            json.Number("hunt_avoid_slot", npc.huntAvoidSlot);
+            json.Number("hunt_avoid_seconds", npc.huntAvoidSeconds);
+            json.Number("attack_cooldown", npc.attackTimer);
+            json.Boolean("attacking", npc.attackVisualSeconds > 0);
+            json.Number("hurt_seconds", npc.effects.HitRemaining());
+            json.Number("movement_scale", npc.effects.MovementScale());
+            json.Number("poison_seconds", npc.effects.PoisonRemaining());
+            json.Number("armor_defense", OutfitDefense(npc.outfit));
+            json.Array("armor_slots");
+            for (auto id : npc.outfit)
+            {
+                json.Number(nullptr, static_cast<unsigned>(id));
+            }
+            json.EndArray();
             json.Object("scores");
             for (unsigned i = 0; i < npc.decisionScores.size(); ++i)
             {

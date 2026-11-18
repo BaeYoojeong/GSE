@@ -14,7 +14,14 @@ namespace AshenRenderer
     void Shutdown();
     void Resize(int width, int height);
     void World(const Ashen::Game& game);
+    void BeginUiFrame();
+    void Window(float x, float y, float width, float height);
     void EndFrame();
+    Ashen::Vec2 TextSize(const std::wstring& text, int size = 18);
+    void CenteredText(float x, float y, float width, const std::wstring& text, int size = 18,
+                      Color color = {1.f, .94f, .85f, 1});
+    void PlayerPreview(const Ashen::Game& game, float centerX, float baseline, float scale);
+    void WeaponPreview(Ashen::ItemId item, float centerX, float baseline, float scale);
     unsigned CreateImage(int width, int height, const std::vector<unsigned char>& rgba);
     void DeleteImage(unsigned texture);
     void Image(float x, float y, float width, float height, unsigned texture);
@@ -22,5 +29,5 @@ namespace AshenRenderer
     void Clip(float x, float y, float width, float height);
     void EndClip();
     void Panel(float x, float y, float width, float height, Color color);
-    void Text(float x, float y, const std::wstring& text, int size = 18, Color color = {.86f, .84f, .75f, 1});
+    void Text(float x, float y, const std::wstring& text, int size = 18, Color color = {1.f, .94f, .85f, 1});
 } // namespace AshenRenderer

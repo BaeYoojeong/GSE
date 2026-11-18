@@ -1,5 +1,6 @@
 #include "WorldActor.h"
 #include "DarkAgeGame.h"
+#include "Facing.h"
 #include <algorithm>
 #include <cmath>
 
@@ -12,6 +13,11 @@ namespace Ashen
 
     void WorldActor::Update(float seconds)
     {
+        if (game.Paused())
+        {
+            return;
+        }
+
         struct AnimationStep
         {
             WorldActor& actor;
@@ -27,6 +33,7 @@ namespace Ashen
         moving = false;
         flash = (std::max)(0.0f, flash - seconds);
         cooldown = (std::max)(0.0f, cooldown - seconds);
+        combatSearchTimer = (std::max)(0.f, combatSearchTimer - seconds);
 
         if (game.Dead() && kind != Kind::Citizen && kind != Kind::Quarry)
         {
@@ -71,22 +78,7 @@ namespace Ashen
 
     void WorldActor::FaceDirection(Vec2 worldDirection)
     {
-        if (worldDirection.x * worldDirection.x + worldDirection.y * worldDirection.y < .000001f)
-        {
-            return;
-        }
-
-        const Vec2 screen = {CameraCos * worldDirection.x - CameraSin * worldDirection.y,
-                             CameraDepth * (CameraSin * worldDirection.x + CameraCos * worldDirection.y)};
-
-        if (std::fabs(screen.x) > std::fabs(screen.y))
-        {
-            facing = screen.x < 0 ? 0 : 2;
-        }
-        else
-        {
-            facing = screen.y < 0 ? 1 : 3;
-        }
+        facing = Facing::FromWorld(worldDirection, facing);
     }
 
     void WorldActor::OnUpdate(float seconds)

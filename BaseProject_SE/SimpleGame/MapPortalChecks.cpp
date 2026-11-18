@@ -86,6 +86,9 @@ namespace Ashen
         bool found = false;
         require(legacy.Open(database.wstring()) && legacy.ReadCore(core, found) && found,
                 "v7_migration_fixture_opens");
+        const auto gear = core.find("GEAR_ECONOMY_V1 ");
+        require(gear != std::string::npos, "equipment_section_exists_before_legacy_fixture_conversion");
+        core.erase(gear, core.find('\n', gear) + 1 - gear);
         core.replace(0, std::string("ASHEN_WORLD_V8").size(), "ASHEN_WORLD_V7");
         const auto start = core.find("WAYPOINTS_V1 ");
         require(start != std::string::npos, "v8_has_waypoint_section");

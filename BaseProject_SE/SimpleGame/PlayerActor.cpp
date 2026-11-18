@@ -14,9 +14,12 @@ namespace Ashen
         Game& game = Owner();
         if (game.inputBlocked || !game.dialogue.empty())
         {
+            CancelCasting();
             return;
         }
-        sprinting = game.sprint;
+        const auto& effects = game.PlayerEffects();
+        const float movement = effects.MovementScale();
+        sprinting = game.sprint && effects.HitRemaining() <= 0;
         Vec2 direction = {static_cast<float>(game.arrows[2]) - static_cast<float>(game.arrows[0]),
                           static_cast<float>(game.arrows[3]) - static_cast<float>(game.arrows[1])};
         Vec2 delta = ScreenToGround(direction);
@@ -25,19 +28,24 @@ namespace Ashen
 
         if (length > 0)
         {
-            facing = direction.y < 0 ? 1 : (direction.y > 0 ? 3 : (direction.x < 0 ? 0 : 2));
-            game.Move(*this,
-                      {delta.x / length * seconds * TownWorld::PlayerSpeed * (sprinting ? 1.45f : 1.f),
-                       delta.y / length * seconds * TownWorld::PlayerSpeed * (sprinting ? 1.45f : 1.f)});
+            const float speed = TownWorld::PlayerSpeed * (sprinting ? 1.45f : 1.f) * movement;
+            game.Move(*this, {delta.x / length * seconds * speed, delta.y / length * seconds * speed});
         }
 
         float travelled = std::sqrt(DistanceSquared(position, previous));
         moving = travelled > .01f;
+        if (moving && castRemaining <= 0)
+        {
+            // Use actual displacement so wall sliding and diagonals face the movement that occurred.
+            FaceDirection({position.x - previous.x, position.y - previous.y});
+        }
+        walkCycle = std::fmod(walkCycle + travelled / 21.f, 4.f);
         game.life.distance += travelled;
         game.dirty = game.dirty || moving;
         game.Rebase();
+        game.AdvanceCasting(seconds);
 
-        if (game.attack && game.attackTimer <= 0)
+        if (game.attack && game.attackTimer <= 0 && !effects.Flinching() && castRemaining <= 0)
         {
             game.Attack();
         }

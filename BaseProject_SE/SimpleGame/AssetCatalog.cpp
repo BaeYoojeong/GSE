@@ -695,6 +695,15 @@ namespace AssetCatalog
             return result;
         }
         entry.lastUse = ++counter;
+        if (request.wandCarry && !GltfModel::SupportsWandRig(*entry.model))
+        {
+            const auto warning = request.asset + ":wand_rig_missing";
+            if (warned.insert(warning).second)
+            {
+                RenderProfiler::Event("asset_wand_fallback", warning);
+            }
+            return {};
+        }
         result.model = entry.model;
         result.pose.clip = GltfModel::FindClip(*entry.model, request.clip);
         if (result.pose.clip < 0 && !entry.model->clips.empty())
@@ -739,6 +748,11 @@ namespace AssetCatalog
         }
         result.pose.suppressRootRotation = request.suppressRootRotation;
         result.pose.rootBone = config.rules.rootBone;
+        result.pose.wandCarry = request.wandCarry;
+        result.pose.wandCastFrame = request.wandCastFrame;
+        result.projection.heldWand = request.wandCarry ? static_cast<int>(request.wandItem) : -1;
+        result.projection.wandGlove = request.wandGlove;
+        result.animated = result.animated || request.wandCarry;
         result.projection.unitsPerMeter = config.scale;
         result.projection.yawRadians = request.yawRadians;
         result.projection.maximumFootprint = request.maximumFootprint;
@@ -773,21 +787,23 @@ namespace AssetCatalog
             }
         }
         const auto revision = entry.model->revision;
-        result.key = {0x474C5446,
-                      static_cast<std::uint32_t>(revision),
-                      static_cast<std::uint32_t>(revision >> 32),
-                      Hash(request.asset),
-                      Hash(selection),
-                      static_cast<std::uint32_t>(result.pose.clip + 1),
-                      frame,
-                      Bits(request.yawRadians),
-                      Bits(request.maximumFootprint),
-                      Hash("projection_v3:" + std::to_string(config.scale) + ":" +
-                           std::to_string(config.poseFps) + ":" + std::to_string(result.pose.previousClip) +
-                           ":" + std::to_string(result.pose.previousSeconds) + ":" +
-                           std::to_string(result.pose.blend) + ":" + std::to_string(request.loop) + ":" +
-                           std::to_string(request.previousLoop) + ":" +
-                           std::to_string(request.suppressRootRotation) + ":" + config.rules.rootBone)};
+        result.key = {
+            0x474C5446,
+            static_cast<std::uint32_t>(revision),
+            static_cast<std::uint32_t>(revision >> 32),
+            Hash(request.asset),
+            Hash(selection),
+            static_cast<std::uint32_t>(result.pose.clip + 1),
+            frame,
+            Bits(request.yawRadians),
+            Bits(request.maximumFootprint),
+            Hash("projection_v4:" + std::to_string(config.scale) + ":" + std::to_string(config.poseFps) +
+                 ":" + std::to_string(result.pose.previousClip) + ":" +
+                 std::to_string(result.pose.previousSeconds) + ":" + std::to_string(result.pose.blend) + ":" +
+                 std::to_string(request.loop) + ":" + std::to_string(request.previousLoop) + ":" +
+                 std::to_string(request.suppressRootRotation) + ":" + config.rules.rootBone +
+                 ":wand:" + std::to_string(request.wandCarry) + ":" + std::to_string(request.wandCastFrame) +
+                 ":" + std::to_string(request.wandItem) + ":" + std::to_string(request.wandGlove))};
         return result;
     }
 

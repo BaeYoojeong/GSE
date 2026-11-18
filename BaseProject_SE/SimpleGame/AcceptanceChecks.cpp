@@ -99,6 +99,7 @@ namespace Ashen
                 require(!DiskMeshCache::Load(cacheKey, actual) && actual.empty(), "corrupt_mesh_rejected");
                 DiskMeshCache::Shutdown();
             }
+            TitleFlow(directory, require);
             const auto savedGrowth = game.growth;
             const float startingDamage = game.ShotDamage();
             const float startingCooldown = game.ShotCooldown();
@@ -202,6 +203,14 @@ namespace Ashen
             InventoryAndMarkets(game, require);
             MapAndWaypoints(game, require);
             OpenWorld(game, require);
+            HuntingCombat(require);
+            CombatStatus(require);
+            Equipment(require);
+            Wardrobe(require);
+            ItemSections(require);
+            MenuPause(require);
+            FacingDirections(require);
+            WandCasting(require);
             const auto deaths = game.society.Find(npcId)->deaths;
             game.society.citizens.at(npcId).reviveProtection = 0;
             game.society.DamageCitizen(game, npcId, 10000);

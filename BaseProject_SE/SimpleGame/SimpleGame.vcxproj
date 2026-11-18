@@ -519,4 +519,82 @@
     <ClCompile Include="OpenWorldChecks.cpp" />
     <None Include="OPEN_WORLD_KR.md" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="MonsterArchetypes.h" />
+    <ClInclude Include="MonsterCombat.h" />
+    <ClCompile Include="MonsterArchetypes.cpp" />
+    <ClCompile Include="MonsterCombat.cpp" />
+    <ClCompile Include="MonsterProjectileActor.cpp" />
+    <ClCompile Include="WorldSocietyHunting.cpp" />
+    <ClCompile Include="HuntingCombatChecks.cpp" />
+    <None Include="HUNTING_AND_RANGED_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CombatEffects.h" />
+    <ClCompile Include="CombatEffects.cpp" />
+    <ClCompile Include="PlayerDamage.cpp" />
+    <ClCompile Include="CombatEffectChecks.cpp" />
+    <None Include="HIT_AND_POISON_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="FixedMerchantActor.cpp" />
+    <ClCompile Include="EquipmentEconomy.cpp" />
+    <ClCompile Include="EquipmentChecks.cpp" />
+    <None Include="EQUIPMENT_SHOPS_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WandPose.h" />
+    <ClCompile Include="WandPose.cpp" />
+    <ClCompile Include="PlayerCasting.cpp" />
+    <ClCompile Include="WandAnimationChecks.cpp" />
+    <None Include="WAND_ANIMATION_KR.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="MagicalTheme.cpp" />
+    <ClCompile Include="UiImage.cpp" />
+    <ClCompile Include="TitleScreen.cpp" />
+    <ClCompile Include="TitleFlowChecks.cpp" />
+    <ClInclude Include="MagicalTheme.h" />
+    <ClInclude Include="UiImage.h" />
+    <ClInclude Include="TitleScreen.h" />
+    <None Include="MAGICAL_GIRL_PRESENTATION_KR.md" />
+    <None Include="MAGICAL_GIRL_SOURCE_CHECKS.json" />
+    <None Include="Assets\UI\README.md" />
+    <CustomBuild Include="Assets\UI\TitlePixel.png">
+      <FileType>Document</FileType>
+      <Message>Copying magical girl pixel title artwork</Message>
+      <Command>if not exist "$(OutDir)Assets\UI" mkdir "$(OutDir)Assets\UI"&#xD;&#xA;copy /Y "%(FullPath)" "$(OutDir)Assets\UI\TitlePixel.png" &gt;nul</Command>
+      <Outputs>$(OutDir)Assets\UI\TitlePixel.png</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CharacterStatus.cpp" />
+    <ClInclude Include="CharacterStatus.h" />
+    <None Include="STATUS_AND_TEXT_KR.md" />
+    <None Include="STATUS_TEXT_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WardrobeChecks.cpp" />
+    <None Include="WARDROBE_KR.md" />
+    <None Include="WARDROBE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="GamePause.cpp" />
+    <ClCompile Include="MenuPauseChecks.cpp" />
+    <None Include="MENU_PAUSE_KR.md" />
+    <None Include="MENU_PAUSE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Facing.h" />
+    <ClCompile Include="Facing.cpp" />
+    <ClCompile Include="FacingChecks.cpp" />
+    <None Include="DIRECTION_AND_APPEARANCE_KR.md" />
+    <None Include="DIRECTION_APPEARANCE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="SectionChecks.cpp" />
+    <None Include="ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md" />
+    <None Include="ITEM_SECTIONS_GOLD_SOURCE_CHECKS.json" />
+  </ItemGroup>
 </Project>

@@ -1,5 +1,7 @@
 #include "WorldActors.h"
 #include "DarkAgeGame.h"
+#include "MonsterArchetypes.h"
+#include "MonsterCombat.h"
 #include <algorithm>
 #include <cmath>
 
@@ -71,6 +73,17 @@ namespace Ashen
     {
         Game& game = Owner();
         auto& actor = *this;
+        if (Monsters::Ranged(actor.variant))
+        {
+            const Vec2 before = actor.WorldPosition();
+            MonsterCombat::Update(game, actor, seconds, false);
+            if (actor.combatTarget || DistanceSquared(before, actor.WorldPosition()) > .001f)
+            {
+                game.Move(actor, MonsterSeparation(game, actor, seconds));
+            }
+            KeepInsideChunk(actor);
+            return;
+        }
         Vec2 world = actor.WorldPosition();
 
         const Vec2 camp = game.Relative({actor.chunk, {384, 384}});
@@ -111,10 +124,7 @@ namespace Ashen
 
                 if (distance < 60 && game.immunity <= 0 && game.ClearPath(world, game.hero->position))
                 {
-                    game.health = (std::max)(0.0f, game.health - 24);
-                    game.immunity = .65f;
-                    game.hero->flash = .25f;
-                    game.dirty = true;
+                    game.ReceiveDamage(24);
                 }
             }
         }

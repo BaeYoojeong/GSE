@@ -34,6 +34,14 @@ namespace Ashen
         void OnUpdate(float seconds) override;
     };
 
+    class FixedMerchantActor final : public InteractiveActor
+    {
+      public:
+        explicit FixedMerchantActor(Game& owner);
+        bool Interact() override;
+        std::wstring InteractionPrompt() const override;
+    };
+
     class MarketStallActor final : public WorldActor
     {
       public:
@@ -89,6 +97,15 @@ namespace Ashen
         explicit HeirActor(Game& owner);
         bool Interact() override;
         std::wstring InteractionPrompt() const override;
+
+      protected:
+        void OnUpdate(float seconds) override;
+    };
+
+    class MonsterProjectileActor final : public WorldActor
+    {
+      public:
+        explicit MonsterProjectileActor(Game& owner);
 
       protected:
         void OnUpdate(float seconds) override;

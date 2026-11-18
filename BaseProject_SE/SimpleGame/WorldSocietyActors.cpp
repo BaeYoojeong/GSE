@@ -1,6 +1,7 @@
 #include "WorldSociety.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
+#include "MonsterArchetypes.h"
 #include <algorithm>
 #include <set>
 
@@ -116,6 +117,13 @@ namespace Ashen
             actor.position = Locate(ground->village, ground->position).local;
             actor.health = ground->health;
             actor.visible = ground->health > 0 && !ground->placementPending;
+            actor.variant = static_cast<unsigned>(Monsters::QuarryType(ground->village, ground->slot));
+            if (!actor.visible)
+            {
+                actor.windup = 0;
+                actor.cooldown = 1;
+                actor.combatTarget = 0;
+            }
             actor.flash = (std::max)(actor.flash, ground->hitVisualSeconds);
         }
     }

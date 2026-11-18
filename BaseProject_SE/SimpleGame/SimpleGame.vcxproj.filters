@@ -353,4 +353,77 @@
     <ClCompile Include="OpenWorldChecks.cpp" />
     <None Include="OPEN_WORLD_KR.md" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="MonsterArchetypes.h" />
+    <ClInclude Include="MonsterCombat.h" />
+    <ClCompile Include="MonsterArchetypes.cpp" />
+    <ClCompile Include="MonsterCombat.cpp" />
+    <ClCompile Include="MonsterProjectileActor.cpp" />
+    <ClCompile Include="WorldSocietyHunting.cpp" />
+    <ClCompile Include="HuntingCombatChecks.cpp" />
+    <None Include="HUNTING_AND_RANGED_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CombatEffects.h" />
+    <ClCompile Include="CombatEffects.cpp" />
+    <ClCompile Include="PlayerDamage.cpp" />
+    <ClCompile Include="CombatEffectChecks.cpp" />
+    <None Include="HIT_AND_POISON_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="FixedMerchantActor.cpp" />
+    <ClCompile Include="EquipmentEconomy.cpp" />
+    <ClCompile Include="EquipmentChecks.cpp" />
+    <None Include="EQUIPMENT_SHOPS_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WandPose.h" />
+    <ClCompile Include="WandPose.cpp" />
+    <ClCompile Include="PlayerCasting.cpp" />
+    <ClCompile Include="WandAnimationChecks.cpp" />
+    <None Include="WAND_ANIMATION_KR.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="MagicalTheme.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="UiImage.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TitleScreen.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TitleFlowChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="MagicalTheme.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="UiImage.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="TitleScreen.h"><Filter>헤더 파일</Filter></ClInclude>
+    <None Include="MAGICAL_GIRL_PRESENTATION_KR.md" />
+    <None Include="MAGICAL_GIRL_SOURCE_CHECKS.json" />
+    <None Include="Assets\UI\README.md" />
+    <CustomBuild Include="Assets\UI\TitlePixel.png"><Filter>리소스 파일</Filter></CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CharacterStatus.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="CharacterStatus.h"><Filter>헤더 파일</Filter></ClInclude>
+    <None Include="STATUS_AND_TEXT_KR.md" />
+    <None Include="STATUS_TEXT_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WardrobeChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <None Include="WARDROBE_KR.md" />
+    <None Include="WARDROBE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="GamePause.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="MenuPauseChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <None Include="MENU_PAUSE_KR.md" />
+    <None Include="MENU_PAUSE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Facing.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClCompile Include="Facing.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="FacingChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <None Include="DIRECTION_AND_APPEARANCE_KR.md" />
+    <None Include="DIRECTION_APPEARANCE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="SectionChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <None Include="ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md" />
+    <None Include="ITEM_SECTIONS_GOLD_SOURCE_CHECKS.json" />
+  </ItemGroup>
 </Project>

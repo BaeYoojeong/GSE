@@ -18,6 +18,8 @@ namespace AssetCatalog
         float yawRadians = 0;
         float maximumFootprint = 0;
         std::map<std::string, unsigned> parts;
+        bool wandCarry = false;
+        unsigned wandCastFrame = 0, wandItem = 0, wandGlove = 0;
     };
 
     struct Prepared

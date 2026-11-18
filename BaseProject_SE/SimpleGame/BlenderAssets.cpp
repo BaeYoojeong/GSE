@@ -3,6 +3,7 @@
 #endif
 #include <windows.h>
 #include "BlenderAssets.h"
+#include "MagicalTheme.h"
 #include "RenderProfiler.h"
 #include <cmath>
 #include <utility>
@@ -88,6 +89,10 @@ namespace BlenderAssets
 
     bool Append(const std::string& name, std::vector<MeshCache::Vertex>& vertices)
     {
+        if (!MagicalTheme::UseBlender())
+        {
+            return false;
+        }
         const auto& asset = Load(name);
         vertices.insert(vertices.end(), asset.vertices.begin(), asset.vertices.end());
         return !asset.vertices.empty();
@@ -95,7 +100,7 @@ namespace BlenderAssets
 
     std::uint32_t Revision(const std::string& name)
     {
-        return Load(name).revision;
+        return MagicalTheme::UseBlender() ? Load(name).revision : 0;
     }
 
     void Clear()

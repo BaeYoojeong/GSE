@@ -1,0 +1,51 @@
+{
+  "scope": "Source-only inspection. No compiler, build, game, rendering or C++ tests executed.",
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "DarkAgeActors.cpp",
+    "DarkAgeGame.cpp",
+    "DarkAgeGame.h",
+    "EQUIPMENT_SHOPS_KR.md",
+    "FarSimulation.cpp",
+    "FarSimulation.h",
+    "GamePause.cpp",
+    "InventoryInterface.cpp",
+    "MAGICAL_GIRL_PRESENTATION_KR.md",
+    "MAP_PORTALS_KR.md",
+    "MenuPauseChecks.cpp",
+    "MENU_PAUSE_KR.md",
+    "PlayerCasting.cpp",
+    "PlayerDamage.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "STATUS_AND_TEXT_KR.md",
+    "WARDROBE_KR.md",
+    "WorldMap.cpp",
+    "WorldMonitor.cpp",
+    "WorldScene.cpp",
+    "WorldSociety.cpp",
+    "WorldSocietyHunting.cpp",
+    "MENU_PAUSE_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "XML/source registration and lexical structure",
+    "pause guard before all Game clock/combat/actor updates",
+    "independent inventory and overlay ownership",
+    "immediate open and synchronized close/return paths",
+    "direct damage, poison, casting and actor-update guards",
+    "worker pause generations and mutex-protected invalidation",
+    "no blocking worker wait on menu open",
+    "monitor paused JSON and responsive UI rendering",
+    "runtime-only pause state and unchanged save schema",
+    "updated user-facing timing text",
+    "meaningful acceptance checks registered but not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering/screenshot verification",
+    "C++ acceptance suite",
+    "performance measurement"
+  ]
+}

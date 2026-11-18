@@ -1,0 +1,44 @@
+{
+  "scope": "Source inspection and offline Python rectangle/arithmetic checks only. No build or game execution.",
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "CharacterStatus.cpp",
+    "CharacterStatus.h",
+    "DarkAgeGame.h",
+    "EquipmentChecks.cpp",
+    "EQUIPMENT_SHOPS_KR.md",
+    "InventoryInterface.cpp",
+    "InventoryInterface.h",
+    "ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md",
+    "PlayerInventory.cpp",
+    "SectionChecks.cpp",
+    "SimpleGame.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "WardrobeChecks.cpp",
+    "WARDROBE_KR.md",
+    "WindowInput.h",
+    "WorldScene.cpp",
+    "ITEM_SECTIONS_GOLD_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "Allman format, lexical delimiters, UTF-8 and quoted includes",
+    "Unique Visual Studio project/filter entries",
+    "Shared equipment/appearance/weapon filtering across shop and wardrobe input/render/tooltip paths",
+    "Appearance activation independent of stat equipment; section switch resets selection and drag",
+    "Essentials use existing merchant purchase and tooltip paths; pause guards preserved",
+    "F12 native key mapping, repeat filtering, title exclusion and menu availability",
+    "Debug gold amount, current purse limit, dirty/save path and event log",
+    "Existing save formats, item catalog, independent inventory slots and eight-way facing preserved",
+    "Offline layout non-overlap/containment and purse-limit arithmetic",
+    "Updated drag fixtures and section acceptance checks registered but not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering/screenshot verification",
+    "C++ acceptance suite",
+    "performance measurement"
+  ]
+}

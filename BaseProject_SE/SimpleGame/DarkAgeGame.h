@@ -10,6 +10,7 @@
 #include "FarSimulation.h"
 #include "Inventory.h"
 #include "Waypoints.h"
+#include "CombatEffects.h"
 #include <memory>
 #include <map>
 #include <set>
@@ -23,7 +24,8 @@ namespace Ashen
     class Game
     {
       public:
-        bool Initialize(std::uint64_t initialSeed = 0);
+        bool Initialize(std::uint64_t initialSeed = 0, bool newGame = false);
+        static bool HasSavedGame();
         bool headless = false;
         std::unique_ptr<FarSimulation> farSimulation;
 
@@ -42,6 +44,18 @@ namespace Ashen
             return regionDatabase.StoredRegions();
         }
 
+        enum class PauseSource : unsigned
+        {
+            Inventory = 1,
+            Overlay = 2
+        };
+        void SetPaused(PauseSource source, bool paused);
+
+        bool Paused() const
+        {
+            return pauseSources != 0;
+        }
+
         void Update(float seconds);
         void BenchmarkTraverse(unsigned frame);
         void Interact();
@@ -56,6 +70,10 @@ namespace Ashen
         bool BuyItem(ActorId shop, ItemId item);
         bool SellSupplies(ActorId shop);
         bool UseItem(ItemId item);
+        bool UnequipArmor(ArmorSlot slot);
+        bool UseAppearance(ItemId item);
+        bool ClearAppearance(ArmorSlot slot);
+        void GrantDebugGold();
         float DamageForWeapon(ItemId item) const;
         Inventory inventory;
         ActorId requestedShop = 0;
@@ -70,6 +88,18 @@ namespace Ashen
             return hero ? Absolute(hero->position) : Location{};
         }
 
+        Vec2 ScenePosition(const Location& location) const
+        {
+            return Relative(location);
+        }
+
+        bool ReceiveDamage(float damage, bool poison = false, float immunitySeconds = .65f);
+
+        const CombatEffects& PlayerEffects() const
+        {
+            return playerEffects;
+        }
+
         float healingCooldown = 0;
         void TogglePK();
         WorldSociety society;
@@ -77,7 +107,7 @@ namespace Ashen
         bool LevelOneComplete() const;
         bool pkEnabled = false;
         bool inputBlocked = false;
-        bool Load();
+        bool Load(bool newGame = false);
         void Shutdown();
         void Notify(const std::wstring& text);
 
@@ -169,6 +199,8 @@ namespace Ashen
         friend class EnemyActor;
         friend class HeirActor;
         friend class ProjectileActor;
+        friend class MonsterCombat;
+        friend class MonsterProjectileActor;
         friend class DropActor;
         void Stream();
         void BuildChunk(ChunkKey key, ActorId root);
@@ -177,6 +209,7 @@ namespace Ashen
         void SpawnMemory(const Memory& memory);
         void Die();
         void Attack();
+        void AdvanceCasting(float seconds);
         void Defeat(WorldActor& enemy, bool playerReward = true);
         void UpdateEnemyRespawns(float seconds);
         void ClearProjectiles();
@@ -207,6 +240,8 @@ namespace Ashen
         Location checkpoint;
         Vec2 camera;
         std::uint64_t seed = 20260922;
+        CombatEffects playerEffects;
+        void AdvancePlayerEffects(float seconds);
         float attackTimer = 0;
         float immunity = 0;
         float restTimer = 0;
@@ -216,6 +251,7 @@ namespace Ashen
         mutable bool regionReadFailed = false;
         bool writable = true;
         bool initialized = false;
+        unsigned pauseSources = 0;
         bool dirty = false;
         std::wstring savePath;
         void* profileLock = nullptr;

@@ -17,6 +17,7 @@ uniform vec2 meshOffset;
 uniform vec2 meshScale = vec2(1);
 uniform vec4 meshTint = vec4(1);
 uniform vec2 cameraOffset;
+uniform vec2 canvasSize = vec2(1280, 720);
 uniform float pixelSize;
 uniform vec3 cameraBasis;
 uniform int objectProjection;
@@ -79,13 +80,18 @@ void main()
         {
             position = ground * (anchor - cameraOffset) + (position - anchor);
         }
-        position += vec2(500, 350);
+        position += canvasSize * 0.5;
         // Keep terrain aligned to its grid without collapsing small model triangles.
         // Actor geometry already contains the projected low-poly silhouette.
         if (projection == 0)
             position = floor(position / pixelSize) * pixelSize;
     }
-    gl_Position = vec4(position / vec2(1000, 700) * vec2(2, -2) + vec2(-1, 1), 0, 1);
+    else
+    {
+        // Preserve existing inventory/map coordinates in the center of the widescreen canvas.
+        position += (canvasSize - vec2(1000, 700)) * 0.5;
+    }
+    gl_Position = vec4(position / canvasSize * vec2(2, -2) + vec2(-1, 1), 0, 1);
     color = vertexColor * tint;
     color.a *= clamp(opacity, 0, 1);
     texUV = coordinates;

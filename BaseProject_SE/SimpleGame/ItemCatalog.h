@@ -1,7 +1,7 @@
 #pragma once
-
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 namespace Ashen
 {
@@ -12,14 +12,49 @@ namespace Ashen
         EmberStaff,
         HealingPotion,
         Supplies,
-        Count
+        SteelStaff,
+        ClothHelmet,
+        ClothChest,
+        ClothLegs,
+        ClothGloves,
+        ClothBoots,
+        IronHelmet,
+        IronChest,
+        IronLegs,
+        IronGloves,
+        IronBoots,
+        Bread,
+        Stew,
+        StarterRibbon,
+        StarterDress,
+        StarterStockings,
+        StarterGloves,
+        StarterBoots,
+        Count,
+        TravelerSword = TravelerStaff,
+        IronSword = IronStaff,
+        EmberSword = EmberStaff,
+        SteelSword = SteelStaff
     };
-
+    enum class ArmorSlot : unsigned
+    {
+        Head,
+        Chest,
+        Legs,
+        Hands,
+        Feet,
+        None
+    };
+    constexpr std::size_t ArmorSlotCount = 5;
+    inline constexpr std::array<ItemId, ArmorSlotCount> StarterOutfit = {
+        ItemId::StarterRibbon, ItemId::StarterDress, ItemId::StarterStockings, ItemId::StarterGloves,
+        ItemId::StarterBoots};
     enum class ItemCategory
     {
         Weapon,
         Consumable,
-        Resource
+        Resource,
+        Armor
     };
 
     struct ItemDefinition
@@ -31,9 +66,17 @@ namespace Ashen
         int price;
         float attack;
         unsigned stackLimit;
+        ArmorSlot slot = ArmorSlot::None;
+        float defense = 0;
+        float healing = 0;
+        unsigned tier = 0;
     };
 
     constexpr std::size_t ItemTypeCount = static_cast<std::size_t>(ItemId::Count);
     const std::array<ItemDefinition, ItemTypeCount>& Items();
     const ItemDefinition* FindItem(ItemId id);
+    const wchar_t* SlotName(ArmorSlot slot);
+    float MitigatedDamage(float damage, float defense);
+    unsigned OutfitCode(const std::array<ItemId, ArmorSlotCount>& outfit);
+    float OutfitDefense(const std::array<ItemId, ArmorSlotCount>& outfit);
 } // namespace Ashen

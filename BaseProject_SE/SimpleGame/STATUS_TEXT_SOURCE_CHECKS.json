@@ -1,0 +1,46 @@
+{
+  "scope": "Source-only inspection. No build, compiler, C++ test, game or rendering executed.",
+  "changed_files": [
+    "CharacterStatus.cpp",
+    "CharacterStatus.h",
+    "DarkAgeGame.h",
+    "DarkAgeRenderer.cpp",
+    "DarkAgeRenderer.h",
+    "DarkAgeSave.cpp",
+    "EquipmentChecks.cpp",
+    "EQUIPMENT_SHOPS_KR.md",
+    "Inventory.cpp",
+    "Inventory.h",
+    "InventoryInterface.cpp",
+    "InventoryInterface.h",
+    "MAGICAL_GIRL_PRESENTATION_KR.md",
+    "PlayerInventory.cpp",
+    "ShopInventoryChecks.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "STATUS_AND_TEXT_KR.md",
+    "WorldScene.cpp",
+    "STATUS_TEXT_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "C++ lexical delimiters and local includes",
+    "MSBuild XML and source registration",
+    "full physical-resolution grayscale font path",
+    "font cache raster-size key and pixel alignment",
+    "U-panel input ownership",
+    "equipment/appearance/weapon drag targets",
+    "layout bounds and non-overlap",
+    "cached character and weapon geometry",
+    "V1/V2 read and V3 write/validation paths",
+    "actual defense separated from visual armor code",
+    "appearance migration backup",
+    "updated opt-in equipment checks"
+  ],
+  "not_executed": [
+    "Debug/Release builds",
+    "game launch",
+    "rendering or screenshot verification",
+    "C++ acceptance checks",
+    "performance measurements"
+  ]
+}

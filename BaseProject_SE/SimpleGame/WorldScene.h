@@ -7,6 +7,7 @@ namespace WorldScene
 {
     bool Initialize(bool benchmark = false, bool stress = false);
     void Shutdown();
+    bool WantsClose();
     void Render();
     void Update(float seconds);
     void Resize(int width, int height);
@@ -14,7 +15,7 @@ namespace WorldScene
     void Key(unsigned char key, bool down);
     void Pointer(float x, float y);
     void PointerButton(float x, float y, bool down, bool valid = true);
-    void PointerMove(float x, float y);
+    void PointerMove(float x, float y, bool valid = true);
     void Scroll(float x, float y, double steps);
     void ClearInput();
     void BenchmarkStep(unsigned frame);

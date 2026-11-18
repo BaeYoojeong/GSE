@@ -60,7 +60,7 @@ namespace Ashen
         {
             if (game.supplies < 3)
             {
-                game.Notify(L"불씨를 되살리려면 물자 3개가 필요합니다.");
+                game.Notify(L"별빛 분수를 되살리려면 물자 3개가 필요합니다.");
                 return false;
             }
 
@@ -78,7 +78,7 @@ namespace Ashen
         }
         else
         {
-            game.Notify(L"이 불씨를 다음 여행의 시작점으로 기억합니다.");
+            game.Notify(L"이 별빛 분수를 다음 여행의 시작점으로 기억합니다.");
         }
 
         game.checkpoint = {actor->chunk, {384, 428}};
@@ -89,7 +89,8 @@ namespace Ashen
 
     std::wstring FireActor::InteractionPrompt() const
     {
-        return Owner().Lit(chunk) ? L"E 쉬기 · 이 불씨를 다음 삶의 시작점으로" : L"E 불씨 되살리기 · 물자 3";
+        return Owner().Lit(chunk) ? L"E 쉬기 · 이 별빛 분수를 다음 삶의 시작점으로"
+                                  : L"E 별빛 분수 되살리기 · 물자 3";
     }
 
     GraveActor::GraveActor(Game& owner) : InteractiveActor(owner, Kind::Grave)

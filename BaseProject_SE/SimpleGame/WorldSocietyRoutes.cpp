@@ -178,6 +178,9 @@ namespace Ashen
 
     void WorldSociety::MoveCitizen(Game& game, CitizenRecord& npc, Vec2 delta)
     {
+        const float movement = npc.effects.MovementScale();
+        delta.x *= movement;
+        delta.y *= movement;
         auto canMove = [&](Vec2 point)
         {
             if (!Reachable(point))

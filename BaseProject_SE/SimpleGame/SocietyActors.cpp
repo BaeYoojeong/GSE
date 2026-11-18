@@ -1,5 +1,7 @@
 #include "WorldActors.h"
 #include "DarkAgeGame.h"
+#include "MonsterArchetypes.h"
+#include "MonsterCombat.h"
 #include <cmath>
 
 namespace Ashen
@@ -79,8 +81,12 @@ namespace Ashen
     {
     }
 
-    void QuarryActor::OnUpdate(float)
+    void QuarryActor::OnUpdate(float seconds)
     {
         Owner().society.SyncActor(*this);
+        if (health > 0 && visible && Monsters::Ranged(variant))
+        {
+            MonsterCombat::Update(Owner(), *this, seconds, true);
+        }
     }
 } // namespace Ashen

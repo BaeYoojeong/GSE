@@ -18,6 +18,8 @@ namespace WorldScene
         F7,
         F8,
         F9,
-        F10
+        F10,
+        F11,
+        F12
     };
 } // namespace WorldScene

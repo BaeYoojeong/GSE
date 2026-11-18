@@ -16,6 +16,9 @@
 #include "MeshCache.h"
 #include "ShaderProgram.h"
 #include "WorldLayout.h"
+#include "MonsterArchetypes.h"
+#include "WandPose.h"
+#include "MagicalTheme.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -25,11 +28,11 @@ namespace
     using namespace Ashen;
     using AshenRenderer::Color;
     using Vertex = MeshCache::Vertex;
-    const Color Ink = {.055f, .065f, .085f, 1};
-    const Color Stone = {.30f, .33f, .34f, 1};
-    const Color StoneLight = {.45f, .45f, .41f, 1};
-    const Color Wood = {.22f, .17f, .15f, 1};
-    const Color Gold = {.93f, .65f, .32f, 1};
+    const Color Ink = MagicalTheme::Deep;
+    const Color Stone = {.45f, .40f, .60f, 1};
+    const Color StoneLight = {.72f, .65f, .79f, 1};
+    const Color Wood = {.27f, .18f, .34f, 1};
+    const Color Gold = MagicalTheme::Paper;
     GLuint program = 0, vao = 0, vbo = 0;
     GLint modeLocation = -1, cameraLocation = -1, pixelLocation = -1, anchorLocation = -1;
     GLint meshLocation = -1, textureLocation = -1, linearLocation = -1;
@@ -41,7 +44,7 @@ namespace
     RenderBatch::Instance current;
     GLuint currentTexture = 0;
     int currentTextureMode = 1, framebufferHeight = 700;
-    int viewportX = 0, viewportY = 0, viewportWidth = 1000, viewportHeight = 700;
+    int viewportX = 0, viewportY = 0, viewportWidth = 1280, viewportHeight = 720;
     std::vector<Vertex> vertices;
     std::uint64_t textFrame = 0;
 
@@ -214,9 +217,10 @@ namespace
             return result;
         }
 
-        HFONT font =
-            CreateFontW(-size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                        CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+        const int fontSize = size;
+        HFONT font = CreateFontW(-fontSize, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH,
+                                 L"Malgun Gothic");
 
         if (!font)
         {
@@ -228,7 +232,7 @@ namespace
         SIZE extent = {};
         GetTextExtentPoint32W(dc, s.c_str(), static_cast<int>(s.size()), &extent);
         result.width = (std::max)(1, static_cast<int>(extent.cx) + 4);
-        result.height = (std::max)(size + 6, static_cast<int>(extent.cy) + 4);
+        result.height = (std::max)(fontSize + 2, static_cast<int>(extent.cy) + 4);
         BITMAPINFO info = {};
         info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         info.bmiHeader.biWidth = result.width;
@@ -247,14 +251,26 @@ namespace
             SetTextColor(dc, RGB(255, 255, 255));
             TextOutW(dc, 2, 0, s.c_str(), static_cast<int>(s.size()));
             GdiFlush();
+            // Keep grayscale coverage only: no ClearType color fringes and no low-resolution enlargement.
+            std::vector<unsigned char> coverage(static_cast<std::size_t>(result.width) * result.height);
+            const auto* bgra = static_cast<const unsigned char*>(pixels);
+            for (std::size_t i = 0; i < coverage.size(); ++i)
+            {
+                coverage[i] = bgra[i * 4 + 2];
+            }
             glGenTextures(1, &result.id);
             glBindTexture(GL_TEXTURE_2D, result.id);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, result.width, result.height, 0, GL_BGRA, GL_UNSIGNED_BYTE,
-                         pixels);
+            GLint alignment = 4;
+            glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, result.width, result.height, 0, GL_RED, GL_UNSIGNED_BYTE,
+                         coverage.data());
+            glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
+            RenderProfiler::Uploaded(coverage.size());
             SelectObject(dc, oldBitmap);
             DeleteObject(bitmap);
         }
@@ -277,10 +293,10 @@ namespace
                 auto h = game.Hash(actor.chunk, row * 24 + col + 9000);
                 float variation = static_cast<float>(h % 5) * .009f;
                 bool road = WorldLayout::Road(actor.chunk, col, row);
-                Color color = road ? (village ? Color{.25f, .25f, .23f, 1} : Color{.22f, .23f, .18f, 1})
-                              : biome == 1 ? Color{.15f, .20f, .18f, 1}
-                              : biome == 2 ? Color{.23f, .22f, .23f, 1}
-                                           : Color{.19f, .22f, .20f, 1};
+                Color color = road ? (village ? Color{.43f, .38f, .55f, 1} : Color{.30f, .30f, .43f, 1})
+                              : biome == 1 ? Color{.15f, .25f, .32f, 1}
+                              : biome == 2 ? Color{.26f, .22f, .37f, 1}
+                                           : Color{.19f, .27f, .34f, 1};
                 color.r += variation;
                 color.g += variation;
                 color.b += variation;
@@ -289,13 +305,20 @@ namespace
 
                 if (road && village)
                 {
-                    Rect(x + 2, y + 2, 26, 2, {.36f, .35f, .30f, 1});
-                    Rect(x + (row % 2 ? 8 : 20), y + 2, 2, 22, {.18f, .20f, .19f, 1});
+                    Rect(x + 2, y + 2, 26, 2, {.61f, .54f, .70f, 1});
+                    Rect(x + (row % 2 ? 8 : 20), y + 2, 2, 22, {.27f, .24f, .39f, 1});
+                    Rect(x + 3, y + 28, 25, 2, {.30f, .26f, .43f, 1});
                 }
                 else if (h % 4 == 0)
                 {
-                    Rect(x + 8, y + 18, 4, 8, {.30f, .31f, .25f, 1});
-                    Rect(x + 14, y + 22, 2, 6, {.36f, .36f, .28f, 1});
+                    Rect(x + 8, y + 18, 4, 8, {.31f, .46f, .43f, 1});
+                    Rect(x + 14, y + 22, 2, 6, {.43f, .57f, .50f, 1});
+                    if (h % 12 == 0)
+                    {
+                        Rect(x + 6, y + 15, 8, 4, {.83f, .44f, .68f, 1});
+                        Rect(x + 8, y + 13, 4, 8, {.83f, .44f, .68f, 1});
+                        Rect(x + 9, y + 16, 2, 2, {.99f, .79f, .51f, 1});
+                    }
                 }
                 else if (biome == 1 && h % 6 == 0)
                 {
@@ -307,7 +330,8 @@ namespace
 
         if (TownWorld::Index(actor.chunk) >= 0)
         {
-            Disc(384, 384, 90, 54, {.30f, .28f, .23f, 1});
+            Disc(384, 384, 90, 54, {.47f, .41f, .59f, 1});
+            Disc(384, 384, 78, 45, {.39f, .34f, .52f, 1});
             for (int i = 0; i < 6; ++i)
             {
                 Rect(305 + i * 30.0f, 326, 18, 6, Stone);
@@ -317,7 +341,7 @@ namespace
         else if (WorldLayout::Camp(game, actor.chunk) || game.Lit(actor.chunk))
         {
             // Camps are landmarks, rather than a clearing repeated in every chunk.
-            Disc(384, 384, 28, 18, {.24f, .22f, .17f, 1});
+            Disc(384, 384, 28, 18, {.37f, .31f, .45f, 1});
         }
     }
 
@@ -345,13 +369,31 @@ namespace
 
     bool CharacterAttackPose(const Game& game, const WorldActor& actor)
     {
-        if (actor.kind == Kind::Enemy || actor.kind == Kind::Citizen)
+        if (actor.kind == Kind::Enemy || actor.kind == Kind::Quarry || actor.kind == Kind::Citizen)
         {
             return actor.windup > 0;
         }
 
         const Memory* memory = actor.kind == Kind::Heir ? game.MemoryAt(actor.memory) : nullptr;
         return memory && memory->nature == Nature::Guardian && actor.flash > 0;
+    }
+
+    constexpr unsigned ArrowDirections = 32;
+
+    unsigned ArrowHeading(Vec2 velocity)
+    {
+        // Actor positions move through the camera's ground projection, while the arrow is an upright mesh.
+        const Vec2 screen = {CameraCos * velocity.x - CameraSin * velocity.y,
+                             CameraDepth * (CameraSin * velocity.x + CameraCos * velocity.y)};
+        if (screen.x * screen.x + screen.y * screen.y < .000001f)
+        {
+            return 0;
+        }
+        const float angle = std::atan2(screen.y, screen.x);
+        const int heading =
+            static_cast<int>(std::lround(angle * static_cast<float>(ArrowDirections) / 6.283185307f));
+        return static_cast<unsigned>((heading + static_cast<int>(ArrowDirections)) %
+                                     static_cast<int>(ArrowDirections));
     }
 
     void Model(const Game& game, const WorldActor& actor, unsigned frame)
@@ -411,7 +453,7 @@ namespace
         case Kind::Waypoint:
         {
             const bool active = game.waypoints.Active(static_cast<unsigned>(actor.slot));
-            const Color gem = active ? Color{.24f, .85f, .96f, 1} : Color{.22f, .31f, .34f, 1};
+            const Color gem = active ? Color{.92f, .52f, .90f, 1} : Color{.40f, .31f, .53f, 1};
             const float emission = active ? 3.2f : 1;
             Rect(-26, -4, 52, 9, Stone);
             Rect(-20, -50, 7, 48, Stone);
@@ -424,12 +466,22 @@ namespace
         }
         case Kind::MarketStall:
             Rect(-35, -28, 70, 28, Wood);
-            Rect(-40, -66, 80, 13, {.28f, .40f, .37f, 1});
-            Rect(-35, -60, 5, 65, Stone);
-            Rect(30, -60, 5, 65, Stone);
-            Rect(-26, -36, 13, 10, Gold);
-            Rect(-4, -38, 14, 12, {.43f, .61f, .35f, 1});
-            Rect(16, -32, 10, 6, Gold, .5f);
+            Rect(-35, -60, 5, 65, StoneLight);
+            Rect(30, -60, 5, 65, StoneLight);
+            for (int stripe = 0; stripe < 8; ++stripe)
+            {
+                const Color color = stripe % 2 ? MagicalTheme::Rose : MagicalTheme::Paper;
+                Rect(-40 + stripe * 10.f, -68, 10, 13, color);
+                Rect(-40 + stripe * 10.f, -55, 10, stripe % 2 ? 6.f : 9.f, color);
+            }
+            Rect(-30, -29, 60, 5, StoneLight);
+            Rect(-26, -38, 13, 9, {.98f, .76f, .47f, 1});
+            Rect(-5, -40, 10, 11, MagicalTheme::Rose);
+            Rect(13, -38, 12, 9, MagicalTheme::Lavender);
+            Rect(17, -42, 4, 4, MagicalTheme::Paper);
+            break;
+        case Kind::FixedMerchant:
+            AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::Merchant, 0, 3);
             break;
         case Kind::Citizen:
         {
@@ -441,8 +493,15 @@ namespace
             break;
         }
         case Kind::Quarry:
-            AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::Enemy, 0, actor.facing);
+        case Kind::Enemy:
+        {
+            const auto type = Monsters::Get(actor.variant).type;
+            const auto role = type == Monsters::Type::Archer  ? AshenGeometry::CharacterRole::EnemyArcher
+                              : type == Monsters::Type::Hexer ? AshenGeometry::CharacterRole::EnemyHexer
+                                                              : AshenGeometry::CharacterRole::Enemy;
+            AshenGeometry::Character(vertices, role, frame, actor.facing, false, actor.windup > 0);
             break;
+        }
         case Kind::House:
             AshenGeometry::Building(vertices, false, lit, actor.variant);
             break;
@@ -450,51 +509,81 @@ namespace
             AshenGeometry::Building(vertices, true, lit, actor.variant);
             break;
         case Kind::Tree:
-            Rect(-8, -92, 16, 96, Ink);
-            Rect(-4, -88, 8, 86, {.27f, .24f, .22f, 1});
-            Rect(-24, -68, 20, 6, Wood);
-            Rect(-28, -89, 6, 26, Wood);
-            Rect(4, -51, 24, 6, Wood);
-            Rect(24, -75, 6, 29, Wood);
-
-            if (actor.variant % 2)
+        {
+            Rect(-7, -80, 14, 85, Wood);
+            Rect(-3, -76, 4, 72, {.46f, .31f, .47f, 1});
+            const bool blossom = actor.variant % 3 == 1;
+            const Color leaf = blossom ? Color{.64f, .41f, .72f, 1} : Color{.18f, .36f, .40f, 1};
+            const Color light = blossom ? Color{.84f, .55f, .79f, 1} : Color{.29f, .48f, .49f, 1};
+            Rect(-34, -87, 66, 28, leaf);
+            Rect(-29, -106, 58, 34, leaf);
+            Rect(-20, -119, 40, 27, leaf);
+            Rect(-32, -94, 35, 15, light);
+            Rect(-22, -112, 26, 14, light);
+            Rect(7, -91, 23, 13, light);
+            Rect(-26, -72, 51, 8, {.18f, .24f, .36f, 1});
+            if (blossom)
             {
-                Rect(-28, -104, 46, 16, {.18f, .24f, .21f, 1});
-                Rect(-20, -118, 24, 18, {.22f, .28f, .22f, 1});
+                Rect(-18, -104, 7, 4, MagicalTheme::Rose);
+                Rect(9, -97, 6, 4, MagicalTheme::Paper);
+                Rect(-7, -77, 6, 4, MagicalTheme::Rose);
             }
-
             break;
+        }
         case Kind::Rubble:
             AshenGeometry::Rubble(vertices);
             break;
         case Kind::Fire:
-            Disc(0, 4, 28, 10, Ink);
-
-            for (int i = -2; i <= 2; ++i)
-            {
-                Rect(i * 10.0f - 4, 2 + (i % 2) * 4.0f, 8, 8, StoneLight);
-            }
-
-            Rect(-19, -2, 38, 6, Wood);
-            Rect(-5, -12, 10, 24, Wood);
-
+            // The checkpoint becomes a star fountain; all healing/checkpoint rules keep their identities.
+            Disc(0, 4, 34, 15, Ink);
+            Disc(0, 0, 31, 13, StoneLight);
+            Rect(-28, -6, 56, 9, Stone);
+            Disc(0, -6, 27, 10, lit ? Color{.32f, .52f, .77f, 1} : Color{.25f, .27f, .43f, 1},
+                 lit ? 1.4f : 1);
+            Rect(-5, -34, 10, 28, StoneLight);
+            Disc(0, -32, 18, 7, StoneLight);
+            Disc(0, -34, 14, 5, {.44f, .62f, .90f, 1}, lit ? 1.7f : 1);
             if (lit)
             {
-                // Small stepped flame tongues are the light source. The halo exists only in post-processing.
-                Rect(-14, -10, 28, 8, {.82f, .22f, .055f, 1}, 2.8f);
-                Rect(-10, -20, 6, 16, {.98f, .39f, .085f, 1}, 4.0f);
-                Rect(-4, -30, 8, 26, {1, .57f, .15f, 1}, 5.0f);
-                Rect(4, -24, 6, 20, {.98f, .45f, .10f, 1}, 4.3f);
-                Rect(-2, -38, 4, 10, Gold, 3.1f);
-                Rect(-4, -16, 8, 12, {1, .80f, .39f, 1}, 4.5f);
-                Rect(10, -38, 2, 3, Gold, 2.4f);
-                Rect(-8, -47, 2, 2, {.98f, .43f, .12f, 1}, 2.2f);
+                Rect(-11, -23, 3, 15, {.58f, .76f, .96f, 1}, 1.6f);
+                Rect(9, -23, 3, 15, {.58f, .76f, .96f, 1}, 1.6f);
+                Rect(-2, -60, 4, 22, MagicalTheme::Rose, 2.2f);
+                Rect(-10, -52, 20, 4, MagicalTheme::Rose, 2.2f);
+                Rect(-5, -55, 10, 10, MagicalTheme::Paper, 2.7f);
+                Rect(-18, -43, 2, 2, MagicalTheme::Paper, 1.8f);
+                Rect(16, -58, 2, 2, MagicalTheme::Rose, 1.8f);
             }
-
+            break;
+        case Kind::MonsterProjectile:
+            if (Monsters::Get(actor.variant).type == Monsters::Type::Archer)
+            {
+                const auto first = vertices.size();
+                Rect(-10, -2, 20, 4, {.73f, .53f, .25f, 1});
+                Tri(15, 0, 6, -5, 6, 5, {.96f, .70f, .32f, 1}, 1.8f);
+                Rect(-12, -5, 4, 10, {.48f, .32f, .17f, 1});
+                const float angle = static_cast<float>(ArrowHeading(actor.velocity)) *
+                                    (6.283185307f / static_cast<float>(ArrowDirections));
+                const float cosine = std::cos(angle), sine = std::sin(angle);
+                // Build each direction once; translation remains an instance parameter.
+                for (auto index = first; index < vertices.size(); ++index)
+                {
+                    auto& vertex = vertices[index];
+                    const float x = vertex.x, y = vertex.y;
+                    vertex.x = x * cosine - y * sine;
+                    vertex.y = x * sine + y * cosine - 33;
+                }
+            }
+            else
+            {
+                Rect(-7, -39, 14, 14, {.48f, .19f, .78f, 1}, 2.f);
+                Rect(-3, -43, 6, 22, {.83f, .51f, 1, 1}, 2.6f);
+                Rect(-10, -35, 20, 6, {.72f, .34f, .94f, 1}, 2.1f);
+            }
             break;
         case Kind::Projectile:
-            Rect(-6, -35, 12, 8, {.39f, .68f, .94f, 1}, 2.4f);
-            Rect(-2, -39, 4, 16, {.80f, .90f, 1, 1}, 3.5f);
+            Rect(-8, -34, 16, 4, MagicalTheme::Rose, 2.2f);
+            Rect(-2, -40, 4, 16, MagicalTheme::Rose, 2.2f);
+            Rect(-4, -36, 8, 8, MagicalTheme::Paper, 2.7f);
             break;
         case Kind::Drop:
         {
@@ -506,8 +595,10 @@ namespace
             switch (static_cast<ItemKind>(actor.variant))
             {
             case ItemKind::Weapon:
-                Rect(x - 2, -27, 4, 22, color, 2.0f);
-                Rect(x - 8, -14, 16, 4, Gold, 1.6f);
+                Rect(x - 1, -20, 2, 16, MagicalTheme::Paper, 1.4f);
+                Rect(x - 7, -27, 14, 4, MagicalTheme::Rose, 2.0f);
+                Rect(x - 2, -32, 4, 14, MagicalTheme::Rose, 2.0f);
+                Rect(x - 2, -27, 4, 4, MagicalTheme::Paper, 2.4f);
                 break;
             case ItemKind::Healing:
                 Rect(x - 4, -24, 8, 6, StoneLight);
@@ -532,21 +623,24 @@ namespace
 
         break;
         case Kind::Herb:
-            Rect(-10, -12, 20, 14, Wood);
-            Rect(-6, -20, 12, 10, {.47f, .52f, .35f, 1});
-            Rect(-12, -26, 8, 8, {.38f, .48f, .33f, 1});
-            Rect(4, -28, 8, 8, {.58f, .61f, .39f, 1});
-            Rect(-2, -12, 4, 10, Gold);
+            Rect(-12, -3, 24, 7, {.18f, .29f, .33f, 1});
+            Rect(-7, -20, 3, 21, MagicalTheme::Mint);
+            Rect(5, -28, 3, 28, MagicalTheme::Mint);
+            Rect(-13, -13, 12, 4, {.29f, .53f, .47f, 1});
+            Rect(2, -17, 12, 4, {.29f, .53f, .47f, 1});
+            Rect(-12, -23, 13, 5, MagicalTheme::Rose);
+            Rect(-8, -27, 5, 13, MagicalTheme::Rose);
+            Rect(1, -31, 13, 5, MagicalTheme::Lavender);
+            Rect(5, -35, 5, 13, MagicalTheme::Lavender);
+            Rect(-7, -23, 3, 3, MagicalTheme::Paper);
+            Rect(6, -31, 3, 3, MagicalTheme::Paper);
             break;
         case Kind::Grave:
             AshenGeometry::Grave(vertices);
             break;
         case Kind::Player:
-            AshenGeometry::Player(vertices, frame, actor.facing, game.Dead());
-            break;
-        case Kind::Enemy:
-            AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::Enemy, frame, actor.facing,
-                                     false, CharacterAttackPose(game, actor));
+            AshenGeometry::Player(vertices, frame, actor.facing, game.Dead(), actor.CastFrame(),
+                                  game.inventory.VisualArmorCode(), game.inventory.Equipped());
             break;
         case Kind::Settler:
             AshenGeometry::Character(vertices, AshenGeometry::CharacterRole::Settler, frame, actor.facing);
@@ -571,11 +665,14 @@ namespace
             padding = 650;
         }
 
-        const float x = CameraCos * (position.x - camera.x) - CameraSin * (position.y - camera.y) + 500;
+        const float x = CameraCos * (position.x - camera.x) - CameraSin * (position.y - camera.y) +
+                        MagicalTheme::Width / 2;
         const float y =
-            CameraDepth * (CameraSin * (position.x - camera.x) + CameraCos * (position.y - camera.y)) + 350;
+            CameraDepth * (CameraSin * (position.x - camera.x) + CameraCos * (position.y - camera.y)) +
+            MagicalTheme::Height / 2;
 
-        return x >= -padding && x <= 1000 + padding && y >= -padding && y <= 700 + padding;
+        return x >= -padding && x <= MagicalTheme::Width + padding && y >= -padding &&
+               y <= MagicalTheme::Height + padding;
     }
 
     void Shadow(const Game& game, const WorldActor& actor)
@@ -612,6 +709,7 @@ namespace
             radius = 10;
             break;
         case Kind::Projectile:
+        case Kind::MonsterProjectile:
             radius = 5;
             break;
         default:
@@ -655,7 +753,7 @@ namespace
         const float dx = CameraCos * (hero.x - position.x) - CameraSin * (hero.y - position.y);
         const float dy =
             CameraDepth * (CameraSin * (hero.x - position.x) + CameraCos * (hero.y - position.y));
-        const float height = actor.kind == Kind::Residence   ? 90.0f
+        const float height = actor.kind == Kind::Residence   ? 150.0f
                              : actor.kind == Kind::BellAltar ? 150.0f
                              : actor.kind == Kind::Chapel    ? 232.0f
                                                              : (actor.kind == Kind::House ? 150.0f : 124.0f);
@@ -715,13 +813,24 @@ namespace
         case Kind::Tree:
             key[2] = actor.variant % 2;
             break;
+        case Kind::MonsterProjectile:
+            key[2] = actor.variant;
+            key[3] = Monsters::Get(actor.variant).type == Monsters::Type::Archer
+                         ? ArrowHeading(actor.velocity)
+                         : 0;
+            key[9] = 1; // Invalidate the old upright arrow meshes on disk.
+            break;
         case Kind::Drop:
             key[2] = actor.variant;
             break;
         case Kind::Player:
+            key[2] = game.inventory.VisualArmorCode();
+            key[3] = static_cast<unsigned>(game.inventory.Equipped());
             key[4] = frame;
             key[5] = actor.facing;
             key[6] = game.Dead() ? 1 : 0;
+            key[7] = actor.CastFrame();
+            key[9] = 3; // Body, removable clothing and held wand share face sorting and one cached mesh.
             break;
         case Kind::Citizen:
         case Kind::Quarry:
@@ -730,9 +839,13 @@ namespace
         case Kind::Heir:
         {
             const Memory* memory = actor.kind == Kind::Heir ? game.MemoryAt(actor.memory) : nullptr;
-            key[2] = actor.kind == Kind::Citizen ? actor.variant : 0;
+            key[2] = actor.kind == Kind::Citizen || actor.kind == Kind::Enemy || actor.kind == Kind::Quarry
+                         ? actor.variant
+                         : 0;
             // Invalidate persisted citizen meshes after the profession-model change.
-            key[9] = actor.kind == Kind::Citizen ? 1 : 0;
+            key[9] = actor.kind == Kind::Citizen || actor.kind == Kind::Enemy || actor.kind == Kind::Quarry
+                         ? 2
+                         : 0;
             key[4] = frame;
             key[5] = memory ? static_cast<unsigned>(memory->nature) : 0;
             key[7] = static_cast<unsigned>(actor.facing);
@@ -785,6 +898,25 @@ namespace
         }
     }
 
+    void MonsterAimEffect(const Game& game, const WorldActor& actor)
+    {
+        if ((actor.kind != Kind::Enemy && actor.kind != Kind::Quarry) || !actor.IsVisible() ||
+            actor.health <= 0 || actor.windup <= 0 || !Monsters::Ranged(actor.variant))
+        {
+            return;
+        }
+        const Vec2 aim = game.ScenePosition(actor.attackAim);
+        Transform(aim, 0);
+        const Color color = actor.variant == 1 ? Color{1, .63f, .2f, .75f} : Color{.79f, .38f, 1, .75f};
+        Quad(-13, -2, 26, 4, color, 1.3f);
+        Quad(-2, -13, 4, 26, color, 1.3f);
+        Transform(actor.WorldPosition(), 1);
+        const float progress = (std::clamp)(1 - actor.windup / Monsters::Get(actor.variant).windup, 0.f, 1.f);
+        const float chargeY = actor.variant == static_cast<unsigned>(Monsters::Type::Hexer) ? -124.f : -104.f;
+        Quad(-21, chargeY, 42, 3, Ink);
+        Quad(-21, chargeY, 42 * progress, 3, color, 1.4f);
+    }
+
     void BossAttackEffect(const WorldActor& actor)
     {
         if (actor.kind != Kind::BellKeeper || (actor.windup <= 0 && actor.attackVisualSeconds <= 0))
@@ -809,6 +941,10 @@ namespace
 
     AssetCatalog::Prepared ImportedModel(const Game& game, const WorldActor& actor)
     {
+        if (!MagicalTheme::UseBlender())
+        {
+            return {};
+        }
         AssetCatalog::Request request;
         request.seconds = actor.motionSeconds;
         request.clip = AssetCatalog::ClipName(WorldActor::MotionName(actor.motion));
@@ -825,14 +961,9 @@ namespace
         switch (actor.kind)
         {
         case Kind::Player:
-            if (game.Dead())
-            {
-                return {};
-            }
-            request.asset = AssetCatalog::RoleAsset("citizen", actor.memory);
-            request.asset = AssetCatalog::RoleAsset("player", game.life.id);
-            request.parts = AssetCatalog::NpcParts(game.life.id, 2);
-            break;
+            // The player uses removable pixel clothing layers; external NPC bodies can contain fixed
+            // clothing.
+            return {};
         case Kind::Citizen:
         {
             const auto* npc = game.society.Find(actor.memory);
@@ -856,10 +987,18 @@ namespace
             request.asset = AssetCatalog::RoleAsset("citizen", actor.memory);
             request.parts = AssetCatalog::NpcParts(actor.memory, 0);
             break;
+        case Kind::FixedMerchant:
+            request.asset = AssetCatalog::RoleAsset("shopkeeper", actor.memory);
+            request.maximumFootprint = 70;
+            break;
         case Kind::Enemy:
         case Kind::Quarry:
         {
-            request.asset = AssetCatalog::RoleAsset("enemy", game.Hash(actor.chunk, 410 + actor.slot));
+            const auto type = Monsters::Get(actor.variant).type;
+            const char* role = type == Monsters::Type::Archer  ? "enemy_archer"
+                               : type == Monsters::Type::Hexer ? "enemy_hexer"
+                                                               : "enemy";
+            request.asset = AssetCatalog::RoleAsset(role, game.Hash(actor.chunk, 410 + actor.slot));
             request.maximumFootprint = 70;
             break;
         }
@@ -909,6 +1048,26 @@ namespace
 
         Transform(anchor, projection);
         current.opacity = OcclusionOpacity(game, actor);
+        if (actor.kind == Kind::Projectile)
+        {
+            current.localY = 35 - actor.projectileHeight;
+        }
+        const auto* resident = actor.kind == Kind::Citizen ? game.society.Find(actor.memory) : nullptr;
+        const CombatEffects* effects = actor.kind == Kind::Player ? &game.PlayerEffects()
+                                       : resident                 ? &resident->effects
+                                                                  : nullptr;
+        if (effects)
+        {
+            const float hurt = effects->HurtAmount();
+            const float poison = effects->Poisoned() ? 1.f : 0.f;
+            current.sx = 1 + hurt * .07f;
+            current.sy = 1 - hurt * .12f;
+            current.localX = std::sin((CombatEffects::HitDuration - effects->HitRemaining()) * 38) * 3 * hurt;
+            current.localY = hurt * 3;
+            current.r = 1 - poison * .18f;
+            current.g = 1 - hurt * .35f;
+            current.b = 1 - poison * .25f - hurt * .25f;
+        }
         float emissionScale = 1;
 
         if (actor.kind == Kind::Fire || actor.kind == Kind::Player)
@@ -921,10 +1080,11 @@ namespace
 
         // Animate only emission. Cached geometry and the non-emissive surfaces stay stable.
         current.emissionScale = emissionScale;
-        const bool npc = actor.kind == Kind::Enemy || actor.kind == Kind::Settler ||
-                         actor.kind == Kind::Heir || actor.kind == Kind::Citizen;
+        const bool npc = actor.kind == Kind::Enemy || actor.kind == Kind::Quarry ||
+                         actor.kind == Kind::Settler || actor.kind == Kind::Heir ||
+                         actor.kind == Kind::Citizen;
         const unsigned frame = actor.kind == Kind::Player
-                                   ? (actor.moving ? static_cast<unsigned>(game.elapsed * 9) % 4 : 0)
+                                   ? (actor.moving ? static_cast<unsigned>(actor.walkCycle) % 4 : 0)
                                    : (npc && actor.moving && (!game.Dead() || actor.kind == Kind::Citizen)
                                           ? static_cast<unsigned>(actor.walkCycle) % 4
                                           : 0);
@@ -950,16 +1110,36 @@ namespace
             DrawCachedMesh(ModelKey(game, actor, frame), [&]() { Model(game, actor, frame); });
         }
 
-        if (actor.kind == Kind::Citizen || actor.kind == Kind::Quarry)
+        // Player clothing is in the combined body mesh; only citizens need a separate equipment overlay.
+        const unsigned armor = resident ? OutfitCode(resident->outfit) : 0;
+        if (armor)
+        {
+            MeshCache::Key gear = {};
+            gear[0] = 0x47454152;
+            gear[1] = armor;
+            gear[2] = static_cast<unsigned>(ItemId::Count);
+            gear[3] = static_cast<unsigned>(actor.facing);
+            gear[4] = frame;
+            DrawCachedMesh(
+                gear, [&]()
+                { AshenGeometry::Equipment(vertices, armor, ItemId::Count, frame, actor.facing, false); });
+        }
+        if (actor.kind == Kind::Citizen || actor.kind == Kind::Quarry || actor.kind == Kind::Enemy)
         {
             const auto* citizen = actor.kind == Kind::Citizen ? game.society.Find(actor.memory) : nullptr;
-            const float maximum = citizen ? citizen->maximumHealth : HuntingGround::MaximumHealth;
+            const float maximum = citizen                     ? citizen->maximumHealth
+                                  : actor.kind == Kind::Enemy ? Game::EnemyMaximumHealth
+                                                              : HuntingGround::MaximumHealth;
             const Color jobColors[] = {
                 {.35f, .72f, .46f, 1}, {.9f, .28f, .24f, 1}, {.95f, .76f, .28f, 1}, {.48f, .60f, .94f, 1}};
-            const Color tint =
-                citizen ? jobColors[static_cast<unsigned>(citizen->profession)] : Color{.7f, .3f, .3f, 1};
-            Quad(-21, -87, 42, 4, Ink);
-            Quad(-21, -87, 42 * (std::max)(0.0f, actor.health) / maximum, 4, tint);
+            const Color tint = citizen              ? jobColors[static_cast<unsigned>(citizen->profession)]
+                               : actor.variant == 1 ? Color{.94f, .66f, .27f, 1}
+                               : actor.variant == 2 ? Color{.72f, .42f, .95f, 1}
+                                                    : Color{.7f, .3f, .3f, 1};
+            const float healthY =
+                !citizen && actor.variant == static_cast<unsigned>(Monsters::Type::Hexer) ? -114.f : -94.f;
+            Quad(-21, healthY, 42, 4, Ink);
+            Quad(-21, healthY, 42 * (std::max)(0.0f, actor.health) / maximum, 4, tint);
             if (citizen)
             {
                 if (citizen->journeyKind != JourneyKind::None)
@@ -1008,23 +1188,25 @@ namespace
 
         if (actor.kind == Kind::BellKeeper)
         {
-            Quad(-36, -114, 72, 6, Ink);
-            Quad(-36, -114, 72 * (std::clamp)(actor.health / game.chapter.BossMaximumHealth(), 0.0f, 1.0f), 6,
+            Quad(-36, -162, 72, 6, Ink);
+            Quad(-36, -162, 72 * (std::clamp)(actor.health / game.chapter.BossMaximumHealth(), 0.0f, 1.0f), 6,
                  {.8f, .2f, .15f, 1});
         }
-        if (actor.kind == Kind::Enemy)
+        if (actor.kind == Kind::Enemy && actor.windup > 0 && !Monsters::Ranged(actor.variant))
         {
-            Quad(-21, -82, 42, 4, Ink);
-            Quad(-21, -82, 42 * (std::max)(0.0f, actor.health) / Game::EnemyMaximumHealth, 4,
-                 {.69f, .27f, .23f, 1});
-
-            if (actor.windup > 0)
-            {
-                Quad(-3, -104, 6, 13, Gold, 2.5f);
-                Quad(-3, -87, 6, 4, Gold, 2.5f);
-            }
+            Quad(-3, -104, 6, 13, Gold, 2.5f);
+            Quad(-3, -87, 6, 4, Gold, 2.5f);
         }
 
+        if (effects && effects->Poisoned())
+        {
+            for (int particle = 0; particle < 3; ++particle)
+            {
+                const float phase = std::fmod(game.elapsed * .9f + static_cast<float>(particle) / 3, 1.f);
+                const float x = std::sin(phase * 6.283185307f + static_cast<float>(particle)) * 15;
+                Quad(x - 2, -12 - phase * 38, 4, 4, {.46f, .84f, .25f, (1 - phase) * .7f}, 1.3f);
+            }
+        }
         if (actor.flash > 0)
         {
             Quad(-28, -40, 56, 4, {.91f, .83f, .62f, .75f}, 2);
@@ -1068,6 +1250,7 @@ bool AshenRenderer::Initialize()
     radianceLocation = glGetUniformLocation(program, "meshRadiance");
     localLocation = glGetUniformLocation(program, "meshLocalOffset");
     glUseProgram(program);
+    glUniform2f(glGetUniformLocation(program, "canvasSize"), MagicalTheme::Width, MagicalTheme::Height);
     glUniform3f(glGetUniformLocation(program, "cameraBasis"), CameraCos, CameraSin, CameraDepth);
     glUniform1f(glGetUniformLocation(program, "fade"), 1);
     glUniform1i(glGetUniformLocation(program, "image"), 0);
@@ -1083,20 +1266,19 @@ void AshenRenderer::Resize(int width, int height)
     width = (std::max)(1, width);
     height = (std::max)(1, height);
     framebufferHeight = height;
-    float scale = (std::min)(width / 1000.0f, height / 700.0f);
-    viewportWidth = (std::max)(1, static_cast<int>(1000 * scale));
-    viewportHeight = (std::max)(1, static_cast<int>(700 * scale));
-
-    if (width >= 500 && height >= 350)
+    const float scale = (std::min)(width / MagicalTheme::Width, height / MagicalTheme::Height);
+    viewportWidth = (std::max)(1, static_cast<int>(MagicalTheme::Width * scale));
+    viewportHeight = (std::max)(1, static_cast<int>(MagicalTheme::Height * scale));
+    if (width >= 640 && height >= 360)
     {
-        int pixels = (std::min)(width / 500, height / 350);
-        viewportWidth = pixels * 500;
-        viewportHeight = pixels * 350;
+        const int pixels = (std::min)(width / 640, height / 360);
+        viewportWidth = pixels * 640;
+        viewportHeight = pixels * 360;
     }
 
     viewportX = (width - viewportWidth) / 2;
     viewportY = (height - viewportHeight) / 2;
-    PostProcessing::Resize(500, 350);
+    PostProcessing::Resize(640, 360);
 }
 
 void AshenRenderer::World(const Game& game)
@@ -1106,7 +1288,7 @@ void AshenRenderer::World(const Game& game)
     ++textFrame;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(viewportX, viewportY, viewportWidth, viewportHeight);
-    glClearColor(.035f, .045f, .06f, 1);
+    glClearColor(.035f, .025f, .09f, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1159,6 +1341,7 @@ void AshenRenderer::World(const Game& game)
     {
         CitizenAttackEffect(*actor);
         BossAttackEffect(*actor);
+        MonsterAimEffect(game, *actor);
     }
     current.opacity = 1;
     current.emissionScale = 1;
@@ -1199,13 +1382,45 @@ void AshenRenderer::World(const Game& game)
     glUniform1f(pixelLocation, 0);
     Transform({}, 0);
     glActiveTexture(GL_TEXTURE0);
-    // Sparse drifting ash gives motion without obscuring the readable pixel silhouettes.
-    for (int i = 0; i < 30; ++i)
+    // Sparse star motes share the unit quad; no full-screen haze or new per-frame meshes.
+    for (int i = 0; i < 14; ++i)
     {
-        float x = std::fmod(i * 73.0f + game.elapsed * (3 + i % 4), 1000.0f);
+        float x = std::fmod(i * 97.0f + game.elapsed * (2 + i % 3), MagicalTheme::Width) - 140;
         float y = std::fmod(i * 127.0f + game.elapsed * 9, 700.0f);
-        Quad(x, y, 2, 2, {.68f, .66f, .57f, .18f});
+        Quad(x, y, 2, 2, {.94f, .68f, .91f, .28f});
     }
+}
+
+void AshenRenderer::BeginUiFrame()
+{
+    DiskMeshCache::Poll();
+    ++textFrame;
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(viewportX, viewportY, viewportWidth, viewportHeight);
+    glClearColor(.025f, .015f, .07f, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_FRAMEBUFFER_SRGB);
+    glUseProgram(program);
+    glUniform1i(linearLocation, 0);
+    glUniform1f(pixelLocation, 0);
+    glUniform2f(cameraLocation, 0, 0);
+    RenderProfiler::SetPass(RenderProfiler::Pass::UI);
+    Transform({}, 0);
+    glActiveTexture(GL_TEXTURE0);
+}
+
+void AshenRenderer::Window(float x, float y, float width, float height)
+{
+    using namespace MagicalTheme;
+    UiQuad(x + 4, y + 6, width, height, {Deep.r, Deep.g, Deep.b, .65f});
+    UiQuad(x, y, width, height, Deep);
+    UiQuad(x + 2, y + 2, width - 4, height - 4, Border);
+    UiQuad(x + 4, y + 4, width - 8, height - 8, Night);
+    UiQuad(x + 8, y + 6, width - 16, 2, {.86f, .74f, .98f, .75f});
 }
 
 void AshenRenderer::Panel(float x, float y, float width, float height, Color color)
@@ -1262,10 +1477,15 @@ void AshenRenderer::Image(float x, float y, float width, float height, unsigned 
 void AshenRenderer::Clip(float x, float y, float width, float height)
 {
     RenderBatch::Flush("ui_clip_begin");
-    const int left = viewportX + static_cast<int>(std::floor(x * viewportWidth / 1000));
-    const int bottom = viewportY + static_cast<int>(std::floor((700 - y - height) * viewportHeight / 700));
-    const int right = viewportX + static_cast<int>(std::ceil((x + width) * viewportWidth / 1000));
-    const int top = viewportY + static_cast<int>(std::ceil((700 - y) * viewportHeight / 700));
+    const int left =
+        viewportX + static_cast<int>(std::floor((x + 140) * viewportWidth / MagicalTheme::Width));
+    const int bottom = viewportY + static_cast<int>(std::floor((MagicalTheme::Height - 10 - y - height) *
+                                                               viewportHeight / MagicalTheme::Height));
+    const int right =
+        viewportX + static_cast<int>(std::ceil((x + width + 140) * viewportWidth / MagicalTheme::Width));
+    const int top =
+        viewportY +
+        static_cast<int>(std::ceil((MagicalTheme::Height - 10 - y) * viewportHeight / MagicalTheme::Height));
     glEnable(GL_SCISSOR_TEST);
     glScissor(left, bottom, (std::max)(0, right - left), (std::max)(0, top - bottom));
 }
@@ -1283,8 +1503,55 @@ bool AshenRenderer::UiPoint(float x, float y, Ashen::Vec2& point)
     {
         return false;
     }
-    point = {(x - viewportX) * 1000 / viewportWidth, (y - top) * 700 / viewportHeight};
+    point = {(x - viewportX) * MagicalTheme::Width / viewportWidth - 140,
+             (y - top) * MagicalTheme::Height / viewportHeight - 10};
     return true;
+}
+
+namespace
+{
+    float UiScaleX()
+    {
+        return viewportWidth / MagicalTheme::Width;
+    }
+
+    float UiScaleY()
+    {
+        return viewportHeight / MagicalTheme::Height;
+    }
+
+    Texture& FontTexture(const std::wstring& text, int size)
+    {
+        const int pixels = (std::max)(1, static_cast<int>(std::lround((std::max)(12, size) * UiScaleY())));
+        const auto key = std::make_pair(text, pixels);
+        auto found = textCache.find(key);
+        if (found == textCache.end())
+        {
+            if (textCache.size() >= 192)
+            {
+                const auto oldest =
+                    std::min_element(textCache.begin(), textCache.end(), [](const auto& a, const auto& b)
+                                     { return a.second.lastUse < b.second.lastUse; });
+                RenderBatch::Flush("text_eviction");
+                RenderProfiler::Event("text_evict", "full_resolution_glyph_cache_limit=192");
+                glDeleteTextures(1, &oldest->second.id);
+                textCache.erase(oldest);
+            }
+            found = textCache.emplace(key, MakeText(text, pixels)).first;
+        }
+        found->second.lastUse = textFrame;
+        return found->second;
+    }
+} // namespace
+
+Ashen::Vec2 AshenRenderer::TextSize(const std::wstring& text, int size)
+{
+    if (text.empty())
+    {
+        return {};
+    }
+    const auto& texture = FontTexture(text, size);
+    return {texture.width / UiScaleX(), texture.height / UiScaleY()};
 }
 
 void AshenRenderer::Text(float x, float y, const std::wstring& text, int size, Color color)
@@ -1293,35 +1560,69 @@ void AshenRenderer::Text(float x, float y, const std::wstring& text, int size, C
     {
         return;
     }
-
-    auto key = std::make_pair(text, size);
-    auto found = textCache.find(key);
-
-    if (found == textCache.end())
-    {
-        if (textCache.size() >= 192)
-        {
-            auto oldest =
-                std::min_element(textCache.begin(), textCache.end(), [](const auto& a, const auto& b)
-                                 { return a.second.lastUse < b.second.lastUse; });
-            RenderBatch::Flush("text_eviction");
-            RenderProfiler::Event("text_evict", "text texture cache limit=192");
-            glDeleteTextures(1, &oldest->second.id);
-            textCache.erase(oldest);
-        }
-
-        found = textCache.emplace(key, MakeText(text, size)).first;
-    }
-
-    found->second.lastUse = textFrame;
-    const Texture& texture = found->second;
-
+    const auto& texture = FontTexture(text, size);
     if (!texture.id)
     {
         return;
     }
+    // Snap once in physical framebuffer pixels. The texture is sampled at 1:1 pixel density.
+    const float px = std::round((x + 140) * UiScaleX()) / UiScaleX() - 140;
+    const float py = std::round((y + 10) * UiScaleY()) / UiScaleY() - 10;
+    UiQuad(px, py, texture.width / UiScaleX(), texture.height / UiScaleY(), color, texture.id);
+}
 
-    UiQuad(x, y, static_cast<float>(texture.width), static_cast<float>(texture.height), color, texture.id);
+void AshenRenderer::CenteredText(float x, float y, float width, const std::wstring& text, int size,
+                                 Color color)
+{
+    const float textWidth = TextSize(text, size).x;
+    Text(x + (width - textWidth) / 2, y, text, size, color);
+}
+
+void AshenRenderer::PlayerPreview(const Game& game, float x, float baseline, float scale)
+{
+    Transform({x, baseline}, 0);
+    current.sx = current.sy = scale;
+    MeshCache::Key body = {};
+    body[0] = 0x55505056;
+    body[1] = game.inventory.VisualArmorCode();
+    body[2] = static_cast<unsigned>(game.inventory.Equipped());
+    body[3] = 1;
+    DrawCachedMesh(body,
+                   [&]()
+                   {
+                       AshenGeometry::Player(vertices, 0, 3, false, 0, game.inventory.VisualArmorCode(),
+                                             game.inventory.Equipped());
+                   });
+}
+
+void AshenRenderer::WeaponPreview(Ashen::ItemId item, float x, float baseline, float scale)
+{
+    Transform({x, baseline}, 0);
+    current.sx = current.sy = scale;
+    MeshCache::Key key = {};
+    key[0] = 0x55505750;
+    key[1] = static_cast<unsigned>(item);
+    DrawCachedMesh(key,
+                   [&]()
+                   {
+                       AshenGeometry::Equipment(vertices, 0, item, 0, 3, false);
+                       if (vertices.empty())
+                       {
+                           return;
+                       }
+                       float left = vertices[0].x, right = left, bottom = vertices[0].y;
+                       for (const auto& vertex : vertices)
+                       {
+                           left = (std::min)(left, vertex.x);
+                           right = (std::max)(right, vertex.x);
+                           bottom = (std::max)(bottom, vertex.y);
+                       }
+                       for (auto& vertex : vertices)
+                       {
+                           vertex.x -= (left + right) * .5f;
+                           vertex.y -= bottom;
+                       }
+                   });
 }
 
 void AshenRenderer::EndFrame()

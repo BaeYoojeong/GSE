@@ -76,7 +76,7 @@ namespace Ashen::WorldLayout
 
     const wchar_t* BiomeName(unsigned biome)
     {
-        return biome == 1 ? L"안개 습지" : biome == 2 ? L"잿빛 황무지" : L"황혼 수림";
+        return biome == 1 ? L"달빛 습지" : biome == 2 ? L"별가루 평원" : L"푸른별 숲";
     }
 
     const wchar_t* SiteName(Site site)
@@ -84,7 +84,7 @@ namespace Ashen::WorldLayout
         switch (site)
         {
         case Site::Camp:
-            return L"방랑자의 야영지";
+            return L"별빛 야영지";
         case Site::Ruins:
             return L"잊힌 폐허";
         case Site::Grove:

@@ -193,8 +193,11 @@ namespace Ashen
         bool found = false;
         require(legacy.Open(database.wstring()) && legacy.ReadCore(core, found) && found,
                 "backup_database_opens");
+        const auto gear = core.find("GEAR_ECONOMY_V1 ");
+        require(gear != std::string::npos, "equipment_section_exists_before_legacy_fixture_conversion");
+        core.erase(gear, core.find('\n', gear) + 1 - gear);
         core.replace(0, std::string("ASHEN_WORLD_V8").size(), "ASHEN_WORLD_V6");
-        const auto start = core.find("INVENTORY_V1 ");
+        const auto start = core.find("INVENTORY_V4 ");
         require(start != std::string::npos, "inventory_section_exists_in_v8");
         const auto end = core.find('\n', start);
         core.erase(start, end + 1 - start);

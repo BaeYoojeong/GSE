@@ -1,6 +1,7 @@
 #include "WorldActor.h"
 #include "DarkAgeGame.h"
 #include "AssetCatalog.h"
+#include "Facing.h"
 #include <cmath>
 #include <algorithm>
 
@@ -24,8 +25,7 @@ namespace Ashen
         {
             return;
         }
-        const float yaw[] = {-2.35619449f, -.785398163f, .785398163f, 2.35619449f};
-        const float desired = yaw[static_cast<unsigned>(facing) % 4];
+        const float desired = Facing::Yaw(facing);
         auto angle = [](float value) { return std::remainder(value, 6.283185307f); };
         if (std::fabs(angle(desired - targetYaw)) > .01f)
         {
@@ -63,7 +63,13 @@ namespace Ashen
         }
         else
         {
-            motionSeconds += seconds;
+            float rate = kind == Kind::Player ? game.PlayerEffects().MovementScale() : 1.f;
+            if (kind == Kind::Citizen)
+            {
+                const auto* npc = game.society.Find(memory);
+                rate = npc ? npc->effects.MovementScale() : 1.f;
+            }
+            motionSeconds += seconds * rate;
         }
         previousMotionSeconds += seconds;
         blendSeconds += seconds;

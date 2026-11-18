@@ -7,7 +7,7 @@
 
 namespace Ashen
 {
-    bool Game::Initialize(std::uint64_t initialSeed)
+    bool Game::Initialize(std::uint64_t initialSeed, bool newGame)
     {
         if (initialized)
         {
@@ -21,6 +21,7 @@ namespace Ashen
         memories.clear();
         society = {};
         chapter = {};
+        pauseSources = 0;
         pkEnabled = false;
         inputBlocked = false;
         seed = initialSeed
@@ -35,6 +36,7 @@ namespace Ashen
         requestedMap = -1;
         waypoints = {};
         healingCooldown = 0;
+        playerEffects.Reset();
         health = MaxHealth();
         supplies = 3;
         camera = {};
@@ -47,7 +49,14 @@ namespace Ashen
         hero = &scene.Create<PlayerActor>(0, *this);
         hero->position = checkpoint.local;
         regions[{}].lit = true;
-        Load();
+        const bool loaded = Load(newGame);
+        if (newGame && !loaded)
+        {
+            scene.Clear();
+            hero = nullptr;
+            CloseStorage();
+            return false;
+        }
         society.Initialize(memories);
         chapter.Update(*this);
         camera = hero->position;
@@ -77,7 +86,7 @@ namespace Ashen
 
         Notify(Dead()               ? L"한 생명이 끝났고, 그 삶을 물려받은 누군가가 태어났습니다."
                : LevelOneComplete() ? chapter.Objective()
-                                    : L"E 상호작용·상인 거래 · I 가방 · M 지도 · 포탈을 활성화해 보세요");
+                                    : L"별빛 여정이 시작됩니다 · Space 마법 · E 대화 · I 가방 · M 지도");
         return true;
     }
 
@@ -112,6 +121,16 @@ namespace Ashen
 
     void Game::Update(float seconds)
     {
+        if (Paused())
+        {
+            ClearInput();
+            // The monitor and UI remain responsive, but no simulation clock or combat timer advances.
+            if (!headless && initialized)
+            {
+                monitor.Update(*this);
+            }
+            return;
+        }
         const auto updateStarted = std::chrono::steady_clock::now();
         const auto autosave = [&]
         {
@@ -146,6 +165,7 @@ namespace Ashen
         saveTimer += seconds;
         healingCooldown = (std::max)(0.0f, healingCooldown - seconds);
         const bool wasAlive = !Dead();
+        AdvancePlayerEffects(societySeconds);
         immunity = (std::max)(0.0f, immunity - seconds);
         society.Update(*this, societySeconds);
         UpdateEnemyRespawns((std::min)(societySeconds, .5f));
@@ -203,6 +223,7 @@ namespace Ashen
     {
         health = 0;
         ClearProjectiles();
+        playerEffects.Reset();
         chapter.ResetBattle(*this, "death");
 
         if (!memories.count(life.id))
@@ -246,6 +267,7 @@ namespace Ashen
         requestedShop = tradingMerchant = 0;
         requestedMap = -1;
         healingCooldown = 0;
+        playerEffects.Reset();
         const std::uint64_t next = life.id + 1;
         life = {};
         life.id = next;
@@ -264,7 +286,7 @@ namespace Ashen
         Stream();
         dirty = true;
         Save();
-        Notify(L"새 여행이 시작됩니다. 이전 삶에서 태어난 사람과, 되살린 불씨는 세계에 남아 있습니다.");
+        Notify(L"새 여행이 시작됩니다. 이전 삶에서 태어난 사람과, 되살린 별빛 분수는 세계에 남아 있습니다.");
     }
 
     void Game::Shutdown()
@@ -282,6 +304,7 @@ namespace Ashen
         }
 
         initialized = false;
+        pauseSources = 0;
         scene.Clear();
         chunks.clear();
         solids.clear();

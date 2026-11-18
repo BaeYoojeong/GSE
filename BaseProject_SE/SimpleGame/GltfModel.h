@@ -113,6 +113,8 @@ namespace GltfModel
         bool previousLoop = true;
         bool suppressRootRotation = false;
         std::string rootBone = "root";
+        bool wandCarry = false;
+        unsigned wandCastFrame = 0;
     };
 
     struct Projection
@@ -121,12 +123,15 @@ namespace GltfModel
         float yawRadians = 0;
         float maximumFootprint = 0;
         std::map<std::string, bool> meshSelection;
+        int heldWand = -1;
+        unsigned wandGlove = 0;
     };
 
     std::shared_ptr<const Model> Load(const std::filesystem::path& path, std::string& error,
                                       const Limits& limits = {});
     void ComputeRestBounds(Model& model);
     int FindClip(const Model& model, const std::string& name);
+    bool SupportsWandRig(const Model& model);
     bool Project(const Model& model, const Pose& pose, const Projection& projection,
                  std::vector<MeshCache::Vertex>& vertices);
 } // namespace GltfModel

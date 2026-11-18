@@ -47,6 +47,7 @@ namespace Ashen
             FIELD(coins);
             FIELD(goods);
             FIELD(insight);
+            h.Add(n.outfit);
             FIELD(actionTimer);
             FIELD(attackTimer);
             FIELD(hostileSeconds);
@@ -66,6 +67,10 @@ namespace Ashen
             FIELD(transitAge);
             FIELD(decisionTimer);
             FIELD(intentionAge);
+            FIELD(huntStallSeconds);
+            FIELD(huntBestDistance);
+            FIELD(huntAvoidSlot);
+            FIELD(huntAvoidSeconds);
             FIELD(quarrySlot);
             FIELD(goalActivity);
             FIELD(activityGoal);
@@ -73,6 +78,9 @@ namespace Ashen
             FIELD(attackVisualSeconds);
             FIELD(attackVisualTarget);
             FIELD(hitVisualSeconds);
+            h.Add(n.effects.HitRemaining());
+            h.Add(n.effects.PoisonRemaining());
+            h.Add(n.effects.PoisonTickRemaining());
             FIELD(journey);
             FIELD(huntingTrip);
             FIELD(travelCommitSeconds);
@@ -144,7 +152,7 @@ namespace Ashen
             ChunkKey origin;
             Vec2 player;
             LifeRecord life;
-            std::uint64_t seed = 0;
+            std::uint64_t seed = 0, generation = 0;
             double milliseconds = 0;
             bool good = false;
             std::string failure;
@@ -158,7 +166,7 @@ namespace Ashen
         std::atomic<bool> stopping{false};
         std::thread thread;
         Statistics statistics;
-        std::uint64_t lastScheduled = 0;
+        std::uint64_t lastScheduled = 0, generation = 0;
     };
 
     FarSimulation::FarSimulation() : impl(std::make_unique<Impl>())
@@ -188,8 +196,24 @@ namespace Ashen
                                         [&] { return impl->ready || (!impl->working && !impl->queued); });
     }
 
+    void FarSimulation::Invalidate()
+    {
+        {
+            std::lock_guard<std::mutex> lock(impl->mutex);
+            ++impl->generation;
+            impl->queued.reset();
+            impl->ready.reset();
+        }
+        // An in-flight detached snapshot may finish, but its generation can no longer commit.
+        impl->condition.notify_all();
+    }
+
     void FarSimulation::Submit(Game& game)
     {
+        if (game.Paused())
+        {
+            return;
+        }
         {
             std::lock_guard<std::mutex> lock(impl->mutex);
             if (impl->working || impl->queued || impl->ready || impl->stopping)
@@ -230,6 +254,7 @@ namespace Ashen
         job->seed = game.seed;
         {
             std::lock_guard<std::mutex> lock(impl->mutex);
+            job->generation = impl->generation;
             impl->queued = std::move(job);
         }
         impl->condition.notify_one();
@@ -297,13 +322,25 @@ namespace Ashen
 
     bool FarSimulation::Poll(Game& game)
     {
+        if (game.Paused())
+        {
+            return false;
+        }
+        std::uint64_t generation = 0;
         std::unique_ptr<Impl::Job> job;
         {
             std::lock_guard<std::mutex> lock(impl->mutex);
             job = std::move(impl->ready);
+            generation = impl->generation;
         }
         if (!job)
         {
+            return false;
+        }
+        if (job->generation != generation)
+        {
+            ++impl->statistics.rejected;
+            RenderProfiler::Event("npc_worker_rejected", "pause_invalidated_snapshot; retained_debt=1");
             return false;
         }
         const auto started = Clock::now();
@@ -372,6 +409,18 @@ namespace Ashen
                     valid = false;
                     rejection = "hunting_ground_changed_or_visible";
                     break;
+                }
+            }
+            for (unsigned i = 0; i < FixedVendorCount; ++i)
+            {
+                const auto& old = before.vendors[i];
+                const auto& next = after.vendors[i];
+                const auto& current = live.vendors[i];
+                if ((old.coins != next.coins || old.goods != next.goods) &&
+                    (old.coins != current.coins || old.goods != current.goods))
+                {
+                    valid = false;
+                    rejection = "vendor_account_changed";
                 }
             }
             for (unsigned a = 0; a < TownWorld::Count; ++a)
@@ -453,6 +502,14 @@ namespace Ashen
             if (!after.letters.count(pair.first))
             {
                 live.letters.erase(pair.first);
+            }
+        }
+        for (unsigned i = 0; i < FixedVendorCount; ++i)
+        {
+            if (before.vendors[i].coins != after.vendors[i].coins ||
+                before.vendors[i].goods != after.vendors[i].goods)
+            {
+                live.vendors[i] = after.vendors[i];
             }
         }
         live.hunts += after.hunts - before.hunts;

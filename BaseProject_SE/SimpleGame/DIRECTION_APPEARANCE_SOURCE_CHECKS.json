@@ -1,0 +1,50 @@
+{
+  "scope": "Source inspection and offline Python direction math only; no build or C++ code execution.",
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "ActorAnimation.cpp",
+    "CharacterStatus.cpp",
+    "DarkAgeActors.cpp",
+    "DarkAgeGeometry.cpp",
+    "DIRECTION_AND_APPEARANCE_KR.md",
+    "DiskMeshCache.h",
+    "EquipmentChecks.cpp",
+    "Facing.cpp",
+    "Facing.h",
+    "FacingChecks.cpp",
+    "Inventory.cpp",
+    "PlayerActor.cpp",
+    "PlayerCasting.cpp",
+    "PlayerInventory.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "STATUS_AND_TEXT_KR.md",
+    "WandAnimationChecks.cpp",
+    "WandPose.cpp",
+    "WAND_ANIMATION_KR.md",
+    "WardrobeChecks.cpp",
+    "WARDROBE_KR.md",
+    "DIRECTION_APPEARANCE_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "Allman formatting, lexical delimiters and quoted include resolution",
+    "Unique Visual Studio project/filter registration",
+    "Shared eight-way basis for movement, body, skeletal yaw, wand and free casting",
+    "Offline eight-direction projection roundtrip, unit speed and yaw alignment",
+    "Actual movement facing before rebase; cast-facing and idle direction preserved",
+    "Mesh direction cache keys retained; disk geometry revision 6",
+    "Actual equipment equip/unequip never mutates explicit appearance slots",
+    "Appearance pane icons and tooltips display explicit cosmetics only",
+    "Independent slot drag handlers, ownership and existing V4 persistence",
+    "Pause guards and existing save/UI pause code preserved",
+    "Direction and equipment/cosmetic regression checks registered, not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering or screenshot verification",
+    "C++ acceptance suite",
+    "performance measurement"
+  ]
+}

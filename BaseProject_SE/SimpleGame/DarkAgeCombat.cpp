@@ -69,36 +69,6 @@ namespace Ashen
         return target;
     }
 
-    void Game::Attack()
-    {
-        const WorldActor* target = AimTarget();
-
-        if (!target)
-        {
-            attackTimer = .08f;
-            return;
-        }
-
-        const Vec2 goal = target->WorldPosition();
-        const float length = std::sqrt(DistanceSquared(hero->position, goal));
-
-        if (length < .001f)
-        {
-            return;
-        }
-
-        // Root-owned projectiles are independent of the target and of chunk lifetime.
-        auto& projectile = Spawn(Kind::Projectile, origin, 0, hero->position);
-        projectile.velocity = {(goal.x - hero->position.x) / length * 480,
-                               (goal.y - hero->position.y) / length * 480};
-        projectile.remainingRange = AttackRange;
-        projectile.damage = ShotDamage();
-        projectile.radius = 4;
-
-        attackTimer = ShotCooldown();
-        hero->flash = .10f;
-    }
-
     void Game::Defeat(WorldActor& enemy, bool playerReward)
     {
         Region& region = regions[enemy.chunk];
@@ -215,11 +185,15 @@ namespace Ashen
 
     void Game::ClearProjectiles()
     {
+        if (hero)
+        {
+            hero->CancelCasting();
+        }
         for (Actor* base : scene.Snapshot())
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
 
-            if (actor && actor->kind == Kind::Projectile)
+            if (actor && (actor->kind == Kind::Projectile || actor->kind == Kind::MonsterProjectile))
             {
                 scene.Destroy(actor->Id());
             }

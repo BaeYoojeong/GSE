@@ -110,8 +110,10 @@ namespace Ashen
     bool WorldSociety::PurchaseItem(Game& game, std::uint64_t id, ItemId itemId)
     {
         const auto* item = FindItem(itemId);
-        auto found = citizens.find(id);
-        if (!item || found == citizens.end())
+        int* coins = nullptr;
+        int* goods = nullptr;
+        ChunkKey village;
+        if (!item || !MerchantAccount(id, coins, goods, village))
         {
             return false;
         }
@@ -120,21 +122,15 @@ namespace Ashen
             game.Notify(L"기본 지급 무기는 판매하지 않습니다.");
             return false;
         }
-        auto& merchant = found->second;
-        if (merchant.profession != Profession::Merchant || merchant.health <= 0 || IsHostile(id))
-        {
-            game.Notify(L"지금 이 상점에서는 거래할 수 없습니다.");
-            return false;
-        }
         const bool resource = item->category == ItemCategory::Resource;
-        if ((resource && (game.supplies >= 99 || merchant.goods <= 0)) ||
+        if ((resource && (game.supplies >= 99 || (*goods) <= 0)) ||
             (!resource && !game.inventory.CanAdd(itemId)))
         {
             game.Notify(resource ? L"물자 재고 또는 소지 한도를 확인하세요."
-                                 : L"이미 가진 무기이거나 인벤토리 수량이 가득 찼습니다.");
+                                 : L"이미 가진 장비이거나 인벤토리 수량이 가득 찼습니다.");
             return false;
         }
-        if (playerCoins < item->price || merchant.coins > 1000000 - item->price)
+        if (playerCoins < item->price || (*coins) > 1000000 - item->price)
         {
             game.Notify(L"거래할 동전이 부족하거나 상인의 동전 보관 한도에 도달했습니다.");
             return false;
@@ -142,14 +138,14 @@ namespace Ashen
         if (resource)
         {
             ++game.supplies;
-            --merchant.goods;
+            --(*goods);
         }
         else if (!game.inventory.Add(itemId))
         {
             return false;
         }
         playerCoins -= item->price;
-        merchant.coins += item->price;
+        (*coins) += item->price;
         if (item->category == ItemCategory::Weapon)
         {
             game.inventory.Equip(itemId);
@@ -161,8 +157,7 @@ namespace Ashen
         }
         ++trades;
         game.dirty = true;
-        Log("player_purchase", 0, id, item->price, L"상점 구매 · " + std::wstring(item->name),
-            &merchant.village);
+        Log("player_purchase", 0, id, item->price, L"상점 구매 · " + std::wstring(item->name), &village);
         game.Notify(std::wstring(item->name) +
                     (item->category == ItemCategory::Weapon ? L" 구매·장착 완료" : L" +1") + L" / 동전 -" +
                     std::to_wstring(item->price));
@@ -171,25 +166,22 @@ namespace Ashen
 
     bool WorldSociety::SellSupplies(Game& game, std::uint64_t id)
     {
-        auto found = citizens.find(id);
-        if (found == citizens.end())
+        int* coins = nullptr;
+        int* goods = nullptr;
+        ChunkKey village;
+        if (!MerchantAccount(id, coins, goods, village) || game.supplies <= 0 || *goods >= 99 || *coins < 2 ||
+            playerCoins > 999998)
         {
-            return false;
-        }
-        auto& merchant = found->second;
-        if (merchant.profession != Profession::Merchant || merchant.health <= 0 || IsHostile(id) ||
-            game.supplies <= 0 || merchant.goods >= 99 || merchant.coins < 2 || playerCoins > 1000000 - 2)
-        {
-            game.Notify(L"판매 불가 · 물자, 상인 동전 또는 보관 한도를 확인하세요.");
+            game.Notify(L"판매 불가 · 물자 또는 상인 보관 한도를 확인하세요.");
             return false;
         }
         --game.supplies;
-        ++merchant.goods;
+        ++*goods;
         playerCoins += 2;
-        merchant.coins -= 2;
+        *coins -= 2;
         ++trades;
         game.dirty = true;
-        Log("player_sell", 0, id, 2, L"상점에 물자 판매", &merchant.village);
+        Log("player_sell", 0, id, 2, L"상점에 물자 판매", &village);
         game.Notify(L"물자 -1 / 동전 +2");
         return true;
     }

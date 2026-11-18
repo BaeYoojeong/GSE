@@ -3,6 +3,7 @@
 #include "WorldActors.h"
 #include "ChapterActors.h"
 #include "WorldLayout.h"
+#include "MonsterArchetypes.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -148,6 +149,10 @@ namespace Ashen
             created = &scene.Create<HeirActor>(parent, *this);
             break;
 
+        case Kind::MonsterProjectile:
+            created = &scene.Create<MonsterProjectileActor>(parent, *this);
+            break;
+
         case Kind::Projectile:
             created = &scene.Create<ProjectileActor>(parent, *this);
             break;
@@ -176,6 +181,9 @@ namespace Ashen
             created = &scene.Create<WaypointActor>(parent, *this);
             break;
 
+        case Kind::FixedMerchant:
+            created = &scene.Create<FixedMerchantActor>(parent, *this);
+            break;
         case Kind::MarketStall:
             created = &scene.Create<MarketStallActor>(parent, *this);
             break;
@@ -194,6 +202,11 @@ namespace Ashen
         actor.chunk = chunk;
         actor.slot = slot;
         actor.variant = static_cast<unsigned>(Hash(chunk, slot + static_cast<unsigned>(kind) * 97) % 4);
+        if (kind == Kind::Enemy)
+        {
+            const auto roll = Hash(chunk, 8200 + slot) % 4;
+            actor.variant = roll < 2 ? 0u : static_cast<unsigned>(roll - 1);
+        }
         actor.radius = kind == Kind::Ground ? 1100.0f : 160.0f;
         actor.layer = kind == Kind::Ground ? 0 : 1;
         return actor;
@@ -224,6 +237,19 @@ namespace Ashen
             if (!exists)
             {
                 Spawn(Kind::MarketStall, key, root, {place.local.x, place.local.y - 38}, site);
+            }
+            const auto vendorId = FixedVendorBase + static_cast<unsigned>(index) * 2 + site;
+            bool staffed = false;
+            for (Actor* base : scene.Snapshot())
+            {
+                const auto* actor = dynamic_cast<const WorldActor*>(base);
+                staffed |= actor && actor->kind == Kind::FixedMerchant && actor->memory == vendorId;
+            }
+            if (!staffed)
+            {
+                auto& vendor =
+                    Spawn(Kind::FixedMerchant, key, root, {place.local.x, place.local.y + 12}, site);
+                vendor.memory = vendorId;
             }
         }
         if (!(key == center))
@@ -500,7 +526,7 @@ namespace Ashen
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
 
-            if (actor && actor->kind == Kind::Projectile)
+            if (actor && (actor->kind == Kind::Projectile || actor->kind == Kind::MonsterProjectile))
             {
                 actor->position.x -= shift.x;
                 actor->position.y -= shift.y;

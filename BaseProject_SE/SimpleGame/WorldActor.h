@@ -25,6 +25,9 @@ namespace Ashen
         float health = 45;
         float cooldown = 0;
         float windup = 0;
+        Location attackAim;
+        ActorId combatTarget = 0;
+        float combatSearchTimer = 0;
         float flash = 0;
         bool solid = false;
         Vec2 velocity;
@@ -33,6 +36,13 @@ namespace Ashen
         int facing = 3;
         bool moving = false;
         float walkCycle = 0;
+        float castRemaining = 0;
+        bool castReleased = false;
+        Location castAim;
+        float castDamage = 0;
+        float projectileHeight = 35;
+        unsigned CastFrame() const;
+        void CancelCasting();
         float attackVisualSeconds = 0;
         Vec2 attackVisualTarget = {};
         enum class Motion

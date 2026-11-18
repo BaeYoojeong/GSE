@@ -20,6 +20,7 @@ namespace Ashen
         ~FarSimulation();
         FarSimulation(const FarSimulation&) = delete;
         FarSimulation& operator=(const FarSimulation&) = delete;
+        void Invalidate();
         void Submit(Game& game);
         bool Poll(Game& game);
         bool WaitReady(unsigned milliseconds);

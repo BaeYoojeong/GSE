@@ -1,4 +1,5 @@
 #include "WorldSociety.h"
+#include "MonsterArchetypes.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
 #include <algorithm>
@@ -184,10 +185,14 @@ namespace Ashen
         npc.activity = npc.intention = Activity::Rest;
         npc.hostileSeconds = npc.attackTimer = npc.actionTimer = 0;
         npc.attackVisualSeconds = npc.hitVisualSeconds = 0;
+        npc.effects.Reset();
         npc.decisionTimer = npc.intentionAge = 0;
         npc.raidCooldown = 3;
         npc.reviveProtection = ReviveProtectionSeconds;
         npc.quarrySlot = -1;
+        npc.huntStallSeconds = npc.huntAvoidSeconds = 0;
+        npc.huntBestDistance = 1e20f;
+        npc.huntAvoidSlot = -1;
         npc.target = 0;
         if (npc.deaths < UINT64_MAX)
         {
@@ -277,59 +282,6 @@ namespace Ashen
         ++attacksSinceReport;
     }
 
-    bool WorldSociety::DefendAgainstMonsters(Game& game, CitizenRecord& npc)
-    {
-        if (npc.health < npc.maximumHealth * .30f || npc.reviveProtection > 0 || npc.hostileSeconds > 0 ||
-            game.chunks.count(Locate(npc.village, npc.position).chunk) == 0)
-        {
-            return false;
-        }
-        const Vec2 world = game.Relative({npc.village, npc.position});
-        const float range = npc.intention == Activity::Hunt
-                                ? (npc.profession == Profession::Hunter ? 165.0f : 100.0f)
-                                : 65.0f;
-        float best = range * range;
-        WorldActor* target = nullptr;
-        for (WorldActor* enemy : nearbyEnemies)
-        {
-            if (!enemy->IsActive() || enemy->health <= 0)
-            {
-                continue;
-            }
-            const float distance = DistanceSquared(world, enemy->WorldPosition());
-            if (distance <= best && game.ClearPath(world, enemy->WorldPosition()))
-            {
-                target = enemy;
-                best = distance;
-            }
-        }
-        if (!target)
-        {
-            return false;
-        }
-        // Brief self-defense must not erase an expedition or a pursued resident.
-        npc.activity = Activity::Hunt;
-        if (npc.attackTimer <= 0)
-        {
-            const Vec2 point = target->WorldPosition();
-            ShowAttack(npc, {npc.position.x + point.x - world.x, npc.position.y + point.y - world.y});
-            npc.attackTimer = CitizenCooldown(npc);
-            target->health = (std::max)(0.0f, target->health - CitizenDamage(npc));
-            target->flash = .35f;
-            if (target->health <= 0)
-            {
-                npc.goods = (std::min)(99, npc.goods + 2);
-                npc.coins = (std::min)(CoinLimit, npc.coins + 3);
-                npc.insight = (std::min)(10000, npc.insight + 1);
-                ++hunts;
-                ++monsterKillsSinceReport;
-                game.Defeat(*target, false);
-                Log("hunt", npc.id, 0, 2, L"주민 #" + std::to_wstring(npc.id) + L" 야생 괴물 처치 · 물자 +2");
-            }
-        }
-        return true;
-    }
-
     void WorldSociety::Think(Game& game, CitizenRecord& npc, float dt)
     {
         if (npc.health <= 0)
@@ -338,6 +290,16 @@ namespace Ashen
             return;
         }
 
+        const float poisonDamage = npc.effects.Advance(dt);
+        if (poisonDamage > 0)
+        {
+            const auto deaths = npc.deaths;
+            DamageByMonster(game, npc.id, poisonDamage, false, false);
+            if (npc.deaths != deaths)
+            {
+                return;
+            }
+        }
         npc.attackVisualSeconds = (std::max)(0.0f, npc.attackVisualSeconds - dt);
         npc.hitVisualSeconds = (std::max)(0.0f, npc.hitVisualSeconds - dt);
         npc.raidCooldown = (std::max)(0.0f, npc.raidCooldown - dt);
@@ -345,6 +307,7 @@ namespace Ashen
         npc.travelCommitSeconds = (std::max)(0.0f, npc.travelCommitSeconds - dt);
         npc.reviveProtection = (std::max)(0.0f, npc.reviveProtection - dt);
         npc.decisionTimer = (std::max)(0.0f, npc.decisionTimer - dt);
+        npc.huntAvoidSeconds = (std::max)(0.f, npc.huntAvoidSeconds - dt);
         npc.marketCooldown = (std::max)(0.0f, npc.marketCooldown - dt);
         if (npc.activity == npc.intention)
         {
@@ -369,7 +332,7 @@ namespace Ashen
         }
 
         npc.migrationCooldown = (std::max)(0.0f, npc.migrationCooldown - dt);
-        if (DefendAgainstMonsters(game, npc))
+        if (DefendAgainstMonsters(game, npc, dt))
         {
             return;
         }
@@ -389,9 +352,7 @@ namespace Ashen
 
                 if (game.immunity <= 0)
                 {
-                    game.health = (std::max)(0.0f, game.health - 18);
-                    game.immunity = .65f;
-                    game.hero->flash = .3f;
+                    game.ReceiveDamage(18);
                 }
             }
             else if (game.ClearPath(world, game.hero->position))
@@ -545,18 +506,23 @@ namespace Ashen
             npc.attackTimer = CitizenCooldown(npc);
             ShowAttack(npc, victimPoint);
             victim->hitVisualSeconds = .35f;
+            victim->effects.Hit();
             const float retaliation = victim->attackTimer <= 0 ? CitizenDamage(*victim) * .6f : 0;
             if (retaliation > 0)
             {
                 npc.hitVisualSeconds = .25f;
+                npc.effects.Hit();
                 ShowAttack(*victim, InFrame(npc.village, npc.position, victim->village));
                 victim->attackTimer = CitizenCooldown(*victim);
             }
             const int stolen = (std::min)({6, victim->coins, CoinLimit - npc.coins});
             victim->coins -= stolen;
             npc.coins += stolen;
-            victim->health = (std::max)(0.0f, victim->health - CitizenDamage(npc));
-            npc.health = (std::max)(0.0f, npc.health - retaliation);
+            victim->health =
+                (std::max)(0.0f, victim->health -
+                                     MitigatedDamage(CitizenDamage(npc), OutfitDefense(victim->outfit)));
+            npc.health =
+                (std::max)(0.0f, npc.health - MitigatedDamage(retaliation, OutfitDefense(npc.outfit)));
             npc.raidCooldown = 12;
             npc.travelCommitSeconds = 0;
             npc.decisionTimer = 0;
@@ -580,59 +546,7 @@ namespace Ashen
 
         if (npc.intention == Activity::Hunt)
         {
-            npc.activity = Activity::Hunt;
-            HuntingGround* ground = FindQuarry(npc);
-            if (!ground)
-            {
-                // Respect occupied targets and respawn cooldowns; try another activity.
-                npc.decisionTimer = 0;
-                return;
-            }
-            const Vec2 goal = HuntingPosition(npc, *ground);
-            npc.activityGoal = goal;
-            if (!Travel(game, npc, goal, dt) || !Near(npc.position, ground->position, 95))
-            {
-                npc.activity = Activity::Return;
-                return;
-            }
-            if (game.chunks.count(Locate(npc.village, npc.position).chunk) &&
-                !game.ClearPath(game.Relative({npc.village, npc.position}),
-                                game.Relative({npc.village, ground->position})))
-            {
-                return;
-            }
-            if (npc.attackTimer <= 0)
-            {
-                npc.attackTimer = CitizenCooldown(npc);
-                ShowAttack(npc, ground->position);
-                ground->hitVisualSeconds = .35f;
-                ground->health = (std::max)(0.0f, ground->health - CitizenDamage(npc));
-                if (ground->health <= 0)
-                {
-                    npc.goods = (std::min)(99, npc.goods + 2);
-                    npc.coins = (std::min)(CoinLimit, npc.coins + 3);
-                    npc.insight = (std::min)(10000, npc.insight + 1);
-                    ground->respawnSeconds = QuarryRespawnSeconds;
-                    ++npc.huntingTrip;
-                    npc.travelCommitSeconds = 0;
-                    npc.quarrySlot = -1;
-                    npc.decisionTimer = 0;
-                    ++hunts;
-                    ++monsterKillsSinceReport;
-                    Log("hunt", npc.id, static_cast<std::uint64_t>(ground->slot), 2,
-                        L"주민 #" + std::to_wstring(npc.id) + L" 사냥 성공 · 물자 +2");
-                }
-            }
-            if (ground->health > 0 && ground->attackTimer <= 0 && npc.reviveProtection <= 0)
-            {
-                ground->attackTimer = 1.6f;
-                npc.health = (std::max)(0.0f, npc.health - 5);
-                npc.hitVisualSeconds = .3f;
-                if (npc.health <= 0)
-                {
-                    Kill(game, npc, nullptr, false);
-                }
-            }
+            Hunt(game, npc, dt);
             return;
         }
 
@@ -649,6 +563,10 @@ namespace Ashen
         npc.actionTimer = 6;
         if (npc.intention == Activity::Trade)
         {
+            if (BuyClothes(game, npc))
+            {
+                return;
+            }
             bool buying = false;
             CitizenRecord* partner = FindTradePartner(npc, buying);
             if (partner)
@@ -721,16 +639,17 @@ namespace Ashen
             else if (!game.Dead())
             {
                 const Location player = game.Absolute(game.hero->position);
-                if (ground.attackTimer <= 0 &&
+                if (!Monsters::Ranged(
+                        static_cast<unsigned>(Monsters::QuarryType(ground.village, ground.slot))) &&
+                    game.chunks.count(Locate(ground.village, ground.position).chunk) &&
+                    ground.attackTimer <= 0 &&
                     Near(InFrame(player.chunk, player.local, ground.village), ground.position, 55) &&
                     game.ClearPath(game.hero->position, game.Relative({ground.village, ground.position})))
                 {
                     ground.attackTimer = 1.6f;
                     if (game.immunity <= 0)
                     {
-                        game.health = (std::max)(0.0f, game.health - 8);
-                        game.immunity = .65f;
-                        game.hero->flash = .2f;
+                        game.ReceiveDamage(8);
                     }
                 }
             }
@@ -767,6 +686,10 @@ namespace Ashen
 
     void WorldSociety::Update(Game& game, float seconds)
     {
+        if (game.Paused())
+        {
+            return;
+        }
         const auto started = std::chrono::steady_clock::now();
         const bool workerAdvanced = game.farSimulation && game.farSimulation->Poll(game);
         if (seconds > .5f)
@@ -804,13 +727,20 @@ namespace Ashen
                    << " sim_s=" << simulationSeconds << " residents=" << citizens.size() << " hunts=" << hunts
                    << " trades=" << trades << " raids=" << raids;
             std::int64_t money = playerCoins;
+            for (const auto& vendor : vendors)
+            {
+                money += vendor.coins;
+            }
             std::int64_t goods = game.supplies;
             size_t alive = 0, merchants = 0, merchantsAtMarket = 0, away = 0;
             float farthest = 0;
             size_t wilderness = 0, pursuing = 0, searching = 0, committed = 0;
+            size_t assignedHunters = 0, stalledHunters = 0;
             for (const auto& pair : citizens)
             {
                 const auto& resident = pair.second;
+                assignedHunters += resident.intention == Activity::Hunt && resident.quarrySlot >= 0 ? 1 : 0;
+                stalledHunters += resident.huntStallSeconds >= 5 ? 1 : 0;
                 wilderness += !IsVillage(Locate(resident.village, resident.position).chunk) ? 1 : 0;
                 pursuing +=
                     resident.intention == Activity::Raid && resident.target && resident.raidCooldown <= 0 ? 1
@@ -836,7 +766,8 @@ namespace Ashen
             }
             report << " wilderness_residents=" << wilderness << " raid_pursuit=" << pursuing
                    << " raid_search=" << searching << " committed_trips=" << committed
-                   << " successful_raids_10s=" << raidsSinceReport;
+                   << " successful_raids_10s=" << raidsSinceReport << " hunters_assigned=" << assignedHunters
+                   << " hunters_stalled_5s=" << stalledHunters;
             report << " away_from_home=" << away << " farthest_from_home=" << farthest << " alive=" << alive
                    << " merchants=" << merchants << " merchants_at_market=" << merchantsAtMarket
                    << " npc_attacks_10s=" << attacksSinceReport
@@ -854,6 +785,10 @@ namespace Ashen
 
     bool WorldSociety::DamageCitizen(Game& game, std::uint64_t id, float damage)
     {
+        if (game.Paused())
+        {
+            return false;
+        }
         auto it = citizens.find(id);
         if (it == citizens.end() || it->second.health <= 0 || it->second.reviveProtection > 0 ||
             !std::isfinite(damage) || damage <= 0)
@@ -866,8 +801,10 @@ namespace Ashen
             notoriety = (std::min)(100, notoriety + 5);
         }
         npc.hostileSeconds = 30;
-        npc.health = (std::max)(0.0f, npc.health - damage);
+        npc.health = (std::max)(0.0f, npc.health - MitigatedDamage(damage, OutfitDefense(npc.outfit)));
         npc.hitVisualSeconds = .35f;
+        npc.effects.Hit();
+        npc.attackTimer = (std::max)(npc.attackTimer, .12f);
         Log("player_hit", 0, id, static_cast<int>(damage), L"여행자와 주민의 전투");
         if (npc.health <= 0)
         {
@@ -881,6 +818,10 @@ namespace Ashen
 
     bool WorldSociety::DamageQuarry(Game& game, ChunkKey village, int slot, float damage)
     {
+        if (game.Paused())
+        {
+            return false;
+        }
         auto it = hunting.find({village, slot});
         if (it == hunting.end() || it->second.health <= 0 || it->second.placementPending || damage <= 0)
         {

@@ -1,6 +1,7 @@
 #include "WorldMap.h"
 #include "DarkAgeGame.h"
 #include "DarkAgeRenderer.h"
+#include "MagicalTheme.h"
 #include "RenderProfiler.h"
 #include "WorldLayout.h"
 #include <chrono>
@@ -27,7 +28,7 @@ namespace WorldMap
         std::vector<Landmark> landmarks;
         unsigned texture = 0;
         std::uint64_t revision = 0;
-        const AshenRenderer::Color Gold = {.91f, .70f, .40f, 1};
+        const AshenRenderer::Color Gold = MagicalTheme::Lavender;
         const AshenRenderer::Color Cyan = {.28f, .87f, .98f, 1};
 
         // Chunk offsets are subtracted as integers before conversion to floating point.
@@ -251,7 +252,7 @@ namespace WorldMap
     {
         using namespace Ashen;
         std::vector<unsigned char> pixels(Width * Height * 4);
-        const std::array<std::array<int, 3>, 3> terrain = {{{55, 68, 55}, {42, 59, 53}, {73, 68, 75}}};
+        const std::array<std::array<int, 3>, 3> terrain = {{{48, 65, 85}, {36, 62, 79}, {67, 50, 91}}};
         const auto xs = Coordinates<Width>(view.center.local.x);
         const auto ys = Coordinates<Height>(view.center.local.y);
         const int columns = xs.back().chunk - xs.front().chunk + 1;
@@ -290,8 +291,9 @@ namespace WorldMap
                 const auto offset = (y * Width + x) * 4;
                 for (unsigned channel = 0; channel < 3; ++channel)
                 {
-                    const int color = road           ? (tile.village ? 123 : 104)
-                                      : tile.village ? std::array<int, 3>{86, 92, 72}[channel]
+                    const int color = road ? (tile.village ? std::array<int, 3>{134, 117, 163}[channel]
+                                                           : std::array<int, 3>{96, 91, 127}[channel])
+                                      : tile.village ? std::array<int, 3>{75, 71, 113}[channel]
                                                      : terrain[tile.biome % 3][channel];
                     pixels[offset + channel] = static_cast<unsigned char>(color + grain);
                 }
@@ -317,9 +319,9 @@ namespace WorldMap
                         continue;
                     }
                     const auto offset = ((y + dy) * Width + x + dx) * 4;
-                    pixels[offset] = 151;
-                    pixels[offset + 1] = 113;
-                    pixels[offset + 2] = 71;
+                    pixels[offset] = 170;
+                    pixels[offset + 1] = 117;
+                    pixels[offset + 2] = 201;
                 }
             }
         }
@@ -350,8 +352,9 @@ namespace WorldMap
                 "world_map_image", replacement ? "cached_viewport" : "upload_failed", pixels.size(),
                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
         }
-        Panel(54, 169, 892, 450, {.025f, .035f, .045f, .99f});
-        Text(72, 180, L"세계 지도 · 경계 너머로 이어지는 변경", 22, Gold);
+        Panel(-140, -10, 1280, 720, {.04f, .02f, .10f, .30f});
+        Window(54, 169, 892, 450);
+        Text(72, 180, L"별빛 세계 지도 · 마법 포탈과 일곱 마을", 22, Gold);
         Panel(Left, Top, Width, Height, {.08f, .12f, .10f, 1});
         Clip(Left, Top, Width, Height);
         if (texture)
@@ -438,7 +441,7 @@ namespace WorldMap
             }
         }
         Text(614, 580, L"클릭 / 1~7 선택 · Enter 이동", 14);
-        Text(614, 603, L"M / Esc 닫기 · 시간은 계속 흐릅니다", 12);
+        Text(614, 603, L"M / Esc 닫기 · 창을 닫으면 게임 재개", 12);
     }
 
     void Shutdown()

@@ -9,11 +9,11 @@ namespace PostProcessing
         bool vignette = true;
         bool edgeBlur = false; // Keep pixel silhouettes crisp by default; F4 enables a subtle corner blur.
         float exposure = 1.00f;
-        float bloomStrength = 0.32f;
+        float bloomStrength = 0.22f;
         float bloomThreshold = 0.90f; // Applied only to linear HDR emission, before downsampling.
         float bloomKnee = 0.20f;
         float bloomRadius = 0.85f; // Blur step in each pyramid level's pixels.
-        float vignetteStrength = 0.22f;
+        float vignetteStrength = 0.12f;
         float vignetteStart = 0.70f;
         float vignetteEnd = 1.38f;
         float edgeBlurStrength = 0.20f;

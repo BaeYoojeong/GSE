@@ -5,13 +5,14 @@ namespace Ashen::TownWorld
 {
     const std::array<TownDefinition, Count>& Towns()
     {
-        static const std::array<TownDefinition, Count> towns = {{{{0, 0}, L"재의 안식처", .55f, .45f, .85f},
-                                                                 {{5, 0}, L"황동 장터", .95f, .30f, .65f},
-                                                                 {{10, 0}, L"검은 나루", .75f, .20f, .15f},
-                                                                 {{0, 5}, L"푸른 수림", .35f, .60f, .80f},
-                                                                 {{5, 5}, L"흰 종 수도원", .35f, .95f, .90f},
-                                                                 {{10, 5}, L"붉은 철벽", .65f, .35f, .45f},
-                                                                 {{5, 10}, L"먼별 초원", .45f, .75f, .70f}}};
+        static const std::array<TownDefinition, Count> towns = {
+            {{{0, 0}, L"별빛 안식처", .55f, .45f, .85f},
+             {{5, 0}, L"장미 장터", .95f, .30f, .65f},
+             {{10, 0}, L"달그림자 나루", .75f, .20f, .15f},
+             {{0, 5}, L"푸른별 수림", .35f, .60f, .80f},
+             {{5, 5}, L"은방울 성소", .35f, .95f, .90f},
+             {{10, 5}, L"자수정 언덕", .65f, .35f, .45f},
+             {{5, 10}, L"먼별 초원", .45f, .75f, .70f}}};
         return towns;
     }
 

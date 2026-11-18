@@ -1,0 +1,52 @@
+{
+  "scope": "Source-only inspection; no compiler, build, C++ tests, game or rendering executed.",
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "CharacterStatus.cpp",
+    "CharacterStatus.h",
+    "DarkAgeGeometry.cpp",
+    "DarkAgeGeometry.h",
+    "DarkAgeRenderer.cpp",
+    "DarkAgeSave.cpp",
+    "DiskMeshCache.h",
+    "EquipmentChecks.cpp",
+    "EquipmentEconomy.cpp",
+    "EQUIPMENT_SHOPS_KR.md",
+    "Inventory.cpp",
+    "InventoryInterface.cpp",
+    "InventoryInterface.h",
+    "ItemCatalog.cpp",
+    "ItemCatalog.h",
+    "MAGICAL_GIRL_PRESENTATION_KR.md",
+    "PlayerInventory.cpp",
+    "ShopInventoryChecks.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "STATUS_AND_TEXT_KR.md",
+    "WardrobeChecks.cpp",
+    "WARDROBE_KR.md",
+    "WARDROBE_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "unchanged legacy item IDs and 23-entry catalog order",
+    "starter outfit constructor and one-time V1-V3 migration",
+    "V4 empty-slot persistence and atomic parser commit",
+    "equipment removal clears hidden cosmetic layer",
+    "wardrobe filter shared by display/input/paging/tooltip",
+    "I inventory page bounds after catalog expansion",
+    "white-undergarment body separated from removable clothing",
+    "shared body/clothing/wand sorting and outfit cache keys",
+    "geometry cache revision 5",
+    "NPC purchases exclude free starter clothes",
+    "XML/headers/delimiter checks",
+    "meaningful wardrobe acceptance checks registered but not run"
+  ],
+  "not_executed": [
+    "Debug/Release builds",
+    "game launch",
+    "rendering and animation inspection",
+    "C++ acceptance suite",
+    "performance measurements"
+  ]
+}

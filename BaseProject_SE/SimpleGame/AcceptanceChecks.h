@@ -13,6 +13,16 @@ namespace Ashen
         static int Run(const std::filesystem::path& directory);
 
       private:
+        static void TitleFlow(const std::filesystem::path& directory,
+                              const std::function<void(bool, const char*)>& require);
+        static void WandCasting(const std::function<void(bool, const char*)>& require);
+        static void FacingDirections(const std::function<void(bool, const char*)>& require);
+        static void MenuPause(const std::function<void(bool, const char*)>& require);
+        static void ItemSections(const std::function<void(bool, const char*)>& require);
+        static void Wardrobe(const std::function<void(bool, const char*)>& require);
+        static void Equipment(const std::function<void(bool, const char*)>& require);
+        static void CombatStatus(const std::function<void(bool, const char*)>& require);
+        static void HuntingCombat(const std::function<void(bool, const char*)>& require);
         static void OpenWorld(Game& game, const std::function<void(bool, const char*)>& require);
         static void MapAndWaypoints(Game& game, const std::function<void(bool, const char*)>& require);
         static void InventoryAndMarkets(Game& game, const std::function<void(bool, const char*)>& require);

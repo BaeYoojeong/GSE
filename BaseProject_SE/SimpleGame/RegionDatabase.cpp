@@ -99,6 +99,34 @@ namespace Ashen
         return false;
     }
 
+    bool RegionDatabase::ContainsCore(const std::wstring& path)
+    {
+        const int length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path.data(),
+                                               static_cast<int>(path.size()), nullptr, 0, nullptr, nullptr);
+        if (length <= 0)
+        {
+            return false;
+        }
+        std::string utf8(static_cast<std::size_t>(length), '\0');
+        if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path.data(), static_cast<int>(path.size()),
+                                 utf8.data(), length, nullptr, nullptr))
+        {
+            return false;
+        }
+        sqlite3* connection = nullptr;
+        const int opened =
+            sqlite3_open_v2(utf8.c_str(), &connection, SQLITE_OPEN_READONLY | SQLITE_OPEN_NOMUTEX, nullptr);
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close_v2)> reader(connection, sqlite3_close_v2);
+        if (opened != SQLITE_OK)
+        {
+            return false;
+        }
+        sqlite3_busy_timeout(connection, 50);
+        auto core = Prepare(connection,
+                            "SELECT 1 FROM core WHERE id=1 AND length(data)>0 AND length(data)<=67108864;");
+        return core && sqlite3_step(core.get()) == SQLITE_ROW;
+    }
+
     bool RegionDatabase::Open(const std::wstring& path)
     {
         Close();
@@ -195,6 +223,21 @@ namespace Ashen
             return false;
         }
         RenderProfiler::Event("inventory_migration_backup", "world_core_and_regions_saved_before_v7");
+        return true;
+    }
+
+    bool RegionDatabase::Reset()
+    {
+        if (!handle || !Exec("BEGIN IMMEDIATE;"))
+        {
+            return false;
+        }
+        if (!Exec("DELETE FROM regions; DELETE FROM core;") || !Exec("COMMIT;"))
+        {
+            Exec("ROLLBACK;");
+            return false;
+        }
+        stored = 0;
         return true;
     }
 

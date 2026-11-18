@@ -54,7 +54,9 @@ namespace Ashen
         Residence,
         BellKeeper,
         Waypoint,
-        Exploration
+        Exploration,
+        MonsterProjectile,
+        FixedMerchant
     };
 
     enum class Nature

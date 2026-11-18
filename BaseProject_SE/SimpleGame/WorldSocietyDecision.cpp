@@ -29,7 +29,7 @@ namespace Ashen
 
         constexpr float BaseWeights[4][5] = {
             // Rest, Hunt, Raid, Trade, Study. Profession biases do not remove edges.
-            {4, 30, 0, 16, 8},
+            {4, 45, 0, 16, 8},
             {6, 16, 18, 14, 8},
             {5, 12, -6, 34, 10},
             {6, 14, -6, 14, 34}};
@@ -70,7 +70,8 @@ namespace Ashen
         for (int slot = 0; slot < HuntingSlots; ++slot)
         {
             auto it = hunting.find({npc.village, slot});
-            if (it == hunting.end() || it->second.health <= 0 || it->second.placementPending)
+            if (it == hunting.end() || it->second.health <= 0 || it->second.placementPending ||
+                (npc.huntAvoidSeconds > 0 && npc.huntAvoidSlot == slot))
             {
                 continue;
             }
@@ -80,24 +81,26 @@ namespace Ashen
             {
                 const auto& other = pair.second;
                 if (other.id != npc.id && other.village == npc.village && other.health > 0 &&
-                    other.intention == Activity::Hunt && other.quarrySlot == slot)
+                    other.journeyKind == JourneyKind::None && other.intention == Activity::Hunt &&
+                    other.quarrySlot == slot)
                 {
                     ++assigned;
                 }
             }
-            if (assigned >= 2)
-            {
-                continue;
-            }
+            // Existing reservations stay valid; the cap only applies to newly assigned hunters.
             // Keep a live reservation throughout travel instead of turning toward a nearer spawn.
             if (npc.quarrySlot == slot)
             {
                 best = &it->second;
                 break;
             }
-            cost += assigned * 700;
+            if (assigned >= 2)
+            {
+                continue;
+            }
+            cost += assigned * 300;
             const int preferred = static_cast<int>((npc.id + npc.huntingTrip) % HuntingSlots);
-            cost -= preferred == slot ? 1600.0f : 0;
+            cost -= preferred == slot ? 80.0f : 0;
             cost += static_cast<float>((npc.id + slot * 3) % 7);
             if (cost < bestCost)
             {
@@ -111,6 +114,12 @@ namespace Ashen
             if (best && (npc.quarrySlot != nextSlot || npc.goalActivity != Activity::Hunt))
             {
                 SetDestination(npc, HuntingPosition(npc, *best), Activity::Hunt);
+                npc.huntStallSeconds = 0;
+                npc.huntBestDistance = 1e20f;
+                RenderProfiler::Event(
+                    "hunt_target",
+                    "npc=" + std::to_string(npc.id) + " slot=" + std::to_string(best->slot) + " distance=" +
+                        std::to_string(std::sqrt(DistanceSquared(npc.position, best->position))));
             }
             npc.quarrySlot = nextSlot;
         }
@@ -259,7 +268,7 @@ namespace Ashen
         }
 
         bool buying = false;
-        const bool canTrade = FindTradePartner(npc, buying, false) != nullptr;
+        const bool canTrade = CanBuyClothes(npc) || FindTradePartner(npc, buying, false) != nullptr;
         HuntingGround* quarry = FindQuarry(npc, false);
         if (!quarry || npc.goods >= 98)
         {
@@ -327,6 +336,12 @@ namespace Ashen
             npc.reviveProtection <= 0)
         {
             winner = previous;
+        }
+        if (npc.intention == Activity::Hunt && quarry && quarry->slot == npc.quarrySlot &&
+            score[1] > Unavailable && injury < .45f && npc.reviveProtection <= 0 && npc.intentionAge < 45)
+        {
+            // Finish a valid fight; arriving in range must not trigger a boredom-driven walk home.
+            winner = static_cast<unsigned>(Activity::Hunt);
         }
         const Activity next = static_cast<Activity>(winner);
         if (next != npc.intention)
