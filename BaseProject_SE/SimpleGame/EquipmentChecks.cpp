@@ -19,7 +19,7 @@ namespace Ashen
                     inventory.Quantity(ItemId::ClothHelmet) == 1,
                 "armor_swap_preserves_ownership_and_changes_defense");
         require(!inventory.Equip(ItemId::IronChest) &&
-                    inventory.Equipped(ArmorSlot::Chest) == ItemId::StarterDress,
+                    inventory.Equipped(ArmorSlot::Chest) == ItemId::MadokaTop,
                 "unowned_armor_cannot_be_equipped");
         require(inventory.EquipAppearance(ItemId::ClothHelmet) && inventory.Defense() == 4 &&
                     inventory.VisualArmorCode() != inventory.ArmorCode(),

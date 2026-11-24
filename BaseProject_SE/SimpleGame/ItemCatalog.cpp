@@ -51,7 +51,17 @@ namespace Ashen
              {ItemId::StarterGloves, L"별빛 장갑", L"기본 의상에 어울리는 흰색 장갑", ItemCategory::Armor, 0,
               0, 1, ArmorSlot::Hands, 0, 0, 3},
              {ItemId::StarterBoots, L"장미 리본 부츠", L"처음 신고 있던 분홍색 부츠", ItemCategory::Armor, 0,
-              0, 1, ArmorSlot::Feet, 0, 0, 3}}};
+              0, 1, ArmorSlot::Feet, 0, 0, 3},
+             {ItemId::MadokaHeadpiece, L"마도카의 머리장식", L"분홍색 짧은 트윈테일과 붉은 리본 머리장식",
+              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Head, 0, 0, 3},
+             {ItemId::MadokaTop, L"마도카의 상의", L"흰 퍼프소매와 붉은 가슴 리본이 달린 분홍 상의",
+              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Chest, 0, 0, 3},
+             {ItemId::MadokaBottom, L"마도카의 하의", L"분홍 프릴 치마와 흰 스타킹",
+              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Legs, 0, 0, 3},
+             {ItemId::MadokaShoes, L"마도카의 신발", L"붉은 발목 끈과 작은 리본이 달린 신발",
+              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Feet, 0, 0, 3},
+             {ItemId::MadokaGloves, L"마도카의 장갑", L"분홍 소매단을 두른 흰 장갑",
+              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Hands, 0, 0, 3}}};
         return items;
     }
 
@@ -82,6 +92,10 @@ namespace Ashen
             if (item && item->category == ItemCategory::Armor && static_cast<unsigned>(item->slot) == slot)
             {
                 code |= item->tier << (slot * 2);
+                if (IsMadokaItem(item->id))
+                {
+                    code |= 1u << (ArmorSlotCount * 2 + slot);
+                }
             }
         }
         return code;

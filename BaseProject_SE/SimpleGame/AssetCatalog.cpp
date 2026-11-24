@@ -756,7 +756,10 @@ namespace AssetCatalog
         result.projection.unitsPerMeter = config.scale;
         result.projection.yawRadians = request.yawRadians;
         result.projection.maximumFootprint = request.maximumFootprint;
-        std::string selection;
+        result.projection.preserveOrigin = request.preserveOrigin;
+        result.projection.resolveDepth = request.resolveDepth;
+        std::string selection = request.preserveOrigin ? "origin;" : "center;";
+        selection += request.resolveDepth ? "depth;" : "painter;";
         if (request.asset == "NPC_Modular_Library")
         {
             for (const auto& slot : catalog.parts)
@@ -786,6 +789,30 @@ namespace AssetCatalog
                 selection += slot.first + ":" + std::to_string(index) + ";";
             }
         }
+        if (!request.meshPrefixes.empty())
+        {
+            result.projection.meshSelection.clear();
+            for (const auto& primitive : entry.model->primitives)
+            {
+                for (const auto& prefix : request.meshPrefixes)
+                {
+                    if (primitive.meshName.compare(0, prefix.size(), prefix) == 0)
+                    {
+                        result.projection.meshSelection[primitive.meshName] = true;
+                        break;
+                    }
+                }
+            }
+            if (result.projection.meshSelection.empty())
+            {
+                Failure("mesh_prefix_selection_empty:" + request.asset);
+                return {};
+            }
+            for (const auto& prefix : request.meshPrefixes)
+            {
+                selection += prefix + ";";
+            }
+        }
         const auto revision = entry.model->revision;
         result.key = {
             0x474C5446,
@@ -797,7 +824,7 @@ namespace AssetCatalog
             frame,
             Bits(request.yawRadians),
             Bits(request.maximumFootprint),
-            Hash("projection_v4:" + std::to_string(config.scale) + ":" + std::to_string(config.poseFps) +
+            Hash("projection_v5:" + std::to_string(config.scale) + ":" + std::to_string(config.poseFps) +
                  ":" + std::to_string(result.pose.previousClip) + ":" +
                  std::to_string(result.pose.previousSeconds) + ":" + std::to_string(result.pose.blend) + ":" +
                  std::to_string(request.loop) + ":" + std::to_string(request.previousLoop) + ":" +

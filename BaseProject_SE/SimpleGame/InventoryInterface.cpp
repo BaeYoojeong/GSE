@@ -191,14 +191,16 @@ namespace InventoryInterface
             { Panel(x + dx, y + dy, w, h, color); };
             if (item->category == ItemCategory::Armor && item->tier == 3)
             {
-                const Color paper = {1, .92f, .85f, 1}, rose = {.96f, .49f, .73f, 1};
-                const Color violet = {.64f, .43f, .85f, 1};
+                const bool madoka = IsMadokaItem(id);
+                const Color paper = {1, .92f, .85f, 1};
+                const Color rose = madoka ? Color{.65f,.09f,.20f,1} : Color{.96f,.49f,.73f,1};
+                const Color violet = madoka ? Color{.96f,.48f,.66f,1} : Color{.64f,.43f,.85f,1};
                 switch (item->slot)
                 {
                 case ArmorSlot::Head:
                     block(3, 12, 15, 12, rose);
                     block(24, 12, 15, 12, rose);
-                    block(18, 8, 6, 21, Gold);
+                    block(18, 8, 6, 21, madoka ? violet : Gold);
                     break;
                 case ArmorSlot::Chest:
                     block(12, 3, 18, 18, violet);
@@ -209,6 +211,16 @@ namespace InventoryInterface
                     block(16, 11, 10, 5, rose);
                     break;
                 case ArmorSlot::Legs:
+                    if (madoka)
+                    {
+                        block(8, 17, 10, 18, paper);
+                        block(25, 17, 10, 18, paper);
+                        block(9, 2, 25, 9, violet);
+                        block(3, 10, 37, 9, violet);
+                        block(2, 18, 39, 4, paper);
+                        block(3, 14, 37, 3, rose);
+                        break;
+                    }
                     block(8, 6, 10, 29, paper);
                     block(25, 6, 10, 29, paper);
                     block(8, 5, 27, 5, violet);

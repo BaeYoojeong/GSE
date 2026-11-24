@@ -1,0 +1,329 @@
+{
+  "schema": "village_assets_1.0",
+  "units": "meters",
+  "source_forward": "+Y",
+  "source_up": "+Z",
+  "npc_presets": [
+    {
+      "id": "MG_Player_Base",
+      "file": "GLB/MG_Player_Base.glb"
+    },
+    {
+      "id": "MG_Player_StarterOutfit",
+      "file": "GLB/MG_Player_StarterOutfit.glb"
+    },
+    {
+      "id": "MG_Player_RoseOutfit",
+      "file": "GLB/MG_Player_RoseOutfit.glb"
+    },
+    {
+      "id": "MG_Player_TiaraOutfit",
+      "file": "GLB/MG_Player_TiaraOutfit.glb"
+    },
+    {
+      "id": "MG_NPC_Settler",
+      "file": "GLB/MG_NPC_Settler.glb"
+    },
+    {
+      "id": "MG_NPC_Wanderer",
+      "file": "GLB/MG_NPC_Wanderer.glb"
+    },
+    {
+      "id": "MG_NPC_Guardian",
+      "file": "GLB/MG_NPC_Guardian.glb"
+    },
+    {
+      "id": "MG_NPC_Giver",
+      "file": "GLB/MG_NPC_Giver.glb"
+    },
+    {
+      "id": "MG_NPC_Cautious",
+      "file": "GLB/MG_NPC_Cautious.glb"
+    },
+    {
+      "id": "MG_NPC_Merchant",
+      "file": "GLB/MG_NPC_Merchant.glb"
+    },
+    {
+      "id": "MG_NPC_Hunter",
+      "file": "GLB/MG_NPC_Hunter.glb"
+    },
+    {
+      "id": "MG_NPC_Raider",
+      "file": "GLB/MG_NPC_Raider.glb"
+    },
+    {
+      "id": "MG_Player_Modular",
+      "file": "GLB/MG_Player_Modular.glb"
+    },
+    {
+      "id": "MG_Madoka_Head",
+      "file": "GLB/MG_Madoka_Head.glb"
+    },
+    {
+      "id": "MG_Madoka_Chest",
+      "file": "GLB/MG_Madoka_Chest.glb"
+    },
+    {
+      "id": "MG_Madoka_Legs",
+      "file": "GLB/MG_Madoka_Legs.glb"
+    },
+    {
+      "id": "MG_Madoka_Feet",
+      "file": "GLB/MG_Madoka_Feet.glb"
+    },
+    {
+      "id": "MG_Madoka_Hands",
+      "file": "GLB/MG_Madoka_Hands.glb"
+    }
+  ],
+  "animals": [
+    {
+      "id": "MG_MOB_EnemyArcher",
+      "file": "GLB/MG_MOB_EnemyArcher.glb"
+    },
+    {
+      "id": "MG_MOB_EnemyHexer",
+      "file": "GLB/MG_MOB_EnemyHexer.glb"
+    },
+    {
+      "id": "MG_MOB_CrystalSlime",
+      "file": "GLB/MG_MOB_CrystalSlime.glb"
+    },
+    {
+      "id": "MG_MOB_StarKeeper",
+      "file": "GLB/MG_MOB_StarKeeper.glb"
+    }
+  ],
+  "environment": [
+    {
+      "id": "MG_ENV_House_00",
+      "file": "GLB/MG_ENV_House_00.glb"
+    },
+    {
+      "id": "MG_ENV_House_01",
+      "file": "GLB/MG_ENV_House_01.glb"
+    },
+    {
+      "id": "MG_ENV_House_02",
+      "file": "GLB/MG_ENV_House_02.glb"
+    },
+    {
+      "id": "MG_ENV_House_03",
+      "file": "GLB/MG_ENV_House_03.glb"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_00",
+      "file": "GLB/MG_ENV_Sanctuary_00.glb"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_01",
+      "file": "GLB/MG_ENV_Sanctuary_01.glb"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_02",
+      "file": "GLB/MG_ENV_Sanctuary_02.glb"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_03",
+      "file": "GLB/MG_ENV_Sanctuary_03.glb"
+    },
+    {
+      "id": "MG_ENV_Residence_00",
+      "file": "GLB/MG_ENV_Residence_00.glb"
+    },
+    {
+      "id": "MG_ENV_Residence_01",
+      "file": "GLB/MG_ENV_Residence_01.glb"
+    },
+    {
+      "id": "MG_ENV_Residence_02",
+      "file": "GLB/MG_ENV_Residence_02.glb"
+    },
+    {
+      "id": "MG_ENV_Residence_03",
+      "file": "GLB/MG_ENV_Residence_03.glb"
+    },
+    {
+      "id": "MG_ENV_Tree_Teal",
+      "file": "GLB/MG_ENV_Tree_Teal.glb"
+    },
+    {
+      "id": "MG_ENV_Tree_Blossom",
+      "file": "GLB/MG_ENV_Tree_Blossom.glb"
+    },
+    {
+      "id": "MG_ENV_Rocks",
+      "file": "GLB/MG_ENV_Rocks.glb"
+    },
+    {
+      "id": "MG_ENV_Wildflowers",
+      "file": "GLB/MG_ENV_Wildflowers.glb"
+    },
+    {
+      "id": "MG_ENV_MarketStall",
+      "file": "GLB/MG_ENV_MarketStall.glb"
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Inactive",
+      "file": "GLB/MG_ENV_CrystalPortal_Inactive.glb"
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Active",
+      "file": "GLB/MG_ENV_CrystalPortal_Active.glb"
+    },
+    {
+      "id": "MG_ENV_StarFountain",
+      "file": "GLB/MG_ENV_StarFountain.glb"
+    },
+    {
+      "id": "MG_ENV_CrystalMemorial",
+      "file": "GLB/MG_ENV_CrystalMemorial.glb"
+    },
+    {
+      "id": "MG_ENV_ExplorationCamp",
+      "file": "GLB/MG_ENV_ExplorationCamp.glb"
+    },
+    {
+      "id": "MG_ENV_ExplorationRuins",
+      "file": "GLB/MG_ENV_ExplorationRuins.glb"
+    },
+    {
+      "id": "MG_ENV_ExplorationMeadow",
+      "file": "GLB/MG_ENV_ExplorationMeadow.glb"
+    },
+    {
+      "id": "MG_ITEM_Wand_Traveler",
+      "file": "GLB/MG_ITEM_Wand_Traveler.glb"
+    },
+    {
+      "id": "MG_ITEM_Wand_Iron",
+      "file": "GLB/MG_ITEM_Wand_Iron.glb"
+    },
+    {
+      "id": "MG_ITEM_Wand_Ember",
+      "file": "GLB/MG_ITEM_Wand_Ember.glb"
+    },
+    {
+      "id": "MG_ITEM_Wand_Steel",
+      "file": "GLB/MG_ITEM_Wand_Steel.glb"
+    },
+    {
+      "id": "MG_ITEM_StarMagic",
+      "file": "GLB/MG_ITEM_StarMagic.glb"
+    },
+    {
+      "id": "MG_ITEM_EnemyHex",
+      "file": "GLB/MG_ITEM_EnemyHex.glb"
+    },
+    {
+      "id": "MG_ITEM_HealingPotion",
+      "file": "GLB/MG_ITEM_HealingPotion.glb"
+    },
+    {
+      "id": "MG_ITEM_ExperienceCrystal",
+      "file": "GLB/MG_ITEM_ExperienceCrystal.glb"
+    },
+    {
+      "id": "MG_ITEM_Magnet",
+      "file": "GLB/MG_ITEM_Magnet.glb"
+    }
+  ],
+  "npc_library_file": "GLB/MG_Player_Modular.glb",
+  "npc_parts": [
+    {
+      "slot": "Face",
+      "index": 0,
+      "mesh": "MG_Player_Modular__Base_Face_head_06"
+    },
+    {
+      "slot": "Hair",
+      "index": 0,
+      "mesh": "MG_Player_Modular__Base_Hair_head_05"
+    },
+    {
+      "slot": "Torso",
+      "index": 0,
+      "mesh": "MG_Player_Modular__Base_Body_body_04"
+    },
+    {
+      "slot": "Outfit",
+      "index": 0,
+      "mesh": "MG_Player_Modular__Tier3_Chest_body_08"
+    }
+  ],
+  "clips": {
+    "Idle": {
+      "duration_seconds": 2
+    },
+    "Walk": {
+      "duration_seconds": 1
+    },
+    "Run": {
+      "duration_seconds": 0.8
+    },
+    "Jump": {
+      "duration_seconds": 1.2
+    },
+    "TurnLeft": {
+      "duration_seconds": 1
+    },
+    "TurnRight": {
+      "duration_seconds": 1
+    }
+  },
+  "equipment_parts": [
+    {
+      "name": "마도카의 머리장식",
+      "item_id": 23,
+      "slot": "Head",
+      "file": "GLB/MG_Madoka_Head.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Hair_head_00",
+        "MG_Madoka_Parts__Head_head_01"
+      ]
+    },
+    {
+      "name": "마도카의 상의",
+      "item_id": 24,
+      "slot": "Chest",
+      "file": "GLB/MG_Madoka_Chest.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Chest_body_00",
+        "MG_Madoka_Parts__Chest_arm_L_01",
+        "MG_Madoka_Parts__Chest_arm_R_02"
+      ]
+    },
+    {
+      "name": "마도카의 하의",
+      "item_id": 25,
+      "slot": "Legs",
+      "file": "GLB/MG_Madoka_Legs.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Legs_body_00",
+        "MG_Madoka_Parts__Legs_leg_L_01",
+        "MG_Madoka_Parts__Legs_leg_R_02"
+      ]
+    },
+    {
+      "name": "마도카의 신발",
+      "item_id": 26,
+      "slot": "Feet",
+      "file": "GLB/MG_Madoka_Feet.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Feet_leg_L_00",
+        "MG_Madoka_Parts__Feet_leg_R_01"
+      ]
+    },
+    {
+      "name": "마도카의 장갑",
+      "item_id": 27,
+      "slot": "Hands",
+      "file": "GLB/MG_Madoka_Hands.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Hands_arm_L_00",
+        "MG_Madoka_Parts__Hands_arm_R_01"
+      ]
+    }
+  ]
+}

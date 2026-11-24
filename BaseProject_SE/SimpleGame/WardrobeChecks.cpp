@@ -14,8 +14,9 @@ namespace Ashen
         for (unsigned slot = 0; slot < ArmorSlotCount; ++slot)
         {
             require(fresh.Quantity(StarterOutfit[slot]) == 1 &&
-                        fresh.Equipped(static_cast<ArmorSlot>(slot)) == StarterOutfit[slot],
-                    "starter_costume_is_owned_and_equipped_in_its_real_slot");
+                        fresh.Quantity(MadokaOutfit[slot]) == 1 &&
+                        fresh.Equipped(static_cast<ArmorSlot>(slot)) == MadokaOutfit[slot],
+                    "madoka_costume_is_equipped_and_previous_costume_remains_owned");
         }
         require(fresh.Defense() == 0, "materializing_the_old_costume_does_not_increase_player_defense");
         require(fresh.Add(ItemId::ClothChest) && fresh.Add(ItemId::IronChest) &&
@@ -70,10 +71,10 @@ namespace Ashen
         }
         Inventory migrated;
         std::istringstream legacy(old.str());
-        require(migrated.Read(legacy) && migrated.Equipped(ArmorSlot::Head) == ItemId::ClothHelmet &&
-                    migrated.Equipped(ArmorSlot::Chest) == ItemId::StarterDress && migrated.Defense() == 2 &&
-                    migrated.Quantity(ItemId::StarterRibbon) == 1,
-                "v3_migration_grants_old_costume_once_and_keeps_existing_upgraded_equipment");
+        require(migrated.Read(legacy) && migrated.Equipped(ArmorSlot::Head) == ItemId::MadokaHeadpiece &&
+                    migrated.Equipped(ArmorSlot::Chest) == ItemId::MadokaTop && migrated.Defense() == 0 &&
+                    migrated.Quantity(ItemId::StarterRibbon) == 1 && migrated.Quantity(ItemId::ClothHelmet) == 1,
+                "legacy_migration_equips_madoka_once_and_keeps_all_previous_items_owned");
         const auto before = loaded.VisualArmorCode();
         std::istringstream truncated("INVENTORY_V4 0 18");
         require(!loaded.Read(truncated) && loaded.VisualArmorCode() == before,
@@ -88,7 +89,7 @@ namespace Ashen
         game.inventory.Add(ItemId::Stew);
         const auto wardrobe = InventoryInterface::WardrobeItems(game);
         const auto all = InventoryInterface::OwnedItems(game);
-        require(wardrobe.size() == ArmorSlotCount + 1 && all.size() > wardrobe.size() &&
+        require(wardrobe.size() == ArmorSlotCount * 2 + 1 && all.size() > wardrobe.size() &&
                     std::all_of(wardrobe.begin(), wardrobe.end(),
                                 [](ItemId id)
                                 {
@@ -109,7 +110,7 @@ namespace Ashen
         InventoryInterface::PointerMove(game, 266, 350);
         InventoryInterface::PointerButton(game, 266, 350, false);
         require(game.inventory.Equipped(ArmorSlot::Chest) == ItemId::Count &&
-                    game.inventory.Equipped(ArmorSlot::Head) == ItemId::StarterRibbon,
+                    game.inventory.Equipped(ArmorSlot::Head) == ItemId::MadokaHeadpiece,
                 "a_dress_cannot_be_dropped_into_the_head_slot");
         InventoryInterface::PointerButton(game, 350, 544, true);
         InventoryInterface::PointerMove(game, 346, 350);

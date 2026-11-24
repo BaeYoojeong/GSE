@@ -12,7 +12,8 @@ namespace Ashen
         for (unsigned slot = 0; slot < ArmorSlotCount; ++slot)
         {
             quantities[static_cast<unsigned>(StarterOutfit[slot])] = 1;
-            armor[slot] = StarterOutfit[slot];
+            quantities[static_cast<unsigned>(MadokaOutfit[slot])] = 1;
+            armor[slot] = MadokaOutfit[slot];
         }
     }
 
@@ -259,6 +260,17 @@ namespace Ashen
                     candidate.armor[slot] = StarterOutfit[slot];
                 }
             }
+        }
+        if (count < static_cast<unsigned>(ItemId::MadokaGloves) + 1)
+        {
+            // Append-only catalog migration: grant/equip once, leaving every
+            // prior item quantity intact. Subsequent saves include the new IDs.
+            for (unsigned slot = 0; slot < ArmorSlotCount; ++slot)
+            {
+                candidate.quantities[static_cast<unsigned>(MadokaOutfit[slot])] = 1;
+                candidate.armor[slot] = MadokaOutfit[slot];
+            }
+            candidate.appearance.fill(ItemId::Count);
         }
         *this = candidate;
         return true;

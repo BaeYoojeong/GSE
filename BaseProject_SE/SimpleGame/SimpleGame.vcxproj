@@ -597,4 +597,10 @@
     <None Include="ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md" />
     <None Include="ITEM_SECTIONS_GOLD_SOURCE_CHECKS.json" />
   </ItemGroup>
+  <ItemGroup>
+    <GemdokaAsset Include="Assets\Gemdoka\**\*" />
+  </ItemGroup>
+  <Target Name="CopyGemdokaBlenderAssets" AfterTargets="Build">
+    <Copy SourceFiles="@(GemdokaAsset)" DestinationFiles="@(GemdokaAsset->'$(OutDir)Assets\Gemdoka\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

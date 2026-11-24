@@ -18,6 +18,9 @@ namespace AssetCatalog
         float yawRadians = 0;
         float maximumFootprint = 0;
         std::map<std::string, unsigned> parts;
+        std::vector<std::string> meshPrefixes;
+        bool preserveOrigin = false;
+        bool resolveDepth = false;
         bool wandCarry = false;
         unsigned wandCastFrame = 0, wandItem = 0, wandGlove = 0;
     };

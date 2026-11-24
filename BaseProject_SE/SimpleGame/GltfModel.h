@@ -123,6 +123,8 @@ namespace GltfModel
         float yawRadians = 0;
         float maximumFootprint = 0;
         std::map<std::string, bool> meshSelection;
+        bool preserveOrigin = false;
+        bool resolveDepth = false;
         int heldWand = -1;
         unsigned wandGlove = 0;
     };

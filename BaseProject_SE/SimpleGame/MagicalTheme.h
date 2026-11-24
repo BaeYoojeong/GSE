@@ -16,6 +16,6 @@ namespace MagicalTheme
     inline constexpr float Width = 1280, Height = 720;
     inline constexpr float UiLeft = -140, UiTop = -10;
 
-    // Keep the source asset workflow available without letting the former art override the new style.
+    // Current-style Blender assets are the default; 0 opts into procedural pixel models.
     bool UseBlender();
 } // namespace MagicalTheme

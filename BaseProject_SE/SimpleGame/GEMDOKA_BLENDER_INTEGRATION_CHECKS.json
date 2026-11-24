@@ -1,0 +1,19 @@
+{
+  "assets": 50,
+  "game_executed": false,
+  "passed": true,
+  "poses": 169,
+  "wardrobe_weapon_combinations": 4096,
+  "builds": {
+    "Debug": {
+      "passed": true,
+      "deployed_files": 53,
+      "executable": "C:\\gamesogong\\GSE\\BaseProject_SE\\x64\\Debug\\SimpleGame.exe"
+    },
+    "Release": {
+      "passed": true,
+      "deployed_files": 53,
+      "executable": "C:\\gamesogong\\GSE\\BaseProject_SE\\x64\\Release\\SimpleGame.exe"
+    }
+  }
+}

@@ -18,6 +18,7 @@
 #include "WorldLayout.h"
 #include "MonsterArchetypes.h"
 #include "WandPose.h"
+#include "Facing.h"
 #include "MagicalTheme.h"
 #include <algorithm>
 #include <cmath>
@@ -939,6 +940,35 @@ namespace
         Quad(-2, -12, 4, 24, color, 1.5f);
     }
 
+    void SelectPlayerParts(AssetCatalog::Request& request, const Game& game)
+    {
+        request.asset = "MG_Player_Modular";
+        request.preserveOrigin = true;
+        request.resolveDepth = true;
+        const std::string prefix = "MG_Player_Modular__";
+        const bool madokaHair = IsMadokaItem(game.inventory.VisualItem(ArmorSlot::Head));
+        request.meshPrefixes = {prefix + "Base_Body_", prefix + "Base_Face_",
+                                prefix + (madokaHair ? "Madoka_Hair_" : "Base_Hair_")};
+        const char* slots[] = {"Head_", "Chest_", "Legs_", "Hands_", "Feet_"};
+        const unsigned code = game.inventory.VisualArmorCode();
+        for (unsigned slot = 0; slot < ArmorSlotCount; ++slot)
+        {
+            const auto tier = (code >> (slot * 2)) & 3u;
+            if (tier)
+            {
+                const bool madoka = IsMadokaItem(game.inventory.VisualItem(static_cast<ArmorSlot>(slot)));
+                request.meshPrefixes.push_back(prefix + (madoka ? "Madoka_" : "Tier" + std::to_string(tier) + "_") + slots[slot]);
+            }
+        }
+        const auto weapon = game.inventory.Equipped();
+        if (weapon != ItemId::Count)
+        {
+            const unsigned index = weapon == ItemId::IronStaff ? 1 : weapon == ItemId::EmberStaff ? 2
+                                      : weapon == ItemId::SteelStaff ? 3 : 0;
+            request.meshPrefixes.push_back(prefix + "Weapon" + std::to_string(index) + "_");
+        }
+    }
+
     AssetCatalog::Prepared ImportedModel(const Game& game, const WorldActor& actor)
     {
         if (!MagicalTheme::UseBlender())
@@ -958,12 +988,24 @@ namespace
             (request.blend < 1 && (actor.previousMotion == WorldActor::Motion::TurnLeft ||
                                    actor.previousMotion == WorldActor::Motion::TurnRight));
         request.yawRadians = std::round(actor.visualYaw / .3926990817f) * .3926990817f;
+        const bool gemdoka = AssetCatalog::RoleAsset("player", 0) == "MG_Player_Modular";
+        request.preserveOrigin = gemdoka;
         switch (actor.kind)
         {
         case Kind::Player:
-            // The player uses removable pixel clothing layers; external NPC bodies can contain fixed
-            // clothing.
-            return {};
+            if (!gemdoka || game.Dead())
+            {
+                return {};
+            }
+            SelectPlayerParts(request, game);
+            if (actor.CastFrame())
+            {
+                request.clip = "Cast";
+                request.seconds = actor.CastFrame() * .4f / 8;
+                request.loop = false;
+                request.blend = 1;
+            }
+            break;
         case Kind::Citizen:
         {
             const auto* npc = game.society.Find(actor.memory);
@@ -972,6 +1014,11 @@ namespace
                 return {};
             }
             request.asset = AssetCatalog::RoleAsset("citizen", actor.memory);
+            if (gemdoka)
+            {
+                const char* jobs[] = {"MG_NPC_Hunter", "MG_NPC_Raider", "MG_NPC_Merchant", "MG_NPC_Cautious"};
+                request.asset = jobs[static_cast<unsigned>(npc->profession) % 4];
+            }
             const unsigned outfit = npc->profession == Profession::Hunter   ? 2
                                     : npc->profession == Profession::Raider ? 1
                                                                             : 0;
@@ -984,11 +1031,12 @@ namespace
         }
         case Kind::Settler:
         case Kind::Heir:
-            request.asset = AssetCatalog::RoleAsset("citizen", actor.memory);
+            request.asset = gemdoka ? (actor.kind == Kind::Settler ? "MG_NPC_Settler" : "MG_NPC_Wanderer")
+                                    : AssetCatalog::RoleAsset("citizen", actor.memory);
             request.parts = AssetCatalog::NpcParts(actor.memory, 0);
             break;
         case Kind::FixedMerchant:
-            request.asset = AssetCatalog::RoleAsset("shopkeeper", actor.memory);
+            request.asset = gemdoka ? "MG_NPC_Merchant" : AssetCatalog::RoleAsset("shopkeeper", actor.memory);
             request.maximumFootprint = 70;
             break;
         case Kind::Enemy:
@@ -999,6 +1047,11 @@ namespace
                                : type == Monsters::Type::Hexer ? "enemy_hexer"
                                                                : "enemy";
             request.asset = AssetCatalog::RoleAsset(role, game.Hash(actor.chunk, 410 + actor.slot));
+            if (gemdoka)
+            {
+                request.asset = type == Monsters::Type::Archer ? "MG_MOB_EnemyArcher"
+                                  : type == Monsters::Type::Hexer ? "MG_MOB_EnemyHexer" : "MG_MOB_CrystalSlime";
+            }
             request.maximumFootprint = 70;
             break;
         }
@@ -1008,7 +1061,7 @@ namespace
                 AssetCatalog::RoleAsset(actor.kind == Kind::Residence ? "residence" : "house", actor.memory);
             request.maximumFootprint = actor.kind == Kind::Residence ? 64.0f : 96.0f;
             // Cottage doors/windows face glTF +Z, away from the default camera.
-            request.yawRadians = 3.141592654f;
+            request.yawRadians = gemdoka ? 0 : 3.141592654f;
             break;
         case Kind::Chapel:
             request.asset = AssetCatalog::RoleAsset("chapel", 0);
@@ -1030,8 +1083,73 @@ namespace
             request.maximumFootprint = 26;
             request.yawRadians = 0;
             break;
+        case Kind::MarketStall:
+            if (!gemdoka) return {};
+            request.asset = "MG_ENV_MarketStall";
+            request.yawRadians = 0;
+            break;
+        case Kind::BellAltar:
+            if (!gemdoka) return {};
+            request.asset = "MG_ENV_Sanctuary_00";
+            request.yawRadians = 0;
+            break;
+        case Kind::BellKeeper:
+            if (!gemdoka) return {};
+            request.asset = "MG_MOB_StarKeeper";
+            break;
+        case Kind::Fire:
+            if (!gemdoka) return {};
+            request.asset = "MG_ENV_StarFountain";
+            request.yawRadians = 0;
+            break;
+        case Kind::Waypoint:
+            if (!gemdoka) return {};
+            request.asset = game.waypoints.Active(static_cast<unsigned>(actor.slot)) ? "MG_ENV_CrystalPortal_Active" : "MG_ENV_CrystalPortal_Inactive";
+            request.yawRadians = 0;
+            break;
+        case Kind::Grave:
+            if (!gemdoka) return {};
+            request.asset = "MG_ENV_CrystalMemorial";
+            request.yawRadians = 0;
+            break;
+        case Kind::Exploration:
+            if (!gemdoka) return {};
+            request.asset = actor.variant == static_cast<unsigned>(WorldLayout::Site::Camp) ? "MG_ENV_ExplorationCamp"
+                                : actor.variant == static_cast<unsigned>(WorldLayout::Site::Ruins) ? "MG_ENV_ExplorationRuins" : "MG_ENV_ExplorationMeadow";
+            request.yawRadians = 0;
+            break;
+        case Kind::Projectile:
+            if (!gemdoka) return {};
+            request.asset = "MG_ITEM_StarMagic";
+            request.yawRadians = 0;
+            break;
+        case Kind::MonsterProjectile:
+            if (!gemdoka || Monsters::Get(actor.variant).type == Monsters::Type::Archer) return {};
+            request.asset = "MG_ITEM_EnemyHex";
+            request.yawRadians = 0;
+            break;
+        case Kind::Drop:
+            if (!gemdoka) return {};
+            request.asset = actor.variant == static_cast<unsigned>(ItemKind::Weapon) ? "MG_ITEM_Wand_Traveler"
+                            : actor.variant == static_cast<unsigned>(ItemKind::Healing) ? "MG_ITEM_HealingPotion"
+                            : actor.variant == static_cast<unsigned>(ItemKind::Experience) ? "MG_ITEM_ExperienceCrystal" : "MG_ITEM_Magnet";
+            request.yawRadians = 0;
+            break;
         default:
             return {};
+        }
+        // Gemdoka authoring uses +Y forward; legacy assets use -Y forward.
+        if (gemdoka)
+        {
+            // These GLBs preserve the existing game's authored dimensions.
+            request.maximumFootprint = 0;
+        }
+        if (gemdoka && (actor.kind == Kind::Player || actor.kind == Kind::Citizen || actor.kind == Kind::Settler ||
+                       actor.kind == Kind::Heir || actor.kind == Kind::FixedMerchant || actor.kind == Kind::Enemy ||
+                       actor.kind == Kind::Quarry || actor.kind == Kind::BellKeeper))
+        {
+            request.yawRadians += 3.141592654f;
+            request.resolveDepth = true;
         }
         return AssetCatalog::Prepare(request);
     }
@@ -1582,6 +1700,18 @@ void AshenRenderer::PlayerPreview(const Game& game, float x, float baseline, flo
 {
     Transform({x, baseline}, 0);
     current.sx = current.sy = scale;
+    if (MagicalTheme::UseBlender() && AssetCatalog::RoleAsset("player", 0) == "MG_Player_Modular")
+    {
+        AssetCatalog::Request request;
+        SelectPlayerParts(request, game);
+        request.yawRadians = Facing::Yaw(3) + 3.141592654f;
+        const auto model = AssetCatalog::Prepare(request);
+        if (model)
+        {
+            DrawCachedMesh(model.key, [&]() { GltfModel::Project(*model.model, model.pose, model.projection, vertices); }, false);
+            return;
+        }
+    }
     MeshCache::Key body = {};
     body[0] = 0x55505056;
     body[1] = game.inventory.VisualArmorCode();

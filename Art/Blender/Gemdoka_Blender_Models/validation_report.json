@@ -1,0 +1,462 @@
+{
+  "assets": 49,
+  "errors": [],
+  "glb": [
+    {
+      "id": "MG_Player_Base",
+      "meshes": 9,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 97592
+    },
+    {
+      "id": "MG_Player_StarterOutfit",
+      "meshes": 19,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 140816
+    },
+    {
+      "id": "MG_Player_RoseOutfit",
+      "meshes": 19,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 140696
+    },
+    {
+      "id": "MG_Player_TiaraOutfit",
+      "meshes": 19,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 137304
+    },
+    {
+      "id": "MG_NPC_Settler",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 78888
+    },
+    {
+      "id": "MG_NPC_Wanderer",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 77156
+    },
+    {
+      "id": "MG_NPC_Guardian",
+      "meshes": 9,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 81416
+    },
+    {
+      "id": "MG_NPC_Giver",
+      "meshes": 9,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 81088
+    },
+    {
+      "id": "MG_NPC_Cautious",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 77156
+    },
+    {
+      "id": "MG_NPC_Merchant",
+      "meshes": 10,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 85000
+    },
+    {
+      "id": "MG_NPC_Hunter",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 81920
+    },
+    {
+      "id": "MG_NPC_Raider",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 79160
+    },
+    {
+      "id": "MG_MOB_EnemyArcher",
+      "meshes": 8,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 75944
+    },
+    {
+      "id": "MG_MOB_EnemyHexer",
+      "meshes": 9,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 79544
+    },
+    {
+      "id": "MG_MOB_CrystalSlime",
+      "meshes": 1,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 49364
+    },
+    {
+      "id": "MG_ENV_House_00",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 35764
+    },
+    {
+      "id": "MG_ENV_House_01",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 35740
+    },
+    {
+      "id": "MG_ENV_House_02",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 35748
+    },
+    {
+      "id": "MG_ENV_House_03",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 35764
+    },
+    {
+      "id": "MG_ENV_Sanctuary_00",
+      "meshes": 25,
+      "clips": [],
+      "bytes": 39412
+    },
+    {
+      "id": "MG_ENV_Sanctuary_01",
+      "meshes": 25,
+      "clips": [],
+      "bytes": 39388
+    },
+    {
+      "id": "MG_ENV_Sanctuary_02",
+      "meshes": 25,
+      "clips": [],
+      "bytes": 39396
+    },
+    {
+      "id": "MG_ENV_Sanctuary_03",
+      "meshes": 25,
+      "clips": [],
+      "bytes": 39412
+    },
+    {
+      "id": "MG_ENV_Residence_00",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 36120
+    },
+    {
+      "id": "MG_ENV_Residence_01",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 36096
+    },
+    {
+      "id": "MG_ENV_Residence_02",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 36104
+    },
+    {
+      "id": "MG_ENV_Residence_03",
+      "meshes": 22,
+      "clips": [],
+      "bytes": 36120
+    },
+    {
+      "id": "MG_ENV_Tree_Teal",
+      "meshes": 3,
+      "clips": [],
+      "bytes": 9704
+    },
+    {
+      "id": "MG_ENV_Tree_Blossom",
+      "meshes": 4,
+      "clips": [],
+      "bytes": 13188
+    },
+    {
+      "id": "MG_ENV_Rocks",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 4280
+    },
+    {
+      "id": "MG_ENV_Wildflowers",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 11112
+    },
+    {
+      "id": "MG_ENV_MarketStall",
+      "meshes": 3,
+      "clips": [],
+      "bytes": 21280
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Inactive",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 5220
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Active",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 5412
+    },
+    {
+      "id": "MG_ENV_StarFountain",
+      "meshes": 5,
+      "clips": [],
+      "bytes": 18828
+    },
+    {
+      "id": "MG_ENV_CrystalMemorial",
+      "meshes": 4,
+      "clips": [],
+      "bytes": 5932
+    },
+    {
+      "id": "MG_ENV_ExplorationCamp",
+      "meshes": 3,
+      "clips": [],
+      "bytes": 4312
+    },
+    {
+      "id": "MG_ENV_ExplorationRuins",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 9424
+    },
+    {
+      "id": "MG_ENV_ExplorationMeadow",
+      "meshes": 3,
+      "clips": [],
+      "bytes": 12216
+    },
+    {
+      "id": "MG_ITEM_Wand_Traveler",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 8216
+    },
+    {
+      "id": "MG_ITEM_Wand_Iron",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 8216
+    },
+    {
+      "id": "MG_ITEM_Wand_Ember",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 8224
+    },
+    {
+      "id": "MG_ITEM_Wand_Steel",
+      "meshes": 2,
+      "clips": [],
+      "bytes": 8220
+    },
+    {
+      "id": "MG_ITEM_StarMagic",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 4252
+    },
+    {
+      "id": "MG_ITEM_EnemyHex",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 4708
+    },
+    {
+      "id": "MG_ITEM_HealingPotion",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 4676
+    },
+    {
+      "id": "MG_ITEM_ExperienceCrystal",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 4824
+    },
+    {
+      "id": "MG_ITEM_Magnet",
+      "meshes": 1,
+      "clips": [],
+      "bytes": 5280
+    },
+    {
+      "id": "MG_MOB_StarKeeper",
+      "meshes": 9,
+      "clips": [
+        "Cast",
+        "Idle",
+        "Jump",
+        "Run",
+        "TurnLeft",
+        "TurnRight",
+        "Walk"
+      ],
+      "bytes": 79536
+    }
+  ],
+  "blender_source": {
+    "meshes": 484,
+    "rigs": 16,
+    "actions": 112,
+    "named_asset_collections": 49
+  },
+  "reimport": [
+    {
+      "id": "MG_Player_StarterOutfit",
+      "meshes": 20,
+      "rigs": 1
+    },
+    {
+      "id": "MG_MOB_EnemyHexer",
+      "meshes": 11,
+      "rigs": 1
+    },
+    {
+      "id": "MG_ENV_House_00",
+      "meshes": 24,
+      "rigs": 0
+    },
+    {
+      "id": "MG_ENV_Tree_Blossom",
+      "meshes": 6,
+      "rigs": 0
+    },
+    {
+      "id": "MG_ITEM_Wand_Traveler",
+      "meshes": 4,
+      "rigs": 0
+    }
+  ],
+  "passed": true
+}

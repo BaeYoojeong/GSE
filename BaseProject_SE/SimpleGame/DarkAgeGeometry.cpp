@@ -232,6 +232,53 @@ namespace
             {
                 continue;
             }
+            if (armor & (1u << (Ashen::ArmorSlotCount * 2 + slot)))
+            {
+                const Color pink = {.96f,.48f,.66f,1}, red = {.65f,.09f,.20f,1};
+                switch (static_cast<Ashen::ArmorSlot>(slot))
+                {
+                case Ashen::ArmorSlot::Head:
+                    for (int side : {-1,1})
+                    {
+                        const float x = side*18.f;
+                        mesh.Block({x-6,-1,72+bob},{x-1,6,81+bob},red);
+                        mesh.Block({x+1,-1,72+bob},{x+6,6,81+bob},red);
+                    }
+                    break;
+                case Ashen::ArmorSlot::Chest:
+                    mesh.Block({-11,-8.6f,29+bob},{11,8.6f,46+bob},pink);
+                    mesh.Block({-12,-9,43+bob},{12,9,48+bob},paper);
+                    mesh.Block({-8,9,37+bob},{-1,12,44+bob},red);
+                    mesh.Block({1,9,37+bob},{8,12,44+bob},red);
+                    mesh.Limb(pose.shoulder,pose.elbow,3.4f,paper);
+                    mesh.Block({11,-step-5,36+bob},{20,-step+5,47+bob},paper);
+                    break;
+                case Ashen::ArmorSlot::Legs:
+                    mesh.Block({-21,-13,19+bob},{21,13,23+bob},paper);
+                    mesh.Block({-19,-12,23+bob},{19,12,28+bob},pink);
+                    mesh.Block({-14,-9,28+bob},{14,9,32+bob},pink);
+                    for (int side : {-1,1})
+                    {
+                        const float x=side*6.f,swing=step*side,lift=(std::max)(0.f,swing*.6f);
+                        mesh.Block({x-3.4f,swing-3.4f,8+lift},{x+3.4f,swing+3.4f,25+bob},paper);
+                    }
+                    break;
+                case Ashen::ArmorSlot::Hands:
+                    mesh.Block({pose.hand.x-3.5f,pose.hand.y-3.5f,pose.hand.z-4},{pose.hand.x+3.5f,pose.hand.y+3.5f,pose.hand.z+8},paper);
+                    mesh.Block({11.5f,-step-3.5f,23+bob},{18.5f,-step+3.5f,35+bob},paper);
+                    break;
+                case Ashen::ArmorSlot::Feet:
+                    for (int side : {-1,1})
+                    {
+                        const float x=side*6.f,swing=step*side,lift=(std::max)(0.f,swing*.6f);
+                        mesh.Block({x-4.4f,swing-4.4f,lift},{x+4.4f,swing+7.8f,9+lift},red);
+                        mesh.Block({x-3.8f,swing-4.4f,9+lift},{x+3.8f,swing+1.5f,13+lift},red);
+                    }
+                    break;
+                default: break;
+                }
+                continue;
+            }
             const Color fabric = tier == 3   ? Color{.64f, .43f, .85f, 1}
                                  : tier == 2 ? Color{.74f, .69f, .94f, 1}
                                              : Color{.94f, .72f, .84f, 1};
@@ -446,7 +493,8 @@ void AshenGeometry::Character(std::vector<Vertex>& vertices, CharacterRole role,
     switch (role)
     {
     case CharacterRole::Traveler:
-        hair = {.72f, .52f, .90f, 1};
+        hair = (armor & (1u << (Ashen::ArmorSlotCount*2))) ? Color{.99f,.59f,.64f,1}
+                                                         : Color{.72f,.52f,.90f,1};
         break;
     case CharacterRole::Merchant:
         cloth = {.74f, .40f, .65f, 1};

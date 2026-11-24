@@ -545,6 +545,20 @@ bool Ashen::Game::Load(bool newGame)
         RenderProfiler::Event("wardrobe_migration_backup_failed", regionDatabase.Error());
         return reject();
     }
+    const auto inventoryAt = data.find("INVENTORY_V4 ");
+    unsigned storedItemCount = 0, storedWeapon = 0;
+    if (inventoryAt != std::string::npos)
+    {
+        std::istringstream inventoryHeader(data.substr(inventoryAt));
+        std::string inventoryMarker;
+        inventoryHeader >> inventoryMarker >> storedWeapon >> storedItemCount;
+    }
+    if (fromDatabase && storedItemCount < static_cast<unsigned>(ItemId::MadokaGloves) + 1 &&
+        !regionDatabase.Backup(savePath + L".pre-madoka-outfit.sqlite3"))
+    {
+        RenderProfiler::Event("madoka_outfit_backup_failed", regionDatabase.Error());
+        return reject();
+    }
     waypoints = candidateWaypoints;
     inventory = candidateInventory;
     society = std::move(loadedSociety);

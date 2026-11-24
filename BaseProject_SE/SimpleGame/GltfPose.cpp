@@ -360,7 +360,12 @@ namespace GltfModel
         const auto global = Globals(model, pose);
         const auto skins = SkinMatrices(model, global);
         const float cosine = std::cos(projection.yawRadians), sine = std::sin(projection.yawRadians);
-        const float centerX = (low[0] + high[0]) * .5f, centerZ = (low[2] + high[2]) * .5f;
+        const float centerX = projection.preserveOrigin ? 0 : (low[0] + high[0]) * .5f;
+        const float centerZ = projection.preserveOrigin ? 0 : (low[2] + high[2]) * .5f;
+        if (projection.preserveOrigin)
+        {
+            low[1] = 0;
+        }
 
         struct Triangle
         {
@@ -398,7 +403,7 @@ namespace GltfModel
                     {
                         return false;
                     }
-                    triangle.depth += point[0] + point[1] + 2 * point[2];
+                    triangle.depth += .707106781f * (point[0] + point[1]) + .5f * point[2];
                 }
                 triangle.color = primitive.color;
                 triangle.emission = primitive.emission;
@@ -451,7 +456,7 @@ namespace GltfModel
                         }
                         for (const auto& point : triangle.points)
                         {
-                            triangle.depth += point[0] + point[1] + 2 * point[2];
+                            triangle.depth += .707106781f * (point[0] + point[1]) + .5f * point[2];
                         }
                         triangles.push_back(triangle);
                     }
@@ -461,6 +466,13 @@ namespace GltfModel
         std::stable_sort(triangles.begin(), triangles.end(),
                          [](const Triangle& a, const Triangle& b) { return a.depth < b.depth; });
         const auto initial = vertices.size();
+        using Tone = std::array<int, 5>;
+        struct Surface
+        {
+            std::array<Vector, 3> screen;
+            Tone tone;
+        };
+        std::vector<Surface> surfaces;
         for (const auto& triangle : triangles)
         {
             Vector a, b, n;
@@ -479,7 +491,7 @@ namespace GltfModel
             {
                 value /= length;
             }
-            if (!triangle.twoSided && n[0] + n[1] + 2 * n[2] <= 0)
+            if (!triangle.twoSided && .707106781f * (n[0] + n[1]) + .5f * n[2] <= 0)
             {
                 continue;
             }
@@ -500,11 +512,112 @@ namespace GltfModel
                 color[i] = Srgb(emission > 0 ? (triangle.color[i] * shade + triangle.emission[i]) / radiance
                                              : triangle.color[i] * shade);
             }
+            if (projection.resolveDepth)
+            {
+                Surface surface;
+                surface.tone = {static_cast<int>(std::lround(color[0] * 255)),
+                                static_cast<int>(std::lround(color[1] * 255)),
+                                static_cast<int>(std::lround(color[2] * 255)),
+                                static_cast<int>(std::lround(triangle.color[3] * 255)),
+                                static_cast<int>(std::lround(radiance * 256))};
+                for (unsigned corner = 0; corner < 3; ++corner)
+                {
+                    const auto& p = triangle.points[corner];
+                    surface.screen[corner] = {.707106781f * (p[0] - p[1]),
+                                               .3535533905f * (p[0] + p[1]) - p[2],
+                                               .707106781f * (p[0] + p[1]) + .5f * p[2]};
+                }
+                surfaces.push_back(surface);
+                continue;
+            }
             for (const auto& point : triangle.points)
             {
                 vertices.push_back({.707106781f * (point[0] - point[1]),
                                     .3535533905f * (point[0] + point[1]) - point[2], color[0], color[1],
                                     color[2], triangle.color[3], 0, 0, radiance});
+            }
+        }
+        if (projection.resolveDepth && !surfaces.empty())
+        {
+            // Painter order by triangle centre is insufficient for nested body,
+            // costume and face boxes. Resolve their visibility at the pixel-art
+            // mesh's unit grid, then merge equal spans into disjoint rectangles.
+            // This happens only when building a cached pose, not every draw.
+            float minX = 1e30f, minY = 1e30f, maxX = -1e30f, maxY = -1e30f;
+            for (const auto& s : surfaces)
+                for (const auto& p : s.screen)
+                {
+                    minX = (std::min)(minX, p[0]); minY = (std::min)(minY, p[1]);
+                    maxX = (std::max)(maxX, p[0]); maxY = (std::max)(maxY, p[1]);
+                }
+            if (maxX - minX > 1024 || maxY - minY > 1024 ||
+                std::fabs(minX) > 1000000 || std::fabs(minY) > 1000000 ||
+                std::fabs(maxX) > 1000000 || std::fabs(maxY) > 1000000)
+                return false;
+            const int left = static_cast<int>(std::floor(minX)), top = static_cast<int>(std::floor(minY));
+            const int width = static_cast<int>(std::ceil(maxX)) - left;
+            const int height = static_cast<int>(std::ceil(maxY)) - top;
+            if (width <= 0 || height <= 0 || width > 1024 || height > 1024)
+                return false;
+            std::vector<float> depth(static_cast<size_t>(width) * height, -1e30f);
+            std::vector<int> owner(depth.size(), -1);
+            for (size_t index = 0; index < surfaces.size(); ++index)
+            {
+                const auto& s = surfaces[index]; const auto& a = s.screen[0];
+                const auto& b = s.screen[1]; const auto& c = s.screen[2];
+                const float area = (b[1]-c[1])*(a[0]-c[0]) + (c[0]-b[0])*(a[1]-c[1]);
+                if (std::fabs(area) < 1e-8f) continue;
+                const int x0 = (std::max)(0, static_cast<int>(std::floor((std::min)({a[0],b[0],c[0]}))) - left);
+                const int x1 = (std::min)(width, static_cast<int>(std::ceil((std::max)({a[0],b[0],c[0]}))) - left);
+                const int y0 = (std::max)(0, static_cast<int>(std::floor((std::min)({a[1],b[1],c[1]}))) - top);
+                const int y1 = (std::min)(height, static_cast<int>(std::ceil((std::max)({a[1],b[1],c[1]}))) - top);
+                for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x)
+                {
+                    const float px = left+x+.5f, py = top+y+.5f;
+                    const float u = ((b[1]-c[1])*(px-c[0]) + (c[0]-b[0])*(py-c[1])) / area;
+                    const float v = ((c[1]-a[1])*(px-c[0]) + (a[0]-c[0])*(py-c[1])) / area;
+                    const float w = 1-u-v;
+                    if (u < -1e-5f || v < -1e-5f || w < -1e-5f) continue;
+                    const float z = u*a[2] + v*b[2] + w*c[2];
+                    const size_t offset = static_cast<size_t>(y)*width+x;
+                    if (z > depth[offset]) { depth[offset] = z; owner[offset] = static_cast<int>(index); }
+                }
+            }
+            struct Rect { int x0,x1,y0,y1; Tone tone; };
+            std::vector<Rect> active, complete;
+            for (int y = 0; y < height; ++y)
+            {
+                std::vector<Rect> next;
+                for (int x = 0; x < width;)
+                {
+                    const int id = owner[static_cast<size_t>(y)*width+x];
+                    if (id < 0) { ++x; continue; }
+                    const int start = x++; const Tone tone = surfaces[id].tone;
+                    while (x < width)
+                    {
+                        const int n = owner[static_cast<size_t>(y)*width+x];
+                        if (n < 0 || surfaces[n].tone != tone) break;
+                        ++x;
+                    }
+                    Rect r = {start,x,y,y+1,tone};
+                    auto prior = std::find_if(active.begin(), active.end(), [&](const Rect& p)
+                        { return p.x0 == start && p.x1 == x && p.tone == tone; });
+                    if (prior != active.end()) { r.y0 = prior->y0; active.erase(prior); }
+                    next.push_back(r);
+                }
+                complete.insert(complete.end(), active.begin(), active.end()); active = std::move(next);
+            }
+            complete.insert(complete.end(), active.begin(), active.end());
+            for (const auto& r : complete)
+            {
+                const auto vertex = [&](int x, int y)
+                {
+                    return MeshCache::Vertex{static_cast<float>(left+x),static_cast<float>(top+y),
+                        r.tone[0]/255.f,r.tone[1]/255.f,r.tone[2]/255.f,r.tone[3]/255.f,0,0,r.tone[4]/256.f};
+                };
+                const auto a = vertex(r.x0,r.y0), b = vertex(r.x1,r.y0);
+                const auto c = vertex(r.x1,r.y1), d = vertex(r.x0,r.y1);
+                vertices.insert(vertices.end(), {a,b,c,a,c,d});
             }
         }
         return vertices.size() > initial;

@@ -19,7 +19,7 @@ namespace Ashen
         const auto equipment = InventoryInterface::WardrobeItems(game, Section::Equipment);
         const auto appearance = InventoryInterface::WardrobeItems(game, Section::Appearance);
         const auto weapons = InventoryInterface::WardrobeItems(game, Section::Weapon);
-        require(equipment == appearance && equipment.size() == ArmorSlotCount + 1 && weapons.size() == 2 &&
+        require(equipment == appearance && equipment.size() == ArmorSlotCount * 2 + 1 && weapons.size() == 2 &&
                     std::all_of(equipment.begin(), equipment.end(),
                                 [](ItemId id) { return FindItem(id)->category == ItemCategory::Armor; }) &&
                     std::all_of(weapons.begin(), weapons.end(),
@@ -51,7 +51,7 @@ namespace Ashen
         InventoryInterface::PointerMove(game, 450, 540);
         InventoryInterface::PointerButton(game, 500, 502, true);
         InventoryInterface::PointerButton(game, 346, 350, false);
-        require(game.inventory.Equipped(ArmorSlot::Chest) == ItemId::StarterDress &&
+        require(game.inventory.Equipped(ArmorSlot::Chest) == ItemId::MadokaTop &&
                     game.inventory.Appearance(ArmorSlot::Chest) == ItemId::Count,
                 "switching_section_cancels_in_flight_drag");
         InventoryInterface::Arrow(WorldScene::SpecialKey::Right, true);

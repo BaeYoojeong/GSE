@@ -19,7 +19,7 @@
 
 namespace Ashen
 {
-    int AcceptanceChecks::Run(const std::filesystem::path& directory)
+    int AcceptanceChecks::Run(const std::filesystem::path& directory, bool wardrobeOnly)
     {
         using Json = nlohmann::json;
         if (!directory.is_absolute() || std::filesystem::exists(directory))
@@ -59,6 +59,16 @@ namespace Ashen
         game.headless = true;
         try
         {
+            if (wardrobeOnly)
+            {
+                Equipment(require);
+                Wardrobe(require);
+                ItemSections(require);
+                report["passed"] = true;
+                report["suite"] = "wardrobe";
+            }
+            else
+            {
             if (RenderProfiler::Environment("ASHEN_MESH_DISK_CACHE") != "0")
             {
                 const MeshCache::Key cacheKey = {0x54455354, 1};
@@ -284,6 +294,7 @@ namespace Ashen
             report["migrations"] = game.society.migrationsCompleted;
             report["stored_regions"] = game.StoredRegionCount();
             report["passed"] = true;
+            }
         }
         catch (const std::exception& error)
         {

@@ -30,6 +30,11 @@ namespace Ashen
         StarterStockings,
         StarterGloves,
         StarterBoots,
+        MadokaHeadpiece,
+        MadokaTop,
+        MadokaBottom,
+        MadokaShoes,
+        MadokaGloves,
         Count,
         TravelerSword = TravelerStaff,
         IronSword = IronStaff,
@@ -49,6 +54,13 @@ namespace Ashen
     inline constexpr std::array<ItemId, ArmorSlotCount> StarterOutfit = {
         ItemId::StarterRibbon, ItemId::StarterDress, ItemId::StarterStockings, ItemId::StarterGloves,
         ItemId::StarterBoots};
+    inline constexpr std::array<ItemId, ArmorSlotCount> MadokaOutfit = {
+        ItemId::MadokaHeadpiece, ItemId::MadokaTop, ItemId::MadokaBottom,
+        ItemId::MadokaGloves, ItemId::MadokaShoes};
+    constexpr bool IsMadokaItem(ItemId id)
+    {
+        return id >= ItemId::MadokaHeadpiece && id <= ItemId::MadokaGloves;
+    }
     enum class ItemCategory
     {
         Weapon,

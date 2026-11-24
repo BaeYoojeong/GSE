@@ -10,7 +10,7 @@ namespace Ashen
     {
       public:
         // Explicit opt-in; refuses an existing directory and never opens the normal game profile.
-        static int Run(const std::filesystem::path& directory);
+        static int Run(const std::filesystem::path& directory, bool wardrobeOnly = false);
 
       private:
         static void TitleFlow(const std::filesystem::path& directory,

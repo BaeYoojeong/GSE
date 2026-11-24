@@ -1,0 +1,1191 @@
+{
+  "center_travel_seconds": 20.210525512695313,
+  "checks": [
+    {
+      "name": "async_mesh_shutdown_drains_writes",
+      "passed": true
+    },
+    {
+      "name": "async_mesh_roundtrip_exact",
+      "passed": true
+    },
+    {
+      "name": "pending_mesh_read_never_blocks_or_returns_unvalidated_data",
+      "passed": true
+    },
+    {
+      "name": "corrupt_mesh_rejected",
+      "passed": true
+    },
+    {
+      "name": "title_without_save_starts_on_new_game",
+      "passed": true
+    },
+    {
+      "name": "disabled_continue_is_skipped_by_keyboard",
+      "passed": true
+    },
+    {
+      "name": "title_with_save_defaults_to_continue",
+      "passed": true
+    },
+    {
+      "name": "title_requires_press_and_release_on_same_button",
+      "passed": true
+    },
+    {
+      "name": "focus_loss_cancels_pending_title_click",
+      "passed": true
+    },
+    {
+      "name": "title_reset_fixture_is_isolated_in_self_test_directory",
+      "passed": true
+    },
+    {
+      "name": "continue_detects_an_actual_saved_core",
+      "passed": true
+    },
+    {
+      "name": "new_game_can_backup_then_atomically_reset_core_and_regions",
+      "passed": true
+    },
+    {
+      "name": "new_game_removes_previous_world_core_and_region_state",
+      "passed": true
+    },
+    {
+      "name": "empty_database_does_not_enable_continue",
+      "passed": true
+    },
+    {
+      "name": "new_game_backup_retains_old_core_and_regions_including_wal",
+      "passed": true
+    },
+    {
+      "name": "all_progression_states_need_multiple_hits_and_have_bounded_fire_rate",
+      "passed": true
+    },
+    {
+      "name": "level_and_weapon_growth_still_improve_attacks",
+      "passed": true
+    },
+    {
+      "name": "legacy_boss_hp_follows_rebalanced_combat_without_losing_stage",
+      "passed": true
+    },
+    {
+      "name": "rebalanced_boss_save_roundtrip",
+      "passed": true
+    },
+    {
+      "name": "new_isolated_profile",
+      "passed": true
+    },
+    {
+      "name": "seven_towns_210_residents",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "unique_personal_house",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "thirty_residents_per_town",
+      "passed": true
+    },
+    {
+      "name": "center_to_center_twenty_seconds",
+      "passed": true
+    },
+    {
+      "name": "player_jump_action_disabled",
+      "passed": true
+    },
+    {
+      "name": "turn_clip_connected",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "required_motion_asset_loads",
+      "passed": true
+    },
+    {
+      "name": "skeletal_pose_projects_without_graphics_context",
+      "passed": true
+    },
+    {
+      "name": "background_npc_results_committed",
+      "passed": true
+    },
+    {
+      "name": "physical_courier_delivery",
+      "passed": true
+    },
+    {
+      "name": "hunting_trading_raiding_continue",
+      "passed": true
+    },
+    {
+      "name": "starting_weapon_exists_and_unowned_equipment_is_rejected",
+      "passed": true
+    },
+    {
+      "name": "unique_weapons_have_different_damage",
+      "passed": true
+    },
+    {
+      "name": "inventory_limits_and_item_categories_are_enforced",
+      "passed": true
+    },
+    {
+      "name": "inventory_roundtrip",
+      "passed": true
+    },
+    {
+      "name": "invalid_inventory_does_not_partially_replace_contents",
+      "passed": true
+    },
+    {
+      "name": "invalid_inventory_does_not_partially_replace_contents",
+      "passed": true
+    },
+    {
+      "name": "invalid_inventory_does_not_partially_replace_contents",
+      "passed": true
+    },
+    {
+      "name": "invalid_inventory_does_not_partially_replace_contents",
+      "passed": true
+    },
+    {
+      "name": "market_visitor_reservations_are_bounded",
+      "passed": true
+    },
+    {
+      "name": "crowded_markets_choose_another_activity",
+      "passed": true
+    },
+    {
+      "name": "trade_cooldown_overrides_old_travel_commitment",
+      "passed": true
+    },
+    {
+      "name": "market_keeper_can_serve_while_customers_leave",
+      "passed": true
+    },
+    {
+      "name": "shop_purchase_transfers_coins_and_equips_weapon",
+      "passed": true
+    },
+    {
+      "name": "duplicate_weapon_purchase_does_not_charge",
+      "passed": true
+    },
+    {
+      "name": "insufficient_funds_do_not_grant_items",
+      "passed": true
+    },
+    {
+      "name": "merchant_coin_limit_preserves_player_money",
+      "passed": true
+    },
+    {
+      "name": "weapon_and_potion_catalog_purchases",
+      "passed": true
+    },
+    {
+      "name": "full_bag_purchase_does_not_charge",
+      "passed": true
+    },
+    {
+      "name": "full_health_does_not_consume_potion",
+      "passed": true
+    },
+    {
+      "name": "potion_consumption_heals_without_exceeding_maximum",
+      "passed": true
+    },
+    {
+      "name": "potion_reuse_cooldown_prevents_burst_consumption",
+      "passed": true
+    },
+    {
+      "name": "all_weapon_types_keep_full_health_enemies_above_two_hit_damage",
+      "passed": true
+    },
+    {
+      "name": "all_weapon_types_keep_full_health_enemies_above_two_hit_damage",
+      "passed": true
+    },
+    {
+      "name": "all_weapon_types_keep_full_health_enemies_above_two_hit_damage",
+      "passed": true
+    },
+    {
+      "name": "all_weapon_types_keep_full_health_enemies_above_two_hit_damage",
+      "passed": true
+    },
+    {
+      "name": "merchant_fixture_available",
+      "passed": true
+    },
+    {
+      "name": "stall_object_is_not_a_remote_shopkeeper",
+      "passed": true
+    },
+    {
+      "name": "nearby_merchant_requires_an_interaction_session",
+      "passed": true
+    },
+    {
+      "name": "merchant_interaction_requests_shop",
+      "passed": true
+    },
+    {
+      "name": "remote_merchant_purchase_is_rejected",
+      "passed": true
+    },
+    {
+      "name": "inventory_profile_saved_before_migration_check",
+      "passed": true
+    },
+    {
+      "name": "sqlite_backup_preserves_core_and_regions",
+      "passed": true
+    },
+    {
+      "name": "backup_database_opens",
+      "passed": true
+    },
+    {
+      "name": "equipment_section_exists_before_legacy_fixture_conversion",
+      "passed": true
+    },
+    {
+      "name": "inventory_section_exists_in_v8",
+      "passed": true
+    },
+    {
+      "name": "waypoint_section_exists_in_v8",
+      "passed": true
+    },
+    {
+      "name": "legacy_v6_fixture_created",
+      "passed": true
+    },
+    {
+      "name": "v6_profile_migrates_to_inventory_without_losing_progress",
+      "passed": false
+    }
+  ],
+  "error": "v6_profile_migrates_to_inventory_without_losing_progress",
+  "passed": false,
+  "renders_game": false,
+  "schema": "ashen_acceptance_1",
+  "worker": {
+    "accepted": 191,
+    "cpu_ms": 6420.4203000000025,
+    "rejected": 1008,
+    "residents": 12212
+  }
+}

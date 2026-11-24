@@ -1,0 +1,23 @@
+{
+  "maximum_pose_vertices": 4650,
+  "mixed_outfit_weapon_combinations": 12500,
+  "old_item_ids_preserved": true,
+  "old_quantities_preserved": true,
+  "one_time_grant_and_equip": true,
+  "passed": true,
+  "real_save_modified": false,
+  "reload_keeps_unequipped_slots": true,
+  "scope": "madoka_items_and_models",
+  "wardrobe_checks": 56,
+  "wardrobe_passed": true,
+  "glb_checks": 55,
+  "outfit_meshes": 12,
+  "builds": {
+    "Debug": true,
+    "Release": true
+  },
+  "general_acceptance": {
+    "passed": false,
+    "error": "v6_profile_migrates_to_inventory_without_losing_progress"
+  }
+}

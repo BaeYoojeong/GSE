@@ -1,0 +1,60 @@
+{
+  "schema": "gemdoka_outfit_1",
+  "set": "Madoka",
+  "items": [
+    {
+      "name": "마도카의 머리장식",
+      "item_id": 23,
+      "slot": "Head",
+      "file": "MG_Madoka_Head.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Hair_head_00",
+        "MG_Madoka_Parts__Head_head_01"
+      ]
+    },
+    {
+      "name": "마도카의 상의",
+      "item_id": 24,
+      "slot": "Chest",
+      "file": "MG_Madoka_Chest.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Chest_body_00",
+        "MG_Madoka_Parts__Chest_arm_L_01",
+        "MG_Madoka_Parts__Chest_arm_R_02"
+      ]
+    },
+    {
+      "name": "마도카의 하의",
+      "item_id": 25,
+      "slot": "Legs",
+      "file": "MG_Madoka_Legs.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Legs_body_00",
+        "MG_Madoka_Parts__Legs_leg_L_01",
+        "MG_Madoka_Parts__Legs_leg_R_02"
+      ]
+    },
+    {
+      "name": "마도카의 신발",
+      "item_id": 26,
+      "slot": "Feet",
+      "file": "MG_Madoka_Feet.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Feet_leg_L_00",
+        "MG_Madoka_Parts__Feet_leg_R_01"
+      ]
+    },
+    {
+      "name": "마도카의 장갑",
+      "item_id": 27,
+      "slot": "Hands",
+      "file": "MG_Madoka_Hands.glb",
+      "mesh_nodes": [
+        "MG_Madoka_Parts__Hands_arm_L_00",
+        "MG_Madoka_Parts__Hands_arm_R_01"
+      ]
+    }
+  ],
+  "units": "meters",
+  "bone_rig": "same 7-bone Gemdoka rig"
+}

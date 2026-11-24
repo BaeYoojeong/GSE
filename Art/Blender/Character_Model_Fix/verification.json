@@ -1,0 +1,19 @@
+{
+  "assets": 50,
+  "depth_occlusion_regressions": 2,
+  "game_executed": false,
+  "passed": true,
+  "poses": 169,
+  "wardrobe_weapon_combinations": 4096,
+  "direction_pose_previews": 24,
+  "builds": {
+    "Debug": {
+      "passed": true,
+      "exe_bytes": 6091776
+    },
+    "Release": {
+      "passed": true,
+      "exe_bytes": 1529856
+    }
+  }
+}

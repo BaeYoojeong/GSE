@@ -1,0 +1,1542 @@
+{
+  "schema": "gemdoka_blender_models_1.0",
+  "concept": "Current magical-girl game appearance preserved",
+  "units": "meters",
+  "source_units_per_meter": 30,
+  "source_forward": "+Y",
+  "source_up": "+Z",
+  "glb_up": "+Y",
+  "game_integration_changed": false,
+  "assets": [
+    {
+      "id": "MG_Player_Base",
+      "file": "GLB/MG_Player_Base.glb",
+      "category": "player",
+      "mesh_nodes": [
+        "MG_Player_Base__Body_leg_L_00",
+        "MG_Player_Base__Body_arm_L_01",
+        "MG_Player_Base__Body_leg_R_02",
+        "MG_Player_Base__Body_arm_R_03",
+        "MG_Player_Base__Body_body_04",
+        "MG_Player_Base__Hair_head_05",
+        "MG_Player_Base__Face_head_06",
+        "MG_Player_Base__Wand_arm_L_07",
+        "MG_Player_Base__WandRibbon_arm_L_08"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 2,
+        "Body": 0,
+        "Head": 0,
+        "Chest": 0,
+        "Legs": 0,
+        "Hands": 0,
+        "Feet": 0,
+        "Weapon": 0
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 552,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_Player_StarterOutfit",
+      "file": "GLB/MG_Player_StarterOutfit.glb",
+      "category": "player",
+      "mesh_nodes": [
+        "MG_Player_StarterOutfit__Body_leg_L_00",
+        "MG_Player_StarterOutfit__Body_arm_L_01",
+        "MG_Player_StarterOutfit__Body_leg_R_02",
+        "MG_Player_StarterOutfit__Body_arm_R_03",
+        "MG_Player_StarterOutfit__Body_body_04",
+        "MG_Player_StarterOutfit__Hair_head_05",
+        "MG_Player_StarterOutfit__Face_head_06",
+        "MG_Player_StarterOutfit__Head_head_07",
+        "MG_Player_StarterOutfit__Chest_body_08",
+        "MG_Player_StarterOutfit__Chest_arm_L_09",
+        "MG_Player_StarterOutfit__Chest_Sleeve_R_056",
+        "MG_Player_StarterOutfit__Legs_03_L_057",
+        "MG_Player_StarterOutfit__Feet_leg_L_12",
+        "MG_Player_StarterOutfit__Legs_03_R_060",
+        "MG_Player_StarterOutfit__Feet_leg_R_14",
+        "MG_Player_StarterOutfit__Hands_03_L_063",
+        "MG_Player_StarterOutfit__Hands_03_R_064",
+        "MG_Player_StarterOutfit__Wand_arm_L_17",
+        "MG_Player_StarterOutfit__WandRibbon_arm_L_18"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 2,
+        "Body": 0,
+        "Head": 3,
+        "Chest": 3,
+        "Legs": 3,
+        "Hands": 3,
+        "Feet": 3,
+        "Weapon": 0
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        7,
+        0,
+        0
+      ],
+      "triangles": 864,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_Player_RoseOutfit",
+      "file": "GLB/MG_Player_RoseOutfit.glb",
+      "category": "player",
+      "mesh_nodes": [
+        "MG_Player_RoseOutfit__Body_leg_L_00",
+        "MG_Player_RoseOutfit__Body_arm_L_01",
+        "MG_Player_RoseOutfit__Body_leg_R_02",
+        "MG_Player_RoseOutfit__Body_arm_R_03",
+        "MG_Player_RoseOutfit__Body_body_04",
+        "MG_Player_RoseOutfit__Hair_head_05",
+        "MG_Player_RoseOutfit__Face_head_06",
+        "MG_Player_RoseOutfit__Head_head_07",
+        "MG_Player_RoseOutfit__Chest_body_08",
+        "MG_Player_RoseOutfit__Chest_arm_L_09",
+        "MG_Player_RoseOutfit__Chest_Sleeve_R_056",
+        "MG_Player_RoseOutfit__Legs_01_L_057",
+        "MG_Player_RoseOutfit__Feet_leg_L_12",
+        "MG_Player_RoseOutfit__Legs_01_R_060",
+        "MG_Player_RoseOutfit__Feet_leg_R_14",
+        "MG_Player_RoseOutfit__Hands_01_L_063",
+        "MG_Player_RoseOutfit__Hands_01_R_064",
+        "MG_Player_RoseOutfit__Wand_arm_L_17",
+        "MG_Player_RoseOutfit__WandRibbon_arm_L_18"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 2,
+        "Body": 0,
+        "Head": 1,
+        "Chest": 1,
+        "Legs": 1,
+        "Hands": 1,
+        "Feet": 1,
+        "Weapon": 0
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        14,
+        0,
+        0
+      ],
+      "triangles": 864,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_Player_TiaraOutfit",
+      "file": "GLB/MG_Player_TiaraOutfit.glb",
+      "category": "player",
+      "mesh_nodes": [
+        "MG_Player_TiaraOutfit__Body_leg_L_00",
+        "MG_Player_TiaraOutfit__Body_arm_L_01",
+        "MG_Player_TiaraOutfit__Body_leg_R_02",
+        "MG_Player_TiaraOutfit__Body_arm_R_03",
+        "MG_Player_TiaraOutfit__Body_body_04",
+        "MG_Player_TiaraOutfit__Hair_head_05",
+        "MG_Player_TiaraOutfit__Face_head_06",
+        "MG_Player_TiaraOutfit__Head_head_07",
+        "MG_Player_TiaraOutfit__Chest_body_08",
+        "MG_Player_TiaraOutfit__Chest_arm_L_09",
+        "MG_Player_TiaraOutfit__Chest_Sleeve_R_053",
+        "MG_Player_TiaraOutfit__Legs_02_L_054",
+        "MG_Player_TiaraOutfit__Feet_leg_L_12",
+        "MG_Player_TiaraOutfit__Legs_02_R_057",
+        "MG_Player_TiaraOutfit__Feet_leg_R_14",
+        "MG_Player_TiaraOutfit__Hands_02_L_060",
+        "MG_Player_TiaraOutfit__Hands_02_R_061",
+        "MG_Player_TiaraOutfit__Wand_arm_L_17",
+        "MG_Player_TiaraOutfit__WandRibbon_arm_L_18"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 2,
+        "Body": 0,
+        "Head": 2,
+        "Chest": 2,
+        "Legs": 2,
+        "Hands": 2,
+        "Feet": 2,
+        "Weapon": 0
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        21,
+        0,
+        0
+      ],
+      "triangles": 828,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Settler",
+      "file": "GLB/MG_NPC_Settler.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Settler__Body_leg_L_00",
+        "MG_NPC_Settler__Body_arm_L_01",
+        "MG_NPC_Settler__Body_leg_R_02",
+        "MG_NPC_Settler__Body_arm_R_03",
+        "MG_NPC_Settler__Outfit_body_04",
+        "MG_NPC_Settler__Hair_head_05",
+        "MG_NPC_Settler__Face_head_06",
+        "MG_NPC_Settler__Bag_arm_R_07"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 1
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        28,
+        0,
+        0
+      ],
+      "triangles": 336,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Wanderer",
+      "file": "GLB/MG_NPC_Wanderer.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Wanderer__Body_leg_L_00",
+        "MG_NPC_Wanderer__Body_arm_L_01",
+        "MG_NPC_Wanderer__Body_leg_R_02",
+        "MG_NPC_Wanderer__Body_arm_R_03",
+        "MG_NPC_Wanderer__Outfit_body_04",
+        "MG_NPC_Wanderer__Hair_head_05",
+        "MG_NPC_Wanderer__Face_head_06",
+        "MG_NPC_Wanderer__Brooch_026"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 2
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        35,
+        0,
+        0
+      ],
+      "triangles": 324,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Guardian",
+      "file": "GLB/MG_NPC_Guardian.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Guardian__Body_leg_L_00",
+        "MG_NPC_Guardian__Body_arm_L_01",
+        "MG_NPC_Guardian__Body_leg_R_02",
+        "MG_NPC_Guardian__Body_arm_R_03",
+        "MG_NPC_Guardian__Outfit_body_04",
+        "MG_NPC_Guardian__Hair_head_05",
+        "MG_NPC_Guardian__Face_head_06",
+        "MG_NPC_Guardian__Staff_arm_R_07",
+        "MG_NPC_Guardian__Brooch_028"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 3
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        42,
+        0,
+        0
+      ],
+      "triangles": 348,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Giver",
+      "file": "GLB/MG_NPC_Giver.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Giver__Body_leg_L_00",
+        "MG_NPC_Giver__Body_arm_L_01",
+        "MG_NPC_Giver__Body_leg_R_02",
+        "MG_NPC_Giver__Body_arm_R_03",
+        "MG_NPC_Giver__Outfit_body_04",
+        "MG_NPC_Giver__Hair_head_05",
+        "MG_NPC_Giver__Face_head_06",
+        "MG_NPC_Giver__Bag_arm_R_07",
+        "MG_NPC_Giver__Brooch_028"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 4
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        0,
+        9,
+        0
+      ],
+      "triangles": 348,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Cautious",
+      "file": "GLB/MG_NPC_Cautious.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Cautious__Body_leg_L_00",
+        "MG_NPC_Cautious__Body_arm_L_01",
+        "MG_NPC_Cautious__Body_leg_R_02",
+        "MG_NPC_Cautious__Body_arm_R_03",
+        "MG_NPC_Cautious__Outfit_body_04",
+        "MG_NPC_Cautious__Hair_head_05",
+        "MG_NPC_Cautious__Face_head_06",
+        "MG_NPC_Cautious__Brooch_026"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 5
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        7,
+        9,
+        0
+      ],
+      "triangles": 324,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Merchant",
+      "file": "GLB/MG_NPC_Merchant.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Merchant__Body_leg_L_00",
+        "MG_NPC_Merchant__Body_arm_L_01",
+        "MG_NPC_Merchant__Body_leg_R_02",
+        "MG_NPC_Merchant__Body_arm_R_03",
+        "MG_NPC_Merchant__Outfit_body_04",
+        "MG_NPC_Merchant__Hair_head_05",
+        "MG_NPC_Merchant__Face_head_06",
+        "MG_NPC_Merchant__Hat_head_07",
+        "MG_NPC_Merchant__Apron_029",
+        "MG_NPC_Merchant__Bag_arm_R_09"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 6
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        14,
+        9,
+        0
+      ],
+      "triangles": 384,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Hunter",
+      "file": "GLB/MG_NPC_Hunter.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Hunter__Body_leg_L_00",
+        "MG_NPC_Hunter__Body_arm_L_01",
+        "MG_NPC_Hunter__Body_leg_R_02",
+        "MG_NPC_Hunter__Body_arm_R_03",
+        "MG_NPC_Hunter__Outfit_body_04",
+        "MG_NPC_Hunter__Hair_head_05",
+        "MG_NPC_Hunter__Face_head_06",
+        "MG_NPC_Hunter__Bow_arm_R_07"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 7
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        21,
+        9,
+        0
+      ],
+      "triangles": 360,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_NPC_Raider",
+      "file": "GLB/MG_NPC_Raider.glb",
+      "category": "npc",
+      "mesh_nodes": [
+        "MG_NPC_Raider__Body_leg_L_00",
+        "MG_NPC_Raider__Body_arm_L_01",
+        "MG_NPC_Raider__Body_leg_R_02",
+        "MG_NPC_Raider__Body_arm_R_03",
+        "MG_NPC_Raider__Outfit_body_04",
+        "MG_NPC_Raider__Hair_head_05",
+        "MG_NPC_Raider__Face_head_06",
+        "MG_NPC_Raider__Staff_arm_R_07"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 8
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        28,
+        9,
+        0
+      ],
+      "triangles": 336,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_MOB_EnemyArcher",
+      "file": "GLB/MG_MOB_EnemyArcher.glb",
+      "category": "monster",
+      "mesh_nodes": [
+        "MG_MOB_EnemyArcher__Body_leg_L_00",
+        "MG_MOB_EnemyArcher__Body_arm_L_01",
+        "MG_MOB_EnemyArcher__Body_leg_R_02",
+        "MG_MOB_EnemyArcher__Body_arm_R_03",
+        "MG_MOB_EnemyArcher__Outfit_body_04",
+        "MG_MOB_EnemyArcher__Hair_head_05",
+        "MG_MOB_EnemyArcher__Face_head_06",
+        "MG_MOB_EnemyArcher__Bow_arm_R_07"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 9
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        35,
+        9,
+        0
+      ],
+      "triangles": 312,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_MOB_EnemyHexer",
+      "file": "GLB/MG_MOB_EnemyHexer.glb",
+      "category": "monster",
+      "mesh_nodes": [
+        "MG_MOB_EnemyHexer__Body_leg_L_00",
+        "MG_MOB_EnemyHexer__Body_arm_L_01",
+        "MG_MOB_EnemyHexer__Body_leg_R_02",
+        "MG_MOB_EnemyHexer__Body_arm_R_03",
+        "MG_MOB_EnemyHexer__Outfit_body_04",
+        "MG_MOB_EnemyHexer__Hair_head_05",
+        "MG_MOB_EnemyHexer__Face_head_06",
+        "MG_MOB_EnemyHexer__Hat_head_07",
+        "MG_MOB_EnemyHexer__Staff_arm_R_08"
+      ],
+      "part_indices": {
+        "Face": 0,
+        "Hair": 0,
+        "Outfit": 10
+      },
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        42,
+        9,
+        0
+      ],
+      "triangles": 336,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_MOB_CrystalSlime",
+      "file": "GLB/MG_MOB_CrystalSlime.glb",
+      "category": "monster",
+      "mesh_nodes": [
+        "MG_MOB_CrystalSlime__CrystalSlime_body_00"
+      ],
+      "part_indices": {},
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        0,
+        18,
+        0
+      ],
+      "triangles": 120,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_House_00",
+      "file": "GLB/MG_ENV_House_00.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_House_00__Plaster_000",
+        "MG_ENV_House_00__Foundation_001",
+        "MG_ENV_House_00__Timber_body_02",
+        "MG_ENV_House_00__FrontTrim_body_03",
+        "MG_ENV_House_00__SideTrim_body_04",
+        "MG_ENV_House_00__DoorFrame_012",
+        "MG_ENV_House_00__Door_013",
+        "MG_ENV_House_00__Knob_014",
+        "MG_ENV_House_00__Step_015",
+        "MG_ENV_House_00__WindowFrame_body_09",
+        "MG_ENV_House_00__Window_body_10",
+        "MG_ENV_House_00__FlowerBox_body_11",
+        "MG_ENV_House_00__FlowerStem_body_12",
+        "MG_ENV_House_00__Flower_body_13",
+        "MG_ENV_House_00__SideWindow_039",
+        "MG_ENV_House_00__GableFront_042",
+        "MG_ENV_House_00__GableBack_043",
+        "MG_ENV_House_00__Roof_body_17",
+        "MG_ENV_House_00__RoofTileRow_body_18",
+        "MG_ENV_House_00__RoofTileSeam_body_19",
+        "MG_ENV_House_00__Ridge_131",
+        "MG_ENV_House_00__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        7,
+        18,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_House_01",
+      "file": "GLB/MG_ENV_House_01.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_House_01__Plaster_000",
+        "MG_ENV_House_01__Foundation_001",
+        "MG_ENV_House_01__Timber_body_02",
+        "MG_ENV_House_01__FrontTrim_body_03",
+        "MG_ENV_House_01__SideTrim_body_04",
+        "MG_ENV_House_01__DoorFrame_012",
+        "MG_ENV_House_01__Door_013",
+        "MG_ENV_House_01__Knob_014",
+        "MG_ENV_House_01__Step_015",
+        "MG_ENV_House_01__WindowFrame_body_09",
+        "MG_ENV_House_01__Window_body_10",
+        "MG_ENV_House_01__FlowerBox_body_11",
+        "MG_ENV_House_01__FlowerStem_body_12",
+        "MG_ENV_House_01__Flower_body_13",
+        "MG_ENV_House_01__SideWindow_039",
+        "MG_ENV_House_01__GableFront_042",
+        "MG_ENV_House_01__GableBack_043",
+        "MG_ENV_House_01__Roof_body_17",
+        "MG_ENV_House_01__RoofTileRow_body_18",
+        "MG_ENV_House_01__RoofTileSeam_body_19",
+        "MG_ENV_House_01__Ridge_131",
+        "MG_ENV_House_01__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        14,
+        18,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_House_02",
+      "file": "GLB/MG_ENV_House_02.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_House_02__Plaster_000",
+        "MG_ENV_House_02__Foundation_001",
+        "MG_ENV_House_02__Timber_body_02",
+        "MG_ENV_House_02__FrontTrim_body_03",
+        "MG_ENV_House_02__SideTrim_body_04",
+        "MG_ENV_House_02__DoorFrame_012",
+        "MG_ENV_House_02__Door_013",
+        "MG_ENV_House_02__Knob_014",
+        "MG_ENV_House_02__Step_015",
+        "MG_ENV_House_02__WindowFrame_body_09",
+        "MG_ENV_House_02__Window_body_10",
+        "MG_ENV_House_02__FlowerBox_body_11",
+        "MG_ENV_House_02__FlowerStem_body_12",
+        "MG_ENV_House_02__Flower_body_13",
+        "MG_ENV_House_02__SideWindow_039",
+        "MG_ENV_House_02__GableFront_042",
+        "MG_ENV_House_02__GableBack_043",
+        "MG_ENV_House_02__Roof_body_17",
+        "MG_ENV_House_02__RoofTileRow_body_18",
+        "MG_ENV_House_02__RoofTileSeam_body_19",
+        "MG_ENV_House_02__Ridge_131",
+        "MG_ENV_House_02__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        21,
+        18,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_House_03",
+      "file": "GLB/MG_ENV_House_03.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_House_03__Plaster_000",
+        "MG_ENV_House_03__Foundation_001",
+        "MG_ENV_House_03__Timber_body_02",
+        "MG_ENV_House_03__FrontTrim_body_03",
+        "MG_ENV_House_03__SideTrim_body_04",
+        "MG_ENV_House_03__DoorFrame_012",
+        "MG_ENV_House_03__Door_013",
+        "MG_ENV_House_03__Knob_014",
+        "MG_ENV_House_03__Step_015",
+        "MG_ENV_House_03__WindowFrame_body_09",
+        "MG_ENV_House_03__Window_body_10",
+        "MG_ENV_House_03__FlowerBox_body_11",
+        "MG_ENV_House_03__FlowerStem_body_12",
+        "MG_ENV_House_03__Flower_body_13",
+        "MG_ENV_House_03__SideWindow_039",
+        "MG_ENV_House_03__GableFront_042",
+        "MG_ENV_House_03__GableBack_043",
+        "MG_ENV_House_03__Roof_body_17",
+        "MG_ENV_House_03__RoofTileRow_body_18",
+        "MG_ENV_House_03__RoofTileSeam_body_19",
+        "MG_ENV_House_03__Ridge_131",
+        "MG_ENV_House_03__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        28,
+        18,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_00",
+      "file": "GLB/MG_ENV_Sanctuary_00.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Sanctuary_00__Plaster_000",
+        "MG_ENV_Sanctuary_00__Foundation_001",
+        "MG_ENV_Sanctuary_00__Timber_body_02",
+        "MG_ENV_Sanctuary_00__FrontTrim_body_03",
+        "MG_ENV_Sanctuary_00__SideTrim_body_04",
+        "MG_ENV_Sanctuary_00__DoorFrame_012",
+        "MG_ENV_Sanctuary_00__Door_013",
+        "MG_ENV_Sanctuary_00__Knob_014",
+        "MG_ENV_Sanctuary_00__Step_015",
+        "MG_ENV_Sanctuary_00__WindowFrame_body_09",
+        "MG_ENV_Sanctuary_00__Window_body_10",
+        "MG_ENV_Sanctuary_00__FlowerBox_body_11",
+        "MG_ENV_Sanctuary_00__FlowerStem_body_12",
+        "MG_ENV_Sanctuary_00__Flower_body_13",
+        "MG_ENV_Sanctuary_00__SideWindow_039",
+        "MG_ENV_Sanctuary_00__GableFront_042",
+        "MG_ENV_Sanctuary_00__GableBack_043",
+        "MG_ENV_Sanctuary_00__Roof_body_17",
+        "MG_ENV_Sanctuary_00__RoofTileRow_body_18",
+        "MG_ENV_Sanctuary_00__RoofTileSeam_body_19",
+        "MG_ENV_Sanctuary_00__Ridge_131",
+        "MG_ENV_Sanctuary_00__Chimney_132",
+        "MG_ENV_Sanctuary_00__Spire_133",
+        "MG_ENV_Sanctuary_00__SpireStar_134",
+        "MG_ENV_Sanctuary_00__SpireGem_135"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        35,
+        18,
+        0
+      ],
+      "triangles": 360,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_01",
+      "file": "GLB/MG_ENV_Sanctuary_01.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Sanctuary_01__Plaster_000",
+        "MG_ENV_Sanctuary_01__Foundation_001",
+        "MG_ENV_Sanctuary_01__Timber_body_02",
+        "MG_ENV_Sanctuary_01__FrontTrim_body_03",
+        "MG_ENV_Sanctuary_01__SideTrim_body_04",
+        "MG_ENV_Sanctuary_01__DoorFrame_012",
+        "MG_ENV_Sanctuary_01__Door_013",
+        "MG_ENV_Sanctuary_01__Knob_014",
+        "MG_ENV_Sanctuary_01__Step_015",
+        "MG_ENV_Sanctuary_01__WindowFrame_body_09",
+        "MG_ENV_Sanctuary_01__Window_body_10",
+        "MG_ENV_Sanctuary_01__FlowerBox_body_11",
+        "MG_ENV_Sanctuary_01__FlowerStem_body_12",
+        "MG_ENV_Sanctuary_01__Flower_body_13",
+        "MG_ENV_Sanctuary_01__SideWindow_039",
+        "MG_ENV_Sanctuary_01__GableFront_042",
+        "MG_ENV_Sanctuary_01__GableBack_043",
+        "MG_ENV_Sanctuary_01__Roof_body_17",
+        "MG_ENV_Sanctuary_01__RoofTileRow_body_18",
+        "MG_ENV_Sanctuary_01__RoofTileSeam_body_19",
+        "MG_ENV_Sanctuary_01__Ridge_131",
+        "MG_ENV_Sanctuary_01__Chimney_132",
+        "MG_ENV_Sanctuary_01__Spire_133",
+        "MG_ENV_Sanctuary_01__SpireStar_134",
+        "MG_ENV_Sanctuary_01__SpireGem_135"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        42,
+        18,
+        0
+      ],
+      "triangles": 360,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_02",
+      "file": "GLB/MG_ENV_Sanctuary_02.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Sanctuary_02__Plaster_000",
+        "MG_ENV_Sanctuary_02__Foundation_001",
+        "MG_ENV_Sanctuary_02__Timber_body_02",
+        "MG_ENV_Sanctuary_02__FrontTrim_body_03",
+        "MG_ENV_Sanctuary_02__SideTrim_body_04",
+        "MG_ENV_Sanctuary_02__DoorFrame_012",
+        "MG_ENV_Sanctuary_02__Door_013",
+        "MG_ENV_Sanctuary_02__Knob_014",
+        "MG_ENV_Sanctuary_02__Step_015",
+        "MG_ENV_Sanctuary_02__WindowFrame_body_09",
+        "MG_ENV_Sanctuary_02__Window_body_10",
+        "MG_ENV_Sanctuary_02__FlowerBox_body_11",
+        "MG_ENV_Sanctuary_02__FlowerStem_body_12",
+        "MG_ENV_Sanctuary_02__Flower_body_13",
+        "MG_ENV_Sanctuary_02__SideWindow_039",
+        "MG_ENV_Sanctuary_02__GableFront_042",
+        "MG_ENV_Sanctuary_02__GableBack_043",
+        "MG_ENV_Sanctuary_02__Roof_body_17",
+        "MG_ENV_Sanctuary_02__RoofTileRow_body_18",
+        "MG_ENV_Sanctuary_02__RoofTileSeam_body_19",
+        "MG_ENV_Sanctuary_02__Ridge_131",
+        "MG_ENV_Sanctuary_02__Chimney_132",
+        "MG_ENV_Sanctuary_02__Spire_133",
+        "MG_ENV_Sanctuary_02__SpireStar_134",
+        "MG_ENV_Sanctuary_02__SpireGem_135"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        0,
+        27,
+        0
+      ],
+      "triangles": 360,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Sanctuary_03",
+      "file": "GLB/MG_ENV_Sanctuary_03.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Sanctuary_03__Plaster_000",
+        "MG_ENV_Sanctuary_03__Foundation_001",
+        "MG_ENV_Sanctuary_03__Timber_body_02",
+        "MG_ENV_Sanctuary_03__FrontTrim_body_03",
+        "MG_ENV_Sanctuary_03__SideTrim_body_04",
+        "MG_ENV_Sanctuary_03__DoorFrame_012",
+        "MG_ENV_Sanctuary_03__Door_013",
+        "MG_ENV_Sanctuary_03__Knob_014",
+        "MG_ENV_Sanctuary_03__Step_015",
+        "MG_ENV_Sanctuary_03__WindowFrame_body_09",
+        "MG_ENV_Sanctuary_03__Window_body_10",
+        "MG_ENV_Sanctuary_03__FlowerBox_body_11",
+        "MG_ENV_Sanctuary_03__FlowerStem_body_12",
+        "MG_ENV_Sanctuary_03__Flower_body_13",
+        "MG_ENV_Sanctuary_03__SideWindow_039",
+        "MG_ENV_Sanctuary_03__GableFront_042",
+        "MG_ENV_Sanctuary_03__GableBack_043",
+        "MG_ENV_Sanctuary_03__Roof_body_17",
+        "MG_ENV_Sanctuary_03__RoofTileRow_body_18",
+        "MG_ENV_Sanctuary_03__RoofTileSeam_body_19",
+        "MG_ENV_Sanctuary_03__Ridge_131",
+        "MG_ENV_Sanctuary_03__Chimney_132",
+        "MG_ENV_Sanctuary_03__Spire_133",
+        "MG_ENV_Sanctuary_03__SpireStar_134",
+        "MG_ENV_Sanctuary_03__SpireGem_135"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        7,
+        27,
+        0
+      ],
+      "triangles": 360,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Residence_00",
+      "file": "GLB/MG_ENV_Residence_00.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Residence_00__Plaster_000",
+        "MG_ENV_Residence_00__Foundation_001",
+        "MG_ENV_Residence_00__Timber_body_02",
+        "MG_ENV_Residence_00__FrontTrim_body_03",
+        "MG_ENV_Residence_00__SideTrim_body_04",
+        "MG_ENV_Residence_00__DoorFrame_012",
+        "MG_ENV_Residence_00__Door_013",
+        "MG_ENV_Residence_00__Knob_014",
+        "MG_ENV_Residence_00__Step_015",
+        "MG_ENV_Residence_00__WindowFrame_body_09",
+        "MG_ENV_Residence_00__Window_body_10",
+        "MG_ENV_Residence_00__FlowerBox_body_11",
+        "MG_ENV_Residence_00__FlowerStem_body_12",
+        "MG_ENV_Residence_00__Flower_body_13",
+        "MG_ENV_Residence_00__SideWindow_039",
+        "MG_ENV_Residence_00__GableFront_042",
+        "MG_ENV_Residence_00__GableBack_043",
+        "MG_ENV_Residence_00__Roof_body_17",
+        "MG_ENV_Residence_00__RoofTileRow_body_18",
+        "MG_ENV_Residence_00__RoofTileSeam_body_19",
+        "MG_ENV_Residence_00__Ridge_131",
+        "MG_ENV_Residence_00__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        14,
+        27,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Residence_01",
+      "file": "GLB/MG_ENV_Residence_01.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Residence_01__Plaster_000",
+        "MG_ENV_Residence_01__Foundation_001",
+        "MG_ENV_Residence_01__Timber_body_02",
+        "MG_ENV_Residence_01__FrontTrim_body_03",
+        "MG_ENV_Residence_01__SideTrim_body_04",
+        "MG_ENV_Residence_01__DoorFrame_012",
+        "MG_ENV_Residence_01__Door_013",
+        "MG_ENV_Residence_01__Knob_014",
+        "MG_ENV_Residence_01__Step_015",
+        "MG_ENV_Residence_01__WindowFrame_body_09",
+        "MG_ENV_Residence_01__Window_body_10",
+        "MG_ENV_Residence_01__FlowerBox_body_11",
+        "MG_ENV_Residence_01__FlowerStem_body_12",
+        "MG_ENV_Residence_01__Flower_body_13",
+        "MG_ENV_Residence_01__SideWindow_039",
+        "MG_ENV_Residence_01__GableFront_042",
+        "MG_ENV_Residence_01__GableBack_043",
+        "MG_ENV_Residence_01__Roof_body_17",
+        "MG_ENV_Residence_01__RoofTileRow_body_18",
+        "MG_ENV_Residence_01__RoofTileSeam_body_19",
+        "MG_ENV_Residence_01__Ridge_131",
+        "MG_ENV_Residence_01__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        21,
+        27,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Residence_02",
+      "file": "GLB/MG_ENV_Residence_02.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Residence_02__Plaster_000",
+        "MG_ENV_Residence_02__Foundation_001",
+        "MG_ENV_Residence_02__Timber_body_02",
+        "MG_ENV_Residence_02__FrontTrim_body_03",
+        "MG_ENV_Residence_02__SideTrim_body_04",
+        "MG_ENV_Residence_02__DoorFrame_012",
+        "MG_ENV_Residence_02__Door_013",
+        "MG_ENV_Residence_02__Knob_014",
+        "MG_ENV_Residence_02__Step_015",
+        "MG_ENV_Residence_02__WindowFrame_body_09",
+        "MG_ENV_Residence_02__Window_body_10",
+        "MG_ENV_Residence_02__FlowerBox_body_11",
+        "MG_ENV_Residence_02__FlowerStem_body_12",
+        "MG_ENV_Residence_02__Flower_body_13",
+        "MG_ENV_Residence_02__SideWindow_039",
+        "MG_ENV_Residence_02__GableFront_042",
+        "MG_ENV_Residence_02__GableBack_043",
+        "MG_ENV_Residence_02__Roof_body_17",
+        "MG_ENV_Residence_02__RoofTileRow_body_18",
+        "MG_ENV_Residence_02__RoofTileSeam_body_19",
+        "MG_ENV_Residence_02__Ridge_131",
+        "MG_ENV_Residence_02__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        28,
+        27,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Residence_03",
+      "file": "GLB/MG_ENV_Residence_03.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_Residence_03__Plaster_000",
+        "MG_ENV_Residence_03__Foundation_001",
+        "MG_ENV_Residence_03__Timber_body_02",
+        "MG_ENV_Residence_03__FrontTrim_body_03",
+        "MG_ENV_Residence_03__SideTrim_body_04",
+        "MG_ENV_Residence_03__DoorFrame_012",
+        "MG_ENV_Residence_03__Door_013",
+        "MG_ENV_Residence_03__Knob_014",
+        "MG_ENV_Residence_03__Step_015",
+        "MG_ENV_Residence_03__WindowFrame_body_09",
+        "MG_ENV_Residence_03__Window_body_10",
+        "MG_ENV_Residence_03__FlowerBox_body_11",
+        "MG_ENV_Residence_03__FlowerStem_body_12",
+        "MG_ENV_Residence_03__Flower_body_13",
+        "MG_ENV_Residence_03__SideWindow_039",
+        "MG_ENV_Residence_03__GableFront_042",
+        "MG_ENV_Residence_03__GableBack_043",
+        "MG_ENV_Residence_03__Roof_body_17",
+        "MG_ENV_Residence_03__RoofTileRow_body_18",
+        "MG_ENV_Residence_03__RoofTileSeam_body_19",
+        "MG_ENV_Residence_03__Ridge_131",
+        "MG_ENV_Residence_03__Chimney_132"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        35,
+        27,
+        0
+      ],
+      "triangles": 334,
+      "source": "DarkAgeGeometry.cpp",
+      "fidelity": "same block coordinates and base colors"
+    },
+    {
+      "id": "MG_ENV_Tree_Teal",
+      "file": "GLB/MG_ENV_Tree_Teal.glb",
+      "category": "nature",
+      "mesh_nodes": [
+        "MG_ENV_Tree_Teal__Trunk_000",
+        "MG_ENV_Tree_Teal__Bark_001",
+        "MG_ENV_Tree_Teal__Canopy_body_02"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        42,
+        27,
+        0
+      ],
+      "triangles": 108,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_Tree_Blossom",
+      "file": "GLB/MG_ENV_Tree_Blossom.glb",
+      "category": "nature",
+      "mesh_nodes": [
+        "MG_ENV_Tree_Blossom__Trunk_000",
+        "MG_ENV_Tree_Blossom__Bark_001",
+        "MG_ENV_Tree_Blossom__Canopy_body_02",
+        "MG_ENV_Tree_Blossom__Blossom_body_03"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        0,
+        36,
+        0
+      ],
+      "triangles": 144,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_Rocks",
+      "file": "GLB/MG_ENV_Rocks.glb",
+      "category": "nature",
+      "mesh_nodes": [
+        "MG_ENV_Rocks__Rock_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        7,
+        36,
+        0
+      ],
+      "triangles": 36,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_Wildflowers",
+      "file": "GLB/MG_ENV_Wildflowers.glb",
+      "category": "nature",
+      "mesh_nodes": [
+        "MG_ENV_Wildflowers__Wildflower_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        14,
+        36,
+        0
+      ],
+      "triangles": 132,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_MarketStall",
+      "file": "GLB/MG_ENV_MarketStall.glb",
+      "category": "building",
+      "mesh_nodes": [
+        "MG_ENV_MarketStall__Stall_body_00",
+        "MG_ENV_MarketStall__Awning_body_01",
+        "MG_ENV_MarketStall__AwningValance_body_02"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        21,
+        36,
+        0
+      ],
+      "triangles": 288,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Inactive",
+      "file": "GLB/MG_ENV_CrystalPortal_Inactive.glb",
+      "category": "interactable",
+      "mesh_nodes": [
+        "MG_ENV_CrystalPortal_Inactive__PortalStone_body_00",
+        "MG_ENV_CrystalPortal_Inactive__PortalCrystal_004"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        28,
+        36,
+        0
+      ],
+      "triangles": 54,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_CrystalPortal_Active",
+      "file": "GLB/MG_ENV_CrystalPortal_Active.glb",
+      "category": "interactable",
+      "mesh_nodes": [
+        "MG_ENV_CrystalPortal_Active__PortalStone_body_00",
+        "MG_ENV_CrystalPortal_Active__PortalCrystal_004"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        35,
+        36,
+        0
+      ],
+      "triangles": 54,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_StarFountain",
+      "file": "GLB/MG_ENV_StarFountain.glb",
+      "category": "interactable",
+      "mesh_nodes": [
+        "MG_ENV_StarFountain__MG_body_00",
+        "MG_ENV_StarFountain__Column_000",
+        "MG_ENV_StarFountain__StarVertical_001",
+        "MG_ENV_StarFountain__StarHorizontal_002",
+        "MG_ENV_StarFountain__StarCenter_003"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        42,
+        36,
+        0
+      ],
+      "triangles": 288,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_CrystalMemorial",
+      "file": "GLB/MG_ENV_CrystalMemorial.glb",
+      "category": "interactable",
+      "mesh_nodes": [
+        "MG_ENV_CrystalMemorial__Base_000",
+        "MG_ENV_CrystalMemorial__Plinth_001",
+        "MG_ENV_CrystalMemorial__MemorialCrystal_002",
+        "MG_ENV_CrystalMemorial__FrontTrim_body_03"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        0,
+        45,
+        0
+      ],
+      "triangles": 34,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_ExplorationCamp",
+      "file": "GLB/MG_ENV_ExplorationCamp.glb",
+      "category": "prop",
+      "mesh_nodes": [
+        "MG_ENV_ExplorationCamp__CampBase_000",
+        "MG_ENV_ExplorationCamp__Tent_001",
+        "MG_ENV_ExplorationCamp__TentEntrance_002"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        7,
+        45,
+        0
+      ],
+      "triangles": 22,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_ExplorationRuins",
+      "file": "GLB/MG_ENV_ExplorationRuins.glb",
+      "category": "prop",
+      "mesh_nodes": [
+        "MG_ENV_ExplorationRuins__Ruins_body_00",
+        "MG_ENV_ExplorationRuins__Relic_008"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        14,
+        45,
+        0
+      ],
+      "triangles": 108,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ENV_ExplorationMeadow",
+      "file": "GLB/MG_ENV_ExplorationMeadow.glb",
+      "category": "nature",
+      "mesh_nodes": [
+        "MG_ENV_ExplorationMeadow__MeadowBase_000",
+        "MG_ENV_ExplorationMeadow__Stem_body_01",
+        "MG_ENV_ExplorationMeadow__Bloom_body_02"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        21,
+        45,
+        0
+      ],
+      "triangles": 180,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_Wand_Traveler",
+      "file": "GLB/MG_ITEM_Wand_Traveler.glb",
+      "category": "equipment",
+      "mesh_nodes": [
+        "MG_ITEM_Wand_Traveler__Wand_arm_L_00",
+        "MG_ITEM_Wand_Traveler__WandRibbon_arm_L_01"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        28,
+        45,
+        0
+      ],
+      "triangles": 84,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_Wand_Iron",
+      "file": "GLB/MG_ITEM_Wand_Iron.glb",
+      "category": "equipment",
+      "mesh_nodes": [
+        "MG_ITEM_Wand_Iron__Wand_arm_L_00",
+        "MG_ITEM_Wand_Iron__WandRibbon_arm_L_01"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        35,
+        45,
+        0
+      ],
+      "triangles": 84,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_Wand_Ember",
+      "file": "GLB/MG_ITEM_Wand_Ember.glb",
+      "category": "equipment",
+      "mesh_nodes": [
+        "MG_ITEM_Wand_Ember__Wand_arm_L_00",
+        "MG_ITEM_Wand_Ember__WandRibbon_arm_L_01"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        42,
+        45,
+        0
+      ],
+      "triangles": 84,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_Wand_Steel",
+      "file": "GLB/MG_ITEM_Wand_Steel.glb",
+      "category": "equipment",
+      "mesh_nodes": [
+        "MG_ITEM_Wand_Steel__Wand_arm_L_00",
+        "MG_ITEM_Wand_Steel__WandRibbon_arm_L_01"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        0,
+        54,
+        0
+      ],
+      "triangles": 84,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_StarMagic",
+      "file": "GLB/MG_ITEM_StarMagic.glb",
+      "category": "effect_mesh",
+      "mesh_nodes": [
+        "MG_ITEM_StarMagic__StarMagic_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        7,
+        54,
+        0
+      ],
+      "triangles": 36,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_EnemyHex",
+      "file": "GLB/MG_ITEM_EnemyHex.glb",
+      "category": "effect_mesh",
+      "mesh_nodes": [
+        "MG_ITEM_EnemyHex__EnemyHex_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        14,
+        54,
+        0
+      ],
+      "triangles": 36,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_HealingPotion",
+      "file": "GLB/MG_ITEM_HealingPotion.glb",
+      "category": "item",
+      "mesh_nodes": [
+        "MG_ITEM_HealingPotion__HealingPotion_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        21,
+        54,
+        0
+      ],
+      "triangles": 48,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_ExperienceCrystal",
+      "file": "GLB/MG_ITEM_ExperienceCrystal.glb",
+      "category": "item",
+      "mesh_nodes": [
+        "MG_ITEM_ExperienceCrystal__ExperienceCrystal_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        28,
+        54,
+        0
+      ],
+      "triangles": 36,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_ITEM_Magnet",
+      "file": "GLB/MG_ITEM_Magnet.glb",
+      "category": "item",
+      "mesh_nodes": [
+        "MG_ITEM_Magnet__Magnet_body_00"
+      ],
+      "part_indices": {},
+      "clips": [],
+      "display_offset": [
+        35,
+        54,
+        0
+      ],
+      "triangles": 60,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    },
+    {
+      "id": "MG_MOB_StarKeeper",
+      "file": "GLB/MG_MOB_StarKeeper.glb",
+      "category": "boss",
+      "mesh_nodes": [
+        "MG_MOB_StarKeeper__Body_leg_L_00",
+        "MG_MOB_StarKeeper__Body_arm_L_01",
+        "MG_MOB_StarKeeper__Body_leg_R_02",
+        "MG_MOB_StarKeeper__Body_arm_R_03",
+        "MG_MOB_StarKeeper__Outfit_body_04",
+        "MG_MOB_StarKeeper__Hair_head_05",
+        "MG_MOB_StarKeeper__Face_head_06",
+        "MG_MOB_StarKeeper__Hat_head_07",
+        "MG_MOB_StarKeeper__Staff_arm_R_08"
+      ],
+      "part_indices": {},
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Jump",
+        "TurnLeft",
+        "TurnRight",
+        "Cast"
+      ],
+      "display_offset": [
+        42,
+        54,
+        0
+      ],
+      "triangles": 336,
+      "source": "DarkAgeRenderer.cpp",
+      "fidelity": "screen-space silhouette reconstructed as closed 3D volumes"
+    }
+  ],
+  "source_sha256": {
+    "DarkAgeGeometry.cpp": "044736bf429a3d5f4fd8ffc07a8398d82e5770d5ce9f3d9a71fae144e1014d4c",
+    "DarkAgeRenderer.cpp": "1f09ff9938c0dbf842541cc8d47c1163078df95b9faf3745f7aeed95f7b577d7",
+    "WandPose.cpp": "614d330b202f54add692c416cd0f69ed5dddebb84a6f9ca93422d6e8a15e9bce",
+    "MagicalTheme.h": "aaa703837519ab3fcd6c388e953e489265db8e52d2dbad80671d930789b57624"
+  }
+}

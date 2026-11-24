@@ -21,3 +21,7 @@
 /Release/
 /SimpleGame/Debug/
 /SimpleGame/Release/
+
+# Python inspection cache is generated locally.
+__pycache__/
+*.pyc
