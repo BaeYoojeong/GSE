@@ -52,7 +52,7 @@ namespace Ashen
             HuntingGround ground;
             ground.village = village;
             ground.slot = slot;
-            ground.position = QuarryPosition(slot);
+            ground.position = SafeQuarryPosition(village, slot);
             hunting.emplace(std::make_pair(village, slot), ground);
         }
     }
@@ -83,7 +83,7 @@ namespace Ashen
                 static_cast<unsigned>((static_cast<std::uint64_t>(ground.village.x) * 3 +
                                        static_cast<std::uint64_t>(ground.village.y) * 5 + ground.slot) %
                                       8);
-            ground.position = QuarryPosition(ground.slot, ground.spawnVariant);
+            ground.position = SafeQuarryPosition(ground.village, ground.slot, ground.spawnVariant);
         }
     }
 

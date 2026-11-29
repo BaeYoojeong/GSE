@@ -14,6 +14,10 @@ namespace AssetCatalog
         bool loop = true;
         std::string previousClip;
         float previousSeconds = 0, blend = 1;
+        std::string upperClip;
+        float upperSeconds = 0;
+        bool upperLoop = false;
+        std::string upperRoot = "body";
         bool previousLoop = true, suppressRootRotation = false;
         float yawRadians = 0;
         float maximumFootprint = 0;

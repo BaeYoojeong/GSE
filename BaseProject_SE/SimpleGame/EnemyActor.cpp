@@ -16,7 +16,8 @@ namespace Ashen
             constexpr float clearance = 42;
 
             // Query only while moving or fighting, so idle streamed monsters do not scan the scene.
-            for (Actor* base : game.Scene().Snapshot())
+            const auto actorQuery = game.Scene().QueryActors();
+            for (Actor* base : *actorQuery)
             {
                 const auto* other = dynamic_cast<const WorldActor*>(base);
 

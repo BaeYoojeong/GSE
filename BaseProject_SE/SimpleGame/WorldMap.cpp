@@ -4,6 +4,8 @@
 #include "MagicalTheme.h"
 #include "RenderProfiler.h"
 #include "WorldLayout.h"
+#include "WorldAtlas.h"
+#include "UiImage.h"
 #include <chrono>
 #include <limits>
 #include <array>
@@ -19,17 +21,19 @@ namespace WorldMap
         Ashen::Vec2 dragStart;
         std::chrono::steady_clock::time_point nextBuild;
 
-        struct Landmark
-        {
-            Ashen::ChunkKey chunk;
-            Ashen::WorldLayout::Site site;
-        };
-
-        std::vector<Landmark> landmarks;
         unsigned texture = 0;
         std::uint64_t revision = 0;
+        std::uint64_t cachedDiscovery = ~0ull;
+        std::uint64_t attemptedDiscovery = ~0ull;
         const AshenRenderer::Color Gold = MagicalTheme::Lavender;
         const AshenRenderer::Color Cyan = {.28f, .87f, .98f, 1};
+
+        struct Artwork
+        {
+            int width = 0, height = 0;
+            std::vector<unsigned char> pixels;
+            std::chrono::steady_clock::time_point nextAttempt;
+        } art;
 
         // Chunk offsets are subtracted as integers before conversion to floating point.
         void Shift(Ashen::Location& center, double x, double y)
@@ -59,7 +63,8 @@ namespace WorldMap
 
         struct Axis
         {
-            int chunk, tile;
+            int chunk;
+            float local;
         };
 
         template <std::size_t Size> std::array<Axis, Size> Coordinates(float local)
@@ -71,44 +76,15 @@ namespace WorldMap
                     (static_cast<double>(pixel) + .5 - Size / 2.0) / view.pixelsPerChunk +
                     local / Ashen::ChunkSize;
                 const int chunk = static_cast<int>(std::floor(coordinate));
-                result[pixel] = {chunk, (std::clamp)(static_cast<int>((coordinate - chunk) * 24), 0, 23)};
+                result[pixel] = {chunk, static_cast<float>((coordinate - chunk) * Ashen::ChunkSize)};
             }
             return result;
         }
 
-        void CacheLandmarks(const Ashen::Game& game)
-        {
-            landmarks.clear();
-            const auto xs = Coordinates<Width>(view.center.local.x);
-            const auto ys = Coordinates<Height>(view.center.local.y);
-            for (int y = ys.front().chunk; y <= ys.back().chunk; ++y)
-            {
-                for (int x = xs.front().chunk; x <= xs.back().chunk; ++x)
-                {
-                    const Ashen::ChunkKey chunk = {view.center.chunk.x + x, view.center.chunk.y + y};
-                    const auto site = Ashen::WorldLayout::Feature(game, chunk);
-                    if (site != Ashen::WorldLayout::Site::None)
-                    {
-                        landmarks.push_back({chunk, site});
-                    }
-                }
-            }
-        }
-
         std::uint64_t Revision(const Ashen::Game& game)
         {
-            auto value = game.Hash({}, 81273);
-            for (const auto& pair : game.society.citizens)
-            {
-                const auto& npc = pair.second;
-                for (auto part :
-                     {npc.id, static_cast<std::uint64_t>(npc.village.x),
-                      static_cast<std::uint64_t>(npc.village.y), static_cast<std::uint64_t>(npc.houseLot)})
-                {
-                    value = (value ^ part) * 1099511628211ull;
-                }
-            }
-            return value;
+            auto value = (game.Hash({}, 81273) ^ game.waypoints.ActiveMask()) * 1099511628211ull;
+            return (value ^ game.exploration.Revision()) * 1099511628211ull;
         }
     } // namespace
 
@@ -132,6 +108,10 @@ namespace WorldMap
     {
         CancelDrag();
         view = {};
+        view.center =
+            Ashen::WorldAtlas::FromArt({Ashen::WorldAtlas::ArtWidth / 2, Ashen::WorldAtlas::ArtHeight / 2});
+        view.pixelsPerChunk = (std::min)((Width - 12) / Ashen::WorldAtlas::MapWidth,
+                                         (Height - 12) / Ashen::WorldAtlas::MapHeight);
     }
 
     void Pan(float x, float y)
@@ -225,7 +205,7 @@ namespace WorldMap
         return point;
     }
 
-    int Hit(float x, float y)
+    int Hit(const Ashen::Game& game, float x, float y)
     {
         if (!Contains(x, y))
         {
@@ -234,7 +214,7 @@ namespace WorldMap
         for (unsigned town = 0; town < Ashen::TownWorld::Count; ++town)
         {
             Ashen::Vec2 point;
-            if (Project(Ashen::Waypoints::Position(town), point) &&
+            if (game.waypoints.Active(town) && Project(Ashen::Waypoints::Position(town), point) &&
                 Ashen::DistanceSquared({x, y}, point) <= 13 * 13)
             {
                 return static_cast<int>(town);
@@ -251,78 +231,73 @@ namespace WorldMap
     std::vector<unsigned char> BuildImage(const Ashen::Game& game)
     {
         using namespace Ashen;
+        const auto now = std::chrono::steady_clock::now();
+        if (art.pixels.empty() && now >= art.nextAttempt)
+        {
+            UiImage::Decode(L"Assets/Maps/FantasyAtlas.png", art.width, art.height, art.pixels);
+            art.nextAttempt = now + std::chrono::seconds(2);
+        }
         std::vector<unsigned char> pixels(Width * Height * 4);
-        const std::array<std::array<int, 3>, 3> terrain = {{{48, 65, 85}, {36, 62, 79}, {67, 50, 91}}};
         const auto xs = Coordinates<Width>(view.center.local.x);
         const auto ys = Coordinates<Height>(view.center.local.y);
-        const int columns = xs.back().chunk - xs.front().chunk + 1;
-        const int rows = ys.back().chunk - ys.front().chunk + 1;
-
-        struct Tile
-        {
-            unsigned biome, noise;
-            bool village, vertical, horizontal;
-        };
-
-        std::vector<Tile> tiles(columns * rows);
-        // Only classify the visible window. Previewing a faraway area creates no saved regions.
-        for (int y = 0; y < rows; ++y)
-        {
-            for (int x = 0; x < columns; ++x)
-            {
-                const ChunkKey chunk = {view.center.chunk.x + xs.front().chunk + x,
-                                        view.center.chunk.y + ys.front().chunk + y};
-                tiles[y * columns + x] = {game.Biome(chunk), static_cast<unsigned>(game.Hash(chunk, 630)),
-                                          TownWorld::At(chunk) >= 0, WorldLayout::Road(chunk, 11, 0),
-                                          WorldLayout::Road(chunk, 0, 11)};
-            }
-        }
         for (int y = 0; y < Height; ++y)
         {
             for (int x = 0; x < Width; ++x)
             {
-                const auto& tile =
-                    tiles[(ys[y].chunk - ys.front().chunk) * columns + xs[x].chunk - xs.front().chunk];
-                const bool road = (tile.vertical && xs[x].tile >= 10 && xs[x].tile <= 13) ||
-                                  (tile.horizontal && ys[y].tile >= 10 && ys[y].tile <= 13);
-                const int grain =
-                    static_cast<int>((tile.noise ^ (xs[x].tile * 73856093u) ^ (ys[y].tile * 19349663u)) % 7) -
-                    3;
+                const Location location = {
+                    {view.center.chunk.x + xs[x].chunk, view.center.chunk.y + ys[y].chunk},
+                    {xs[x].local, ys[y].local}};
+                const bool visible = game.MapVisible(location);
+                const auto point = WorldAtlas::ArtPoint(location);
+                const bool inArt = point.x >= 0 && point.y >= 0 && point.x < WorldAtlas::ArtWidth &&
+                                   point.y < WorldAtlas::ArtHeight;
+                const bool land = WorldAtlas::Traversable(location.chunk);
+                std::array<int, 3> color =
+                    land ? std::array<int, 3>{68, 105, 87} : std::array<int, 3>{14, 65, 84};
+                if (visible && inArt && !art.pixels.empty())
+                {
+                    const int ax = (std::clamp)(static_cast<int>(point.x / WorldAtlas::ArtWidth * art.width),
+                                                0, art.width - 1);
+                    const int ay =
+                        (std::clamp)(static_cast<int>(point.y / WorldAtlas::ArtHeight * art.height), 0,
+                                     art.height - 1);
+                    const auto offset = (static_cast<std::size_t>(ay) * art.width + ax) * 4;
+                    for (unsigned channel = 0; channel < 3; ++channel)
+                    {
+                        color[channel] = art.pixels[offset + channel];
+                    }
+                }
+                else if (visible)
+                {
+                    const auto terrain = WorldAtlas::Surface(location.chunk);
+                    if (terrain == WorldAtlas::Terrain::Snow)
+                    {
+                        color = {182, 205, 221};
+                    }
+                    if (terrain == WorldAtlas::Terrain::Sand)
+                    {
+                        color = {182, 134, 79};
+                    }
+                    if (terrain == WorldAtlas::Terrain::Crystal)
+                    {
+                        color = {116, 95, 150};
+                    }
+                    if (terrain == WorldAtlas::Terrain::Meadow)
+                    {
+                        color = {126, 145, 79};
+                    }
+                }
+                else
+                {
+                    // Only a quiet landmass silhouette is shown, never roads, houses or portal pins.
+                    color = land && inArt ? std::array<int, 3>{42, 48, 64} : std::array<int, 3>{20, 28, 42};
+                }
                 const auto offset = (y * Width + x) * 4;
                 for (unsigned channel = 0; channel < 3; ++channel)
                 {
-                    const int color = road ? (tile.village ? std::array<int, 3>{134, 117, 163}[channel]
-                                                           : std::array<int, 3>{96, 91, 127}[channel])
-                                      : tile.village ? std::array<int, 3>{75, 71, 113}[channel]
-                                                     : terrain[tile.biome % 3][channel];
-                    pixels[offset + channel] = static_cast<unsigned char>(color + grain);
+                    pixels[offset + channel] = static_cast<unsigned char>(color[channel]);
                 }
                 pixels[offset + 3] = 255;
-            }
-        }
-        // Houses use their authoritative home lots, so migration changes the cached map image.
-        for (const auto& pair : game.society.citizens)
-        {
-            const auto& npc = pair.second;
-            Vec2 point;
-            if (!Project(WorldSociety::Locate(npc.village, TownWorld::House(npc.houseLot)), point))
-            {
-                continue;
-            }
-            const int x = static_cast<int>(point.x - Left), y = static_cast<int>(point.y - Top);
-            for (int dy = -1; dy <= 1; ++dy)
-            {
-                for (int dx = -1; dx <= 1; ++dx)
-                {
-                    if (x + dx < 0 || x + dx >= Width || y + dy < 0 || y + dy >= Height)
-                    {
-                        continue;
-                    }
-                    const auto offset = ((y + dy) * Width + x + dx) * 4;
-                    pixels[offset] = 170;
-                    pixels[offset + 1] = 117;
-                    pixels[offset + 2] = 201;
-                }
             }
         }
         return pixels;
@@ -333,9 +308,15 @@ namespace WorldMap
         using namespace AshenRenderer;
         using namespace Ashen;
         const auto next = Revision(game);
+        const auto discovery = next;
+        const bool newlyDiscovered = discovery != attemptedDiscovery;
         const auto now = std::chrono::steady_clock::now();
-        if (!dragging && (!texture || next != revision || !SameView(view, cachedView)) && now >= nextBuild)
+        if (!dragging &&
+            (!texture || next != revision || !SameView(view, cachedView) ||
+             (art.pixels.empty() && now >= art.nextAttempt)) &&
+            (newlyDiscovered || now >= nextBuild))
         {
+            attemptedDiscovery = discovery;
             const auto start = std::chrono::steady_clock::now();
             const auto pixels = BuildImage(game);
             const auto replacement = CreateImage(Width, Height, pixels);
@@ -345,19 +326,25 @@ namespace WorldMap
                 texture = replacement;
                 revision = next;
                 cachedView = view;
-                CacheLandmarks(game);
+                cachedDiscovery = discovery;
             }
             nextBuild = now + std::chrono::milliseconds(replacement ? 120 : 1000);
             RenderProfiler::Event(
-                "world_map_image", replacement ? "cached_viewport" : "upload_failed", pixels.size(),
+                "world_map_image",
+                (replacement ? "cached_viewport visibility_revision="
+                             : "upload_failed visibility_revision=") +
+                    std::to_string(discovery) + " portals=" + std::to_string(game.waypoints.ActiveMask()) +
+                    " explored_chunks=" + std::to_string(game.exploration.Chunks()),
+                pixels.size(),
                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
         }
         Panel(-140, -10, 1280, 720, {.04f, .02f, .10f, .30f});
         Window(54, 169, 892, 450);
-        Text(72, 180, L"별빛 세계 지도 · 마법 포탈과 일곱 마을", 22, Gold);
+        Text(72, 180, L"은방울의 여정 · 탐험 지도", 22, Gold);
+        Panel(Left - 3, Top - 3, Width + 6, Height + 6, {.49f, .40f, .63f, 1});
         Panel(Left, Top, Width, Height, {.08f, .12f, .10f, 1});
         Clip(Left, Top, Width, Height);
-        if (texture)
+        if (texture && cachedDiscovery == discovery)
         {
             // Reuse the cached bitmap while dragging; no per-frame texture upload.
             Vec2 center;
@@ -366,41 +353,25 @@ namespace WorldMap
             Image(center.x - Width * scale / 2, center.y - Height * scale / 2, Width * scale, Height * scale,
                   texture);
         }
-        for (const auto& landmark : landmarks)
-        {
-            Vec2 point;
-            const Vec2 local = landmark.site == WorldLayout::Site::Camp ? Vec2{440, 440} : Vec2{384, 574};
-            if (!Project({landmark.chunk, local}, point))
-            {
-                continue;
-            }
-            const Color color = landmark.site == WorldLayout::Site::Camp    ? Color{.92f, .56f, .25f, 1}
-                                : landmark.site == WorldLayout::Site::Ruins ? Color{.73f, .72f, .84f, 1}
-                                                                            : Color{.46f, .75f, .42f, 1};
-            Panel(point.x - 2, point.y - 2, 4, 4, color);
-            if (view.pixelsPerChunk >= 52)
-            {
-                Text(point.x + 5, point.y, WorldLayout::SiteName(landmark.site), 10, color);
-            }
-        }
         for (unsigned town = 0; town < TownWorld::Count; ++town)
         {
             Vec2 point;
-            if (!Project(Waypoints::Position(town), point))
+            const auto location = Waypoints::Position(town);
+            if (!game.MapVisible(location) || !Project(location, point))
             {
                 continue;
             }
-            const bool active = game.waypoints.Active(town);
-            const Color color = active ? Cyan : Color{.54f, .55f, .57f, 1};
-            if (selectedTown == static_cast<int>(town))
+            if (game.waypoints.Active(town))
             {
-                Panel(point.x - 11, point.y - 11, 22, 22, Gold);
+                if (selectedTown == static_cast<int>(town))
+                {
+                    Panel(point.x - 9, point.y - 9, 18, 18, Gold);
+                }
+                Panel(point.x - 6, point.y - 6, 12, 12, Cyan);
+                Panel(point.x - 3, point.y - 3, 6, 6, {.88f, .98f, 1, 1});
             }
-            Panel(point.x - 8, point.y - 8, 16, 16, {.025f, .035f, .045f, 1});
-            Panel(point.x - 3, point.y - 7, 6, 14, color);
-            Panel(point.x - 7, point.y - 3, 14, 6, color);
-            Text(point.x + 12, point.y - 6, TownWorld::Towns()[town].name, 11,
-                 active ? Cyan : Color{.74f, .72f, .66f, 1});
+            Text(point.x + 10, point.y - 6, TownWorld::Towns()[town].name, 11,
+                 game.waypoints.Active(town) ? Cyan : Gold);
         }
         Vec2 player;
         if (Project(game.PlayerLocation(), player))
@@ -409,28 +380,37 @@ namespace WorldMap
             Text(player.x + 6, player.y + 8, L"나", 12, Gold);
         }
         EndClip();
-        Text(72, 603, L"드래그 이동 · 휠 확대/축소 · F 현재 위치 · G 일곱 마을", 12, Gold);
-        Text(614, 220, L"청록: 활성 포탈 / 회색: 미활성", 14, Cyan);
-        Text(614, 247, L"주황: 야영지 · 보라: 폐허 · 초록: 약초", 12, Gold);
-        Text(614, 271,
-             L"보기 청크 " + std::to_wstring(view.center.chunk.x) + L", " +
-                 std::to_wstring(view.center.chunk.y),
-             12);
-        if (selectedTown >= 0 && selectedTown < static_cast<int>(TownWorld::Count))
+        // A small compass belongs to the atlas frame, not the cached terrain texture.
+        Panel(Left + 20, Top + 16, 2, 24, Gold);
+        Panel(Left + 10, Top + 27, 22, 2, Gold);
+        Panel(Left + 18, Top + 13, 6, 6, Cyan);
+        Text(Left + 17, Top + 2, L"N", 12, Gold);
+        Text(72, 603, L"드래그 이동 · 휠 확대/축소 · F 내 위치 · G 전체 보기", 12, Gold);
+        unsigned activeCount = 0;
+        for (unsigned town = 0; town < TownWorld::Count; ++town)
+        {
+            activeCount += game.waypoints.Active(town) ? 1 : 0;
+        }
+        Text(614, 220,
+             L"깨어난 포탈 " + std::to_wstring(activeCount) + L" / " + std::to_wstring(TownWorld::Count), 16,
+             Cyan);
+        Text(614, 247, L"걸어간 길 주변이 지도에 남습니다.", 12, Gold);
+        Text(614, 271, L"E 포탈 활성화: 해당 구역 전체 공개", 12);
+        if (selectedTown >= 0 && selectedTown < static_cast<int>(TownWorld::Count) &&
+            game.waypoints.Active(static_cast<unsigned>(selectedTown)))
         {
             const auto town = static_cast<unsigned>(selectedTown);
-            const bool active = game.waypoints.Active(town);
             Text(614, 309, TownWorld::Towns()[town].name, 23, Gold);
-            Text(614, 354, active ? L"활성화된 순간이동 포탈" : L"아직 활성화하지 않은 포탈", 16,
-                 active ? Cyan : Gold);
-            Text(614, 391, active ? L"아래 버튼으로 이동할 수 있습니다." : L"현장에서 E로 먼저 활성화하세요.",
-                 14);
-            Panel(640, 490, 254, 46, active ? Color{.11f, .37f, .42f, 1} : Color{.15f, .17f, .18f, 1});
-            Text(686, 503, active ? L"순간이동" : L"미활성 포탈", 20, active ? Cyan : Gold);
+            Text(614, 354, L"활성화된 마법 포탈", 16, Cyan);
+            Text(614, 391, L"빛의 길을 따라 순간이동할 수 있습니다.", 14);
+            Panel(640, 490, 254, 46, {.11f, .37f, .42f, 1});
+            Text(686, 503, L"포탈로 순간이동", 18, Cyan);
         }
         else
         {
-            Text(614, 321, L"지도에서 포탈을 클릭하세요.", 17, Gold);
+            Text(614, 321, L"활성 포탈을 선택하세요.", 17, Gold);
+            Text(614, 357, L"미활성 포탈은 지도에 표시되지 않습니다.", 12);
+            Text(614, 389, L"실루엣을 따라 새로운 길을 탐험하세요.", 12);
         }
         if (!game.notice.empty())
         {
@@ -440,7 +420,7 @@ namespace WorldMap
                 Text(614, 563, game.notice.substr(22, 22), 12, Gold);
             }
         }
-        Text(614, 580, L"클릭 / 1~7 선택 · Enter 이동", 14);
+        Text(614, 580, L"활성 포탈 클릭 · Enter 순간이동", 13);
         Text(614, 603, L"M / Esc 닫기 · 창을 닫으면 게임 재개", 12);
     }
 
@@ -449,8 +429,10 @@ namespace WorldMap
         AshenRenderer::DeleteImage(texture);
         texture = 0;
         revision = 0;
+        cachedDiscovery = ~0ull;
+        attemptedDiscovery = ~0ull;
         view = {};
-        landmarks.clear();
+        art = {};
         CancelDrag();
         nextBuild = {};
     }

@@ -56,7 +56,8 @@ namespace GltfModel
             return channel.path == Path::Rotation ? Normalize(result) : result;
         }
 
-        void Apply(const Model& model, int index, float seconds, bool loop, std::vector<Transform>& pose)
+        void Apply(const Model& model, int index, float seconds, bool loop, std::vector<Transform>& pose,
+                   const std::vector<bool>* mask = nullptr)
         {
             if (index < 0 || static_cast<size_t>(index) >= model.clips.size())
             {
@@ -68,6 +69,10 @@ namespace GltfModel
                 loop && clip.duration > 0 ? std::fmod(time, clip.duration) : (std::min)(time, clip.duration);
             for (const auto& channel : clip.channels)
             {
+                if (mask && !(*mask)[channel.node])
+                {
+                    continue;
+                }
                 const auto sampled = Sample(channel, time);
                 auto& target = pose[channel.node];
                 if (channel.path == Path::Rotation)
@@ -191,6 +196,18 @@ namespace GltfModel
                     }
                 }
             }
+            if (request.upperClip >= 0)
+            {
+                // Apply authored upper-body channels after the locomotion blend. Root/legs remain untouched.
+                std::vector<bool> upper(model.nodes.size(), false);
+                for (unsigned index : model.hierarchy)
+                {
+                    const auto& node = model.nodes[index];
+                    upper[index] = node.name == request.upperRoot ||
+                                   (node.parent >= 0 && upper[static_cast<unsigned>(node.parent)]);
+                }
+                Apply(model, request.upperClip, request.upperSeconds, request.upperLoop, pose, &upper);
+            }
             if (request.wandCarry && request.wandCastFrame > 0)
             {
                 const auto rig = FindWandRig(model);
@@ -299,7 +316,8 @@ namespace GltfModel
         if (!std::isfinite(projection.unitsPerMeter) || projection.unitsPerMeter <= 0 ||
             !std::isfinite(projection.yawRadians) || !std::isfinite(projection.maximumFootprint) ||
             projection.maximumFootprint < 0 || !std::isfinite(pose.seconds) ||
-            !std::isfinite(pose.previousSeconds) || !std::isfinite(pose.blend))
+            !std::isfinite(pose.previousSeconds) || !std::isfinite(pose.blend) ||
+            !std::isfinite(pose.upperSeconds))
         {
             return false;
         }

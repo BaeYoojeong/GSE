@@ -288,8 +288,15 @@ namespace
         send(GLFW_KEY_J);
         check(!WorldScene::InspectInput().attack && !WorldScene::InspectInput().sprint,
               "removed_jump_key_ignored");
+        send(GLFW_KEY_A);
+        check(WorldScene::InspectInput().attackRange && !WorldScene::InspectInput().attack,
+              "a_hold_shows_range_without_starting_an_attack");
+        send(GLFW_KEY_A, GLFW_RELEASE);
+        check(!WorldScene::InspectInput().attackRange, "a_release_hides_attack_range");
+        send(GLFW_KEY_A);
         send(GLFW_KEY_I);
-        check(WorldScene::InspectInput().itemPanel, "inventory_key_opens_panel");
+        check(WorldScene::InspectInput().itemPanel && !WorldScene::InspectInput().attackRange,
+              "inventory_key_opens_panel_and_clears_range");
         send(GLFW_KEY_LEFT);
         send(GLFW_KEY_C);
         send(GLFW_KEY_SPACE);
@@ -299,6 +306,7 @@ namespace
                                [](bool held) { return held; }),
               "inventory_owns_input_without_player_movement_or_attacks");
         send(GLFW_KEY_I);
+        send(GLFW_KEY_A, GLFW_RELEASE);
         check(!WorldScene::InspectInput().itemPanel, "inventory_key_closes_panel");
         send(GLFW_KEY_LEFT, GLFW_RELEASE);
         send(GLFW_KEY_C, GLFW_RELEASE);
@@ -402,7 +410,8 @@ namespace
 
     int Run(int argc, char** argv)
     {
-        if (argc == 3 && (std::string(argv[1]) == "--self-test" || std::string(argv[1]) == "--wardrobe-self-test"))
+        if (argc == 3 &&
+            (std::string(argv[1]) == "--self-test" || std::string(argv[1]) == "--wardrobe-self-test"))
         {
             int count = 0;
             auto wide = CommandLineToArgvW(GetCommandLineW(), &count);

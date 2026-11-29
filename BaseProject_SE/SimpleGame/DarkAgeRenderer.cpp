@@ -12,10 +12,14 @@
 #include "ChapterGeometry.h"
 #include "BlenderAssets.h"
 #include "AssetCatalog.h"
+#include "PoseMeshWorker.h"
+#include "UiTextAtlas.h"
+#include <iterator>
 #include "PostProcessing.h"
 #include "MeshCache.h"
 #include "ShaderProgram.h"
 #include "WorldLayout.h"
+#include "WorldAtlas.h"
 #include "MonsterArchetypes.h"
 #include "WandPose.h"
 #include "Facing.h"
@@ -48,12 +52,23 @@ namespace
     int viewportX = 0, viewportY = 0, viewportWidth = 1280, viewportHeight = 720;
     std::vector<Vertex> vertices;
     std::uint64_t textFrame = 0;
+    std::uint64_t worldFrame = 0;
+
+    struct LastPose
+    {
+        MeshCache::Handle mesh;
+        AssetCatalog::Prepared source;
+        std::uint64_t frame = 0;
+    };
+
+    std::map<ActorId, LastPose> lastPoses;
 
     struct Texture
     {
         GLuint id;
         int width, height;
         std::uint64_t lastUse = 0;
+        UiTextAtlas::Region region;
     };
 
     std::map<std::pair<std::wstring, int>, Texture> textCache;
@@ -259,19 +274,8 @@ namespace
             {
                 coverage[i] = bgra[i * 4 + 2];
             }
-            glGenTextures(1, &result.id);
-            glBindTexture(GL_TEXTURE_2D, result.id);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            GLint alignment = 4;
-            glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, result.width, result.height, 0, GL_RED, GL_UNSIGNED_BYTE,
-                         coverage.data());
-            glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
-            RenderProfiler::Uploaded(coverage.size());
+            result.region = UiTextAtlas::Upload(result.width, result.height, coverage.data());
+            result.id = result.region.texture;
             SelectObject(dc, oldBitmap);
             DeleteObject(bitmap);
         }
@@ -285,6 +289,8 @@ namespace
     void Ground(const Game& game, const WorldActor& actor)
     {
         unsigned biome = game.Biome(actor.chunk);
+        const bool authored = WorldAtlas::Contains(actor.chunk);
+        const auto terrain = authored ? WorldAtlas::Surface(actor.chunk) : WorldAtlas::Terrain::Forest;
         const bool village = game.society.IsVillage(actor.chunk);
 
         for (int row = 0; row < 24; ++row)
@@ -298,12 +304,39 @@ namespace
                               : biome == 1 ? Color{.15f, .25f, .32f, 1}
                               : biome == 2 ? Color{.26f, .22f, .37f, 1}
                                            : Color{.19f, .27f, .34f, 1};
+                if (authored)
+                {
+                    if (terrain == WorldAtlas::Terrain::Water)
+                    {
+                        color = {.055f, .30f, .40f, 1};
+                    }
+                    else if (!road)
+                    {
+                        color = terrain == WorldAtlas::Terrain::Snow      ? Color{.70f, .80f, .87f, 1}
+                                : terrain == WorldAtlas::Terrain::Sand    ? Color{.65f, .43f, .24f, 1}
+                                : terrain == WorldAtlas::Terrain::Crystal ? Color{.37f, .30f, .51f, 1}
+                                : terrain == WorldAtlas::Terrain::Meadow  ? Color{.37f, .45f, .28f, 1}
+                                                                          : Color{.23f, .37f, .29f, 1};
+                    }
+                    else
+                    {
+                        color = {.65f, .56f, .41f, 1};
+                    }
+                }
                 color.r += variation;
                 color.g += variation;
                 color.b += variation;
                 float x = col * 32.0f, y = row * 32.0f;
                 Rect(x, y, 32, 32, color);
 
+                if (authored && terrain == WorldAtlas::Terrain::Water)
+                {
+                    if (h % 4 == 0)
+                    {
+                        Rect(x + 4, y + 12, 20, 2, {.12f, .43f, .52f, 1});
+                    }
+                    continue;
+                }
                 if (road && village)
                 {
                     Rect(x + 2, y + 2, 26, 2, {.61f, .54f, .70f, 1});
@@ -794,7 +827,11 @@ namespace
             key[6] = static_cast<unsigned>(hash >> 32);
             key[7] = game.Biome(actor.chunk);
             key[8] = TownWorld::Index(actor.chunk) >= 0 ? 2 : game.society.IsVillage(actor.chunk) ? 1 : 0;
-            key[9] = 4; // Coherent biomes, sparse roads and procedural camps.
+            key[9] = 6; // Authored atlas geography, twelve towns and coastlines.
+            if (WorldAtlas::Contains(actor.chunk))
+            {
+                key[7] |= (static_cast<unsigned>(WorldAtlas::Surface(actor.chunk)) + 1) << 8;
+            }
             key[8] |= 4u * ((WorldLayout::Road(actor.chunk, 11, 0) ? 1u : 0u) |
                             (WorldLayout::Road(actor.chunk, 0, 11) ? 2u : 0u) |
                             (WorldLayout::Camp(game, actor.chunk) || game.Lit(actor.chunk) ? 4u : 0u));
@@ -957,14 +994,17 @@ namespace
             if (tier)
             {
                 const bool madoka = IsMadokaItem(game.inventory.VisualItem(static_cast<ArmorSlot>(slot)));
-                request.meshPrefixes.push_back(prefix + (madoka ? "Madoka_" : "Tier" + std::to_string(tier) + "_") + slots[slot]);
+                request.meshPrefixes.push_back(
+                    prefix + (madoka ? "Madoka_" : "Tier" + std::to_string(tier) + "_") + slots[slot]);
             }
         }
         const auto weapon = game.inventory.Equipped();
         if (weapon != ItemId::Count)
         {
-            const unsigned index = weapon == ItemId::IronStaff ? 1 : weapon == ItemId::EmberStaff ? 2
-                                      : weapon == ItemId::SteelStaff ? 3 : 0;
+            const unsigned index = weapon == ItemId::IronStaff    ? 1
+                                   : weapon == ItemId::EmberStaff ? 2
+                                   : weapon == ItemId::SteelStaff ? 3
+                                                                  : 0;
             request.meshPrefixes.push_back(prefix + "Weapon" + std::to_string(index) + "_");
         }
     }
@@ -987,7 +1027,9 @@ namespace
             actor.motion == WorldActor::Motion::TurnLeft || actor.motion == WorldActor::Motion::TurnRight ||
             (request.blend < 1 && (actor.previousMotion == WorldActor::Motion::TurnLeft ||
                                    actor.previousMotion == WorldActor::Motion::TurnRight));
-        request.yawRadians = std::round(actor.visualYaw / .3926990817f) * .3926990817f;
+        // Pixel characters turn to their actual eight-way facing immediately.
+        // Interpolated yaw would enqueue several obsolete orientations during every turn.
+        request.yawRadians = Facing::Yaw(actor.facing);
         const bool gemdoka = AssetCatalog::RoleAsset("player", 0) == "MG_Player_Modular";
         request.preserveOrigin = gemdoka;
         switch (actor.kind)
@@ -1000,10 +1042,10 @@ namespace
             SelectPlayerParts(request, game);
             if (actor.CastFrame())
             {
-                request.clip = "Cast";
-                request.seconds = actor.CastFrame() * .4f / 8;
-                request.loop = false;
-                request.blend = 1;
+                request.upperClip = "Cast";
+                request.upperSeconds = actor.CastFrame() * .4f / 8;
+                request.upperLoop = false;
+                request.upperRoot = "body";
             }
             break;
         case Kind::Citizen:
@@ -1049,8 +1091,9 @@ namespace
             request.asset = AssetCatalog::RoleAsset(role, game.Hash(actor.chunk, 410 + actor.slot));
             if (gemdoka)
             {
-                request.asset = type == Monsters::Type::Archer ? "MG_MOB_EnemyArcher"
-                                  : type == Monsters::Type::Hexer ? "MG_MOB_EnemyHexer" : "MG_MOB_CrystalSlime";
+                request.asset = type == Monsters::Type::Archer  ? "MG_MOB_EnemyArcher"
+                                : type == Monsters::Type::Hexer ? "MG_MOB_EnemyHexer"
+                                                                : "MG_MOB_CrystalSlime";
             }
             request.maximumFootprint = 70;
             break;
@@ -1084,55 +1127,92 @@ namespace
             request.yawRadians = 0;
             break;
         case Kind::MarketStall:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_ENV_MarketStall";
             request.yawRadians = 0;
             break;
         case Kind::BellAltar:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_ENV_Sanctuary_00";
             request.yawRadians = 0;
             break;
         case Kind::BellKeeper:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_MOB_StarKeeper";
             break;
         case Kind::Fire:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_ENV_StarFountain";
             request.yawRadians = 0;
             break;
         case Kind::Waypoint:
-            if (!gemdoka) return {};
-            request.asset = game.waypoints.Active(static_cast<unsigned>(actor.slot)) ? "MG_ENV_CrystalPortal_Active" : "MG_ENV_CrystalPortal_Inactive";
+            if (!gemdoka)
+            {
+                return {};
+            }
+            request.asset = game.waypoints.Active(static_cast<unsigned>(actor.slot))
+                                ? "MG_ENV_CrystalPortal_Active"
+                                : "MG_ENV_CrystalPortal_Inactive";
             request.yawRadians = 0;
             break;
         case Kind::Grave:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_ENV_CrystalMemorial";
             request.yawRadians = 0;
             break;
         case Kind::Exploration:
-            if (!gemdoka) return {};
-            request.asset = actor.variant == static_cast<unsigned>(WorldLayout::Site::Camp) ? "MG_ENV_ExplorationCamp"
-                                : actor.variant == static_cast<unsigned>(WorldLayout::Site::Ruins) ? "MG_ENV_ExplorationRuins" : "MG_ENV_ExplorationMeadow";
+            if (!gemdoka)
+            {
+                return {};
+            }
+            request.asset = actor.variant == static_cast<unsigned>(WorldLayout::Site::Camp)
+                                ? "MG_ENV_ExplorationCamp"
+                            : actor.variant == static_cast<unsigned>(WorldLayout::Site::Ruins)
+                                ? "MG_ENV_ExplorationRuins"
+                                : "MG_ENV_ExplorationMeadow";
             request.yawRadians = 0;
             break;
         case Kind::Projectile:
-            if (!gemdoka) return {};
+            if (!gemdoka)
+            {
+                return {};
+            }
             request.asset = "MG_ITEM_StarMagic";
             request.yawRadians = 0;
             break;
         case Kind::MonsterProjectile:
-            if (!gemdoka || Monsters::Get(actor.variant).type == Monsters::Type::Archer) return {};
+            if (!gemdoka || Monsters::Get(actor.variant).type == Monsters::Type::Archer)
+            {
+                return {};
+            }
             request.asset = "MG_ITEM_EnemyHex";
             request.yawRadians = 0;
             break;
         case Kind::Drop:
-            if (!gemdoka) return {};
-            request.asset = actor.variant == static_cast<unsigned>(ItemKind::Weapon) ? "MG_ITEM_Wand_Traveler"
-                            : actor.variant == static_cast<unsigned>(ItemKind::Healing) ? "MG_ITEM_HealingPotion"
-                            : actor.variant == static_cast<unsigned>(ItemKind::Experience) ? "MG_ITEM_ExperienceCrystal" : "MG_ITEM_Magnet";
+            if (!gemdoka)
+            {
+                return {};
+            }
+            request.asset =
+                actor.variant == static_cast<unsigned>(ItemKind::Weapon)       ? "MG_ITEM_Wand_Traveler"
+                : actor.variant == static_cast<unsigned>(ItemKind::Healing)    ? "MG_ITEM_HealingPotion"
+                : actor.variant == static_cast<unsigned>(ItemKind::Experience) ? "MG_ITEM_ExperienceCrystal"
+                                                                               : "MG_ITEM_Magnet";
             request.yawRadians = 0;
             break;
         default:
@@ -1144,14 +1224,111 @@ namespace
             // These GLBs preserve the existing game's authored dimensions.
             request.maximumFootprint = 0;
         }
-        if (gemdoka && (actor.kind == Kind::Player || actor.kind == Kind::Citizen || actor.kind == Kind::Settler ||
-                       actor.kind == Kind::Heir || actor.kind == Kind::FixedMerchant || actor.kind == Kind::Enemy ||
-                       actor.kind == Kind::Quarry || actor.kind == Kind::BellKeeper))
+        if (gemdoka &&
+            (actor.kind == Kind::Player || actor.kind == Kind::Citizen || actor.kind == Kind::Settler ||
+             actor.kind == Kind::Heir || actor.kind == Kind::FixedMerchant || actor.kind == Kind::Enemy ||
+             actor.kind == Kind::Quarry || actor.kind == Kind::BellKeeper))
         {
             request.yawRadians += 3.141592654f;
             request.resolveDepth = true;
         }
         return AssetCatalog::Prepare(request);
+    }
+
+    void SubmitPose(const MeshCache::Handle& mesh, const AssetCatalog::Prepared& source,
+                    const WorldActor& actor)
+    {
+        auto& last = lastPoses[actor.Id()];
+        if (last.source.key != source.key || last.source.model != source.model)
+        {
+            last.source = source;
+        }
+        last.mesh = mesh;
+        last.frame = worldFrame;
+        RenderBatch::Submit(mesh, current, currentTexture, currentTextureMode);
+    }
+
+    bool DrawImported(const AssetCatalog::Prepared& imported, const WorldActor& actor)
+    {
+        // Observe cache hits as well, so they cancel any older queued request for this actor.
+        PoseMeshWorker::Observe(actor.Id(), imported);
+        if (auto mesh = MeshCache::Find(imported.key, !imported.animated))
+        {
+            SubmitPose(mesh, imported, actor);
+            return true;
+        }
+        if (!PoseMeshWorker::Request(imported, actor.kind == Kind::Player))
+        {
+            // Explicit comparison mode or thread creation failure retains the original path.
+            bool generated = true;
+            DrawCachedMesh(
+                imported.key,
+                [&]
+                {
+                    generated =
+                        GltfModel::Project(*imported.model, imported.pose, imported.projection, vertices);
+                    if (!generated)
+                    {
+                        vertices.clear();
+                    }
+                },
+                !imported.animated);
+            return generated;
+        }
+        // Completed animation frames remain usable after the requested clock has advanced.
+        // This index requires the current direction, action, model and outfit to match.
+        const auto previous = lastPoses.find(actor.Id());
+        AssetCatalog::Prepared completedSource;
+        if (auto mesh = PoseMeshWorker::LatestCompatible(imported, &completedSource))
+        {
+            if (previous == lastPoses.end() ||
+                PoseMeshWorker::PreferFor(completedSource, previous->second.source, imported))
+            {
+                SubmitPose(mesh, completedSource, actor);
+                return true;
+            }
+        }
+        if (previous != lastPoses.end() && PoseMeshWorker::CanReuse(previous->second.source, imported))
+        {
+            auto& last = previous->second;
+            last.frame = worldFrame;
+            RenderBatch::Submit(last.mesh, current, currentTexture, currentTextureMode);
+            return true;
+        }
+        // The native fallback already faces the requested direction; never hold a wrong-facing pose.
+        return false;
+    }
+
+    void AttackRange(const Game& game)
+    {
+        if (!game.showAttackRange || game.Dead() || game.Paused() || game.inputBlocked ||
+            !game.dialogue.empty())
+        {
+            return;
+        }
+        Transform(game.Hero().WorldPosition(), 0);
+        MeshCache::Key key = {};
+        key[0] = 0x52414E47;
+        key[1] = static_cast<std::uint32_t>(Game::AttackRange);
+        key[2] = 1;
+        DrawCachedMesh(key,
+                       [&]
+                       {
+                           constexpr unsigned segments = 96;
+                           constexpr float turn = 6.283185307f;
+                           const float outer = Game::AttackRange;
+                           const float inner = outer - 5;
+                           const Color color = {.38f, .85f, .98f, .62f};
+                           for (unsigned i = 0; i < segments; ++i)
+                           {
+                               const float a = turn * i / segments, b = turn * (i + 1) / segments;
+                               const auto p = V(std::cos(a) * inner, std::sin(a) * inner, color, 1.1f);
+                               const auto q = V(std::cos(a) * outer, std::sin(a) * outer, color, 1.1f);
+                               const auto r = V(std::cos(b) * outer, std::sin(b) * outer, color, 1.1f);
+                               const auto s = V(std::cos(b) * inner, std::sin(b) * inner, color, 1.1f);
+                               vertices.insert(vertices.end(), {p, q, r, p, r, s});
+                           }
+                       });
     }
 
     void Draw(const Game& game, const WorldActor& actor)
@@ -1207,23 +1384,7 @@ namespace
                                           ? static_cast<unsigned>(actor.walkCycle) % 4
                                           : 0);
         const auto imported = ImportedModel(game, actor);
-        if (imported)
-        {
-            DrawCachedMesh(
-                imported.key,
-                [&]()
-                {
-                    if (!GltfModel::Project(*imported.model, imported.pose, imported.projection, vertices))
-                    {
-                        vertices.clear();
-                        Model(game, actor, frame);
-                        RenderProfiler::Event("gltf_projection_fallback",
-                                              "asset geometry could not be projected");
-                    }
-                },
-                !imported.animated);
-        }
-        else
+        if (!imported || !DrawImported(imported, actor))
         {
             DrawCachedMesh(ModelKey(game, actor, frame), [&]() { Model(game, actor, frame); });
         }
@@ -1403,6 +1564,8 @@ void AshenRenderer::World(const Game& game)
 {
     DiskMeshCache::Poll();
     AssetCatalog::Poll();
+    PoseMeshWorker::Poll();
+    ++worldFrame;
     ++textFrame;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(viewportX, viewportY, viewportWidth, viewportHeight);
@@ -1418,21 +1581,29 @@ void AshenRenderer::World(const Game& game)
     glUniform2f(cameraLocation, camera.x, camera.y);
     glUniform1f(pixelLocation, 2);
     glUniform1i(linearLocation, hdr ? 1 : 0);
+    const auto selectionStarted = std::chrono::steady_clock::now();
+    const auto visibleActors = game.Scene().RenderSnapshot({CameraSin, CameraCos},
+                                                           [&](const Actor& base)
+                                                           {
+                                                               const auto* actor =
+                                                                   dynamic_cast<const WorldActor*>(&base);
+                                                               if (!actor)
+                                                               {
+                                                                   return false;
+                                                               }
+                                                               const bool visible = OnScreen(game, *actor);
+                                                               RenderProfiler::Visibility(visible);
+                                                               return visible;
+                                                           });
     std::vector<const WorldActor*> actors;
-    for (const Actor* base : game.Scene().RenderSnapshot({CameraSin, CameraCos}))
+    actors.reserve(visibleActors.size());
+    for (const Actor* actor : visibleActors)
     {
-        const auto* actor = dynamic_cast<const WorldActor*>(base);
-        if (!actor)
-        {
-            continue;
-        }
-        const bool visible = OnScreen(game, *actor);
-        RenderProfiler::Visibility(visible);
-        if (visible)
-        {
-            actors.push_back(actor);
-        }
+        actors.push_back(static_cast<const WorldActor*>(actor));
     }
+    RenderProfiler::SceneSelection(actors.size(), std::chrono::duration<double, std::milli>(
+                                                      std::chrono::steady_clock::now() - selectionStarted)
+                                                      .count());
 
     // Preserve painter order within each pass; never regroup translucent objects by material.
     const RenderProfiler::Pass passes[] = {RenderProfiler::Pass::Ground, RenderProfiler::Pass::Shadow,
@@ -1450,6 +1621,10 @@ void AshenRenderer::World(const Game& game)
             {
                 Draw(game, *actor);
             }
+        }
+        if (pass == 0)
+        {
+            AttackRange(game);
         }
         RenderBatch::Flush("pass_end");
     }
@@ -1485,6 +1660,11 @@ void AshenRenderer::World(const Game& game)
         }
     }
 
+    for (auto it = lastPoses.begin(); it != lastPoses.end();)
+    {
+        it = it->second.frame == worldFrame ? std::next(it) : lastPoses.erase(it);
+    }
+    PoseMeshWorker::FinishFrame();
     RenderBatch::Flush("before_post");
     RenderProfiler::SetPass(RenderProfiler::Pass::Post);
     if (hdr)
@@ -1643,6 +1823,11 @@ namespace
         const int pixels = (std::max)(1, static_cast<int>(std::lround((std::max)(12, size) * UiScaleY())));
         const auto key = std::make_pair(text, pixels);
         auto found = textCache.find(key);
+        if (found != textCache.end() && !UiTextAtlas::Valid(found->second.region))
+        {
+            textCache.erase(found);
+            found = textCache.end();
+        }
         if (found == textCache.end())
         {
             if (textCache.size() >= 192)
@@ -1650,14 +1835,14 @@ namespace
                 const auto oldest =
                     std::min_element(textCache.begin(), textCache.end(), [](const auto& a, const auto& b)
                                      { return a.second.lastUse < b.second.lastUse; });
-                RenderBatch::Flush("text_eviction");
                 RenderProfiler::Event("text_evict", "full_resolution_glyph_cache_limit=192");
-                glDeleteTextures(1, &oldest->second.id);
+                UiTextAtlas::Release(oldest->second.region);
                 textCache.erase(oldest);
             }
             found = textCache.emplace(key, MakeText(text, pixels)).first;
         }
         found->second.lastUse = textFrame;
+        UiTextAtlas::Touch(found->second.region);
         return found->second;
     }
 } // namespace
@@ -1686,7 +1871,37 @@ void AshenRenderer::Text(float x, float y, const std::wstring& text, int size, C
     // Snap once in physical framebuffer pixels. The texture is sampled at 1:1 pixel density.
     const float px = std::round((x + 140) * UiScaleX()) / UiScaleX() - 140;
     const float py = std::round((y + 10) * UiScaleY()) / UiScaleY() - 10;
-    UiQuad(px, py, texture.width / UiScaleX(), texture.height / UiScaleY(), color, texture.id);
+    const auto region = texture.region;
+    const float u0 = region.standalone ? 0.f : static_cast<float>(region.x) / region.edge;
+    const float v0 = region.standalone ? 0.f : static_cast<float>(region.y) / region.edge;
+    const float u1 = region.standalone ? 1.f : static_cast<float>(region.x + region.width) / region.edge;
+    const float v1 = region.standalone ? 1.f : static_cast<float>(region.y + region.height) / region.edge;
+    Transform({px, py}, 0);
+    current.sx = texture.width / UiScaleX();
+    current.sy = texture.height / UiScaleY();
+    current.r = color.r;
+    current.g = color.g;
+    current.b = color.b;
+    current.a = color.a;
+    currentTexture = texture.id;
+    MeshCache::Key key = {};
+    key[0] = 0x54455854;
+    key[1] = static_cast<std::uint32_t>(region.generation);
+    key[2] = static_cast<std::uint32_t>(region.generation >> 32);
+    key[3] = region.texture;
+    key[4] = region.x;
+    key[5] = region.y;
+    key[6] = region.width;
+    key[7] = region.height;
+    DrawCachedMesh(
+        key,
+        [&]
+        {
+            const Color white = {1, 1, 1, 1};
+            vertices = {V(0, 0, white, 1, u0, v0), V(1, 0, white, 1, u1, v0), V(1, 1, white, 1, u1, v1),
+                        V(0, 0, white, 1, u0, v0), V(1, 1, white, 1, u1, v1), V(0, 1, white, 1, u0, v1)};
+        },
+        false);
 }
 
 void AshenRenderer::CenteredText(float x, float y, float width, const std::wstring& text, int size,
@@ -1708,7 +1923,9 @@ void AshenRenderer::PlayerPreview(const Game& game, float x, float baseline, flo
         const auto model = AssetCatalog::Prepare(request);
         if (model)
         {
-            DrawCachedMesh(model.key, [&]() { GltfModel::Project(*model.model, model.pose, model.projection, vertices); }, false);
+            DrawCachedMesh(
+                model.key,
+                [&]() { GltfModel::Project(*model.model, model.pose, model.projection, vertices); }, false);
             return;
         }
     }
@@ -1758,20 +1975,25 @@ void AshenRenderer::WeaponPreview(Ashen::ItemId item, float x, float baseline, f
 void AshenRenderer::EndFrame()
 {
     RenderBatch::Flush("frame_end");
+    const auto textAtlas = UiTextAtlas::GetStatistics();
+    RenderProfiler::TextAtlas(textAtlas.pages, textAtlas.bytes);
     RenderProfiler::SetPass(RenderProfiler::Pass::Other);
 }
 
 void AshenRenderer::Shutdown()
 {
+    PoseMeshWorker::Shutdown();
+    lastPoses.clear();
     AssetCatalog::Shutdown();
     BlenderAssets::Clear();
     RenderBatch::Shutdown();
     for (const auto& pair : textCache)
     {
-        glDeleteTextures(1, &pair.second.id);
+        UiTextAtlas::Release(pair.second.region);
     }
 
     textCache.clear();
+    UiTextAtlas::Shutdown();
     MeshCache::Shutdown();
     PostProcessing::Shutdown();
 

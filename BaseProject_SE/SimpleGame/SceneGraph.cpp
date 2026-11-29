@@ -17,6 +17,7 @@ namespace Ashen
         actor->parent = parent;
         const ActorId id = actor->id;
         actors.emplace(id, std::move(actor));
+        InvalidateOrder();
 
         if (parent)
         {
@@ -56,6 +57,7 @@ namespace Ashen
         }
 
         node->parent = parent;
+        hierarchy.reset();
         Actor* next = Find(parent);
 
         if (next)
@@ -87,15 +89,19 @@ namespace Ashen
         }
 
         actor->removed = true;
+        destructionPending = true;
+        InvalidateOrder();
     }
 
     void SceneGraph::CollectDestroyed()
     {
-        if (updating)
+        if (updating || !destructionPending)
         {
             return;
         }
 
+        InvalidateOrder();
+        destructionPending = false;
         for (auto& pair : actors)
         {
             auto& children = pair.second->children;
@@ -117,46 +123,59 @@ namespace Ashen
         }
     }
 
-    std::vector<Actor*> SceneGraph::Snapshot() const
+    void SceneGraph::InvalidateOrder()
     {
-        std::vector<Actor*> result;
-        result.reserve(actors.size());
-
-        for (const auto& pair : actors)
-        {
-            if (!pair.second->removed)
-            {
-                result.push_back(pair.second.get());
-            }
-        }
-
-        std::sort(result.begin(), result.end(), [](Actor* a, Actor* b) { return a->Id() < b->Id(); });
-        return result;
+        ordered.reset();
+        hierarchy.reset();
     }
 
-    std::vector<Actor*> SceneGraph::HierarchySnapshot() const
+    std::shared_ptr<const std::vector<Actor*>> SceneGraph::QueryActors() const
     {
-        const auto nodes = Snapshot();
-        std::vector<Actor*> pending;
-        std::vector<Actor*> result;
-        pending.reserve(nodes.size());
-        result.reserve(nodes.size());
+        if (!ordered)
+        {
+            auto nodes = std::make_shared<std::vector<Actor*>>();
+            nodes->reserve(actors.size());
+            for (const auto& pair : actors)
+            {
+                if (!pair.second->removed)
+                {
+                    nodes->push_back(pair.second.get());
+                }
+            }
+            std::sort(nodes->begin(), nodes->end(), [](Actor* a, Actor* b) { return a->Id() < b->Id(); });
+            ordered = std::move(nodes);
+        }
+        return ordered;
+    }
 
-        // Reverse roots on a stack to retain their stable ID order (player before chunks).
-        for (auto it = nodes.rbegin(); it != nodes.rend(); ++it)
+    std::vector<Actor*> SceneGraph::Snapshot() const
+    {
+        return *QueryActors();
+    }
+
+    std::shared_ptr<const std::vector<Actor*>> SceneGraph::HierarchyView() const
+    {
+        if (hierarchy)
+        {
+            return hierarchy;
+        }
+        const auto nodes = QueryActors();
+        std::vector<Actor*> pending;
+        auto result = std::make_shared<std::vector<Actor*>>();
+        pending.reserve(nodes->size());
+        result->reserve(nodes->size());
+        for (auto it = nodes->rbegin(); it != nodes->rend(); ++it)
         {
             if ((*it)->parent == 0)
             {
                 pending.push_back(*it);
             }
         }
-
         while (!pending.empty())
         {
             Actor* node = pending.back();
             pending.pop_back();
-            result.push_back(node);
-
+            result->push_back(node);
             for (auto it = node->children.rbegin(); it != node->children.rend(); ++it)
             {
                 if (Actor* child = Find(*it))
@@ -165,11 +184,17 @@ namespace Ashen
                 }
             }
         }
-
-        return result;
+        hierarchy = result;
+        return hierarchy;
     }
 
-    std::vector<const Actor*> SceneGraph::RenderSnapshot(Vec2 depthAxis) const
+    std::vector<Actor*> SceneGraph::HierarchySnapshot() const
+    {
+        return *HierarchyView();
+    }
+
+    std::vector<const Actor*> SceneGraph::RenderSnapshot(
+        Vec2 depthAxis, const std::function<bool(const Actor&)>& filter) const
     {
         struct Entry
         {
@@ -184,7 +209,7 @@ namespace Ashen
         {
             const Actor* actor = pair.second.get();
 
-            if (actor->renderable && actor->IsVisible())
+            if (actor->renderable && actor->IsVisible() && (!filter || filter(*actor)))
             {
                 const Vec2 world = actor->WorldPosition();
                 entries.push_back({actor, world.x * depthAxis.x + world.y * depthAxis.y});
@@ -221,10 +246,10 @@ namespace Ashen
     void SceneGraph::Update(float seconds)
     {
         // A fixed snapshot delays newly spawned actors until the next tick. Destruction is deferred.
-        auto snapshot = HierarchySnapshot();
+        const auto snapshot = HierarchyView();
         updating = true;
 
-        for (Actor* actor : snapshot)
+        for (Actor* actor : *snapshot)
         {
             if (actor->IsActive())
             {
@@ -238,6 +263,8 @@ namespace Ashen
 
     void SceneGraph::Clear()
     {
+        InvalidateOrder();
+        destructionPending = true;
         for (auto& pair : actors)
         {
             pair.second->removed = true;

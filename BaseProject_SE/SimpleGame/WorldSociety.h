@@ -253,10 +253,17 @@ namespace Ashen
         static Location Locate(ChunkKey home, Vec2 point);
         static Vec2 InFrame(ChunkKey from, Vec2 point, ChunkKey to);
         static Vec2 MarketPosition(unsigned site);
+
+        unsigned StoredFounders() const
+        {
+            return expandedWorld ? readingTownCount * TownWorld::StartingResidents : 18;
+        }
+
         bool IsVillage(ChunkKey chunk) const;
         bool IsAtMarket(const CitizenRecord& npc) const;
         static bool IsFoundingVillage(ChunkKey chunk);
         static Vec2 QuarryPosition(int slot, unsigned variant = 0);
+        static Vec2 SafeQuarryPosition(ChunkKey village, int slot, unsigned variant = 0);
         static const wchar_t* RaidPhase(const CitizenRecord& npc);
         static const wchar_t* JobName(Profession profession);
         static const wchar_t* GoalName(Ambition ambition);
@@ -281,15 +288,29 @@ namespace Ashen
         std::vector<SocietyEvent> backgroundEvents;
         bool expandedWorld = false;
         bool readingLegacyTowns = false;
+        int readingTownSpacing = 0;
+        unsigned readingTownCount = TownWorld::Count;
 
         int IndexDuringRead(ChunkKey key) const
         {
-            return readingLegacyTowns ? TownWorld::LegacyIndex(key) : TownWorld::Index(key);
+            if (readingTownSpacing)
+            {
+                for (unsigned town = 0; town < readingTownCount; ++town)
+                {
+                    if (TownWorld::PreviousCenter(town, readingTownSpacing) == key)
+                    {
+                        return static_cast<int>(town);
+                    }
+                }
+                return -1;
+            }
+            return TownWorld::Index(key);
         }
 
         ChunkKey CenterDuringRead(unsigned index) const
         {
-            return readingLegacyTowns ? TownWorld::LegacyCenter(index) : TownWorld::Towns()[index].center;
+            return readingTownSpacing ? TownWorld::PreviousCenter(index, readingTownSpacing)
+                                      : TownWorld::Towns()[index].center;
         }
 
         double nextNetworkUpdate = 0;

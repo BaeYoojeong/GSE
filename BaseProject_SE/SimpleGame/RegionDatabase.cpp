@@ -6,6 +6,7 @@
 #pragma comment(lib, "winsqlite3.lib")
 #include "RegionDatabase.h"
 #include "PlanetWorld.h"
+#include "TownWorld.h"
 #include "RenderProfiler.h"
 #include <cmath>
 #include <iomanip>
@@ -320,7 +321,7 @@ namespace Ashen
     }
 
     bool RegionDatabase::Commit(const std::string& core, const std::map<ChunkKey, Region>& regions,
-                                double now)
+                                double now, int atlasSpacing)
     {
         if (!handle || core.empty() || core.size() > 64 * 1024 * 1024 || !Exec("BEGIN IMMEDIATE;"))
         {
@@ -328,12 +329,41 @@ namespace Ashen
         }
         std::uint64_t added = 0;
         bool good = true;
+        if (atlasSpacing)
+        {
+            std::ostringstream x, y, priority;
+            x << "CASE ";
+            y << "CASE ";
+            priority << "CASE ";
+            for (unsigned town = 0; town < TownWorld::OriginalCount; ++town)
+            {
+                const auto old = TownWorld::PreviousCenter(town, atlasSpacing);
+                const auto next = TownWorld::Towns()[town].center;
+                const std::string condition = "x BETWEEN " + std::to_string(old.x - 1) + " AND " +
+                                              std::to_string(old.x + 1) + " AND y BETWEEN " +
+                                              std::to_string(old.y - 1) + " AND " + std::to_string(old.y + 1);
+                x << "WHEN " << condition << " THEN x+(" << next.x - old.x << ") ";
+                y << "WHEN " << condition << " THEN y+(" << next.y - old.y << ") ";
+                priority << "WHEN " << condition << " THEN 1 ";
+            }
+            x << "ELSE x END";
+            y << "ELSE y END";
+            priority << "ELSE 0 END";
+            // All moved districts are on the central planet. Far-region partition indices stay intact.
+            const std::string sql =
+                "CREATE TEMP TABLE atlas_regions AS SELECT " + x.str() + " AS nx," + y.str() +
+                " AS ny,px,py,state,sim," + priority.str() +
+                " AS priority FROM regions; DELETE FROM regions; INSERT OR REPLACE INTO regions "
+                "SELECT nx,ny,px,py,state,sim FROM atlas_regions ORDER BY priority,sim; DROP TABLE "
+                "atlas_regions;";
+            good = Exec(sql.c_str());
+        }
         {
             auto insert = Prepare(
                 handle, "INSERT OR IGNORE INTO regions(x,y,px,py,state,sim) VALUES(?1,?2,?3,?4,?5,?6);");
             auto update = Prepare(handle, "UPDATE regions SET state=?3,sim=?4 WHERE x=?1 AND y=?2;");
             auto save = Prepare(handle, "INSERT OR REPLACE INTO core(id,data) VALUES(1,?1);");
-            good = insert && update && save;
+            good = good && insert && update && save;
             for (const auto& pair : regions)
             {
                 if (!good)
@@ -375,6 +405,14 @@ namespace Ashen
         if (good && Exec("COMMIT;"))
         {
             stored += added;
+            if (atlasSpacing)
+            {
+                auto total = Prepare(handle, "SELECT count(*) FROM regions;");
+                if (total && sqlite3_step(total.get()) == SQLITE_ROW)
+                {
+                    stored = static_cast<std::uint64_t>(sqlite3_column_int64(total.get(), 0));
+                }
+            }
             RenderProfiler::Event("region_database_commit",
                                   "cached=" + std::to_string(regions.size()) +
                                       " stored=" + std::to_string(stored),

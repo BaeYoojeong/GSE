@@ -12,6 +12,13 @@ namespace Ashen
     {
       public:
         bool Active(unsigned town) const;
+        bool Revealed(ChunkKey chunk) const;
+
+        std::uint32_t ActiveMask() const
+        {
+            return active;
+        }
+
         bool Activate(unsigned town);
         bool Read(std::istream& in);
         void Write(std::ostream& out) const;

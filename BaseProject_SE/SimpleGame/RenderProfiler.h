@@ -53,4 +53,8 @@ namespace RenderProfiler
     void Batch(const char* reason, std::size_t instances, std::uint64_t useful, std::uint64_t submitted);
     void Visibility(bool visible);
     void TextBuilt();
+    void SceneSelection(std::size_t sorted, double milliseconds);
+    void PoseBuilt(std::size_t vertices, double milliseconds);
+    void PoseQueue(std::size_t pending);
+    void TextAtlas(std::size_t pages, std::size_t bytes);
 } // namespace RenderProfiler

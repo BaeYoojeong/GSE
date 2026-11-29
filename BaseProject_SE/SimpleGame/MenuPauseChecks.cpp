@@ -27,13 +27,14 @@ namespace Ashen
         game.health = 1;
         game.playerEffects.Poison();
         game.growth.magnetSeconds = 8;
-        game.attack = game.sprint = true;
+        game.attack = game.sprint = game.showAttackRange = true;
         game.hero->castRemaining = .2f;
 
         InventoryInterface::OpenInventory(game);
         const float poison = game.playerEffects.PoisonRemaining();
         const float tick = game.playerEffects.PoisonTickRemaining();
-        require(game.Paused() && !game.attack && !game.sprint && game.hero->castRemaining == 0,
+        require(game.Paused() && !game.attack && !game.sprint && !game.showAttackRange &&
+                    game.hero->castRemaining == 0,
                 "inventory_pauses_immediately_and_cancels_held_or_queued_player_attacks");
         require(!game.ReceiveDamage(100, true), "paused_player_rejects_direct_damage");
         game.Update(120);

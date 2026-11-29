@@ -14,13 +14,16 @@ namespace Ashen
         if (!(in >> marker >> playerCoins >> notoriety >> simulationSeconds >> trades >> raids >> hunts >>
               count) ||
             (marker != "SOCIETY_V1" && marker != "SOCIETY_V2" && marker != "SOCIETY_V3" &&
-             marker != "SOCIETY_V4" && marker != "SOCIETY_V5" && marker != "SOCIETY_V6") ||
+             marker != "SOCIETY_V4" && marker != "SOCIETY_V5" && marker != "SOCIETY_V6" &&
+             marker != "SOCIETY_V7") ||
             playerCoins < 0 || playerCoins > 1000000 || notoriety < 0 || notoriety > 100 ||
             !std::isfinite(simulationSeconds) || simulationSeconds < 0 || count < 18 || count > 1000210)
         {
             return false;
         }
-        expandedWorld = marker == "SOCIETY_V5" || marker == "SOCIETY_V6";
+        expandedWorld = marker == "SOCIETY_V5" || marker == "SOCIETY_V6" || marker == "SOCIETY_V7";
+        readingTownSpacing = marker == "SOCIETY_V5" ? 8 : marker == "SOCIETY_V6" ? 5 : 0;
+        readingTownCount = marker == "SOCIETY_V7" ? TownWorld::Count : TownWorld::OriginalCount;
         readingLegacyTowns = marker == "SOCIETY_V5";
         std::set<std::pair<ChunkKey, unsigned>> plots;
         const bool roaming = expandedWorld || marker == "SOCIETY_V3" || marker == "SOCIETY_V4";
@@ -95,7 +98,8 @@ namespace Ashen
                     journey > 3 || IndexDuringRead(npc.village) < 0 ||
                     !finiteRange(npc.migrationCooldown, 0, 600) || !finiteRange(npc.transitAge, 0, 1000000) ||
                     (journey == 0 ? npc.destinationTown != -1
-                                  : npc.destinationTown < 0 || npc.destinationTown >= 7) ||
+                                  : npc.destinationTown < 0 ||
+                                        npc.destinationTown >= static_cast<int>(readingTownCount)) ||
                     (journey == 1 ? npc.mailId == 0 : npc.mailId != 0) ||
                     !plots.insert({npc.village, npc.houseLot}).second)
                 {
@@ -134,7 +138,7 @@ namespace Ashen
         }
         if (expandedWorld)
         {
-            for (unsigned index = 18; index < TownWorld::InitialPopulation; ++index)
+            for (unsigned index = 18; index < readingTownCount * TownWorld::StartingResidents; ++index)
             {
                 const auto* npc = Find(TownWorld::SeedIdBase + index);
                 if (!npc || npc->originLife != 0)
@@ -152,7 +156,7 @@ namespace Ashen
                 }
             }
         }
-        if (!(in >> count) || (expandedWorld && count != TownWorld::Count * HuntingSlots) || count < 6 ||
+        if (!(in >> count) || (expandedWorld && count != readingTownCount * HuntingSlots) || count < 6 ||
             count > 6000018)
         {
             return false;
@@ -213,11 +217,16 @@ namespace Ashen
         {
             return false;
         }
-        if (readingLegacyTowns)
+        if (readingTownSpacing)
         {
             for (auto& pair : citizens)
             {
-                pair.second.village = TownWorld::Towns()[IndexDuringRead(pair.second.village)].center;
+                auto& npc = pair.second;
+                npc.village = TownWorld::Towns()[IndexDuringRead(npc.village)].center;
+                npc.position = TownWorld::Door(npc.houseLot);
+                npc.activityGoal = npc.position;
+                npc.goalActivity = Activity::Dead;
+                npc.travelCommitSeconds = 0;
             }
             decltype(hunting) migrated;
             for (auto& pair : hunting)
@@ -228,13 +237,14 @@ namespace Ashen
             }
             hunting = std::move(migrated);
             readingLegacyTowns = false;
+            readingTownSpacing = 0;
         }
         return true;
     }
 
     void WorldSociety::Write(std::ostream& out) const
     {
-        out << "SOCIETY_V6 " << playerCoins << ' ' << notoriety << ' ' << simulationSeconds << ' ' << trades
+        out << "SOCIETY_V7 " << playerCoins << ' ' << notoriety << ' ' << simulationSeconds << ' ' << trades
             << ' ' << raids << ' ' << hunts << ' ' << citizens.size() << '\n';
         for (const auto& pair : citizens)
         {

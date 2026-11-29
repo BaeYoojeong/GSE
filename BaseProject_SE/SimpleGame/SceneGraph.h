@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include <memory>
+#include <functional>
 #include <unordered_map>
 #include <utility>
 #include <type_traits>
@@ -34,15 +35,22 @@ namespace Ashen
         void Clear();
         // ID order is stable for gameplay queries. Pointers expire on collection or clear.
         std::vector<Actor*> Snapshot() const;
+        // A lease keeps the captured order stable if callbacks spawn/reparent actors during a query.
+        // Actor lifetime is unchanged: collection/clear invalidates raw pointers.
+        std::shared_ptr<const std::vector<Actor*>> QueryActors() const;
         // Parent-before-child order, captured at the start of a tick.
         std::vector<Actor*> HierarchySnapshot() const;
         // Visibility inherits from parents; depthAxis projects world position onto camera depth.
-        std::vector<const Actor*> RenderSnapshot(Vec2 depthAxis) const;
+        std::vector<const Actor*> RenderSnapshot(Vec2 depthAxis,
+                                                 const std::function<bool(const Actor&)>& filter = {}) const;
 
       private:
         void Insert(std::unique_ptr<Actor> actor, ActorId parent);
         std::unordered_map<ActorId, std::unique_ptr<Actor>> actors;
         ActorId nextId = 1;
-        bool updating = false;
+        bool updating = false, destructionPending = false;
+        mutable std::shared_ptr<const std::vector<Actor*>> ordered, hierarchy;
+        void InvalidateOrder();
+        std::shared_ptr<const std::vector<Actor*>> HierarchyView() const;
     };
 } // namespace Ashen

@@ -237,6 +237,19 @@
       <Outputs>$(OutDir)Shaders\%(Filename)%(Extension)</Outputs>
     </CustomBuild>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WorldAtlas.cpp" />
+    <ClCompile Include="MapExploration.cpp" />
+    <ClInclude Include="WorldAtlas.h" />
+    <ClInclude Include="MapExploration.h" />
+    <None Include="ATLAS_WORLD_KR.md" />
+    <CustomBuild Include="Assets\Maps\FantasyAtlas.png">
+      <FileType>Document</FileType>
+      <Message>Copying exploration atlas artwork</Message>
+      <Command>if not exist "$(OutDir)Assets\Maps" mkdir "$(OutDir)Assets\Maps"&#xD;&#xA;copy /Y "%(FullPath)" "$(OutDir)Assets\Maps\FantasyAtlas.png" &gt;nul</Command>
+      <Outputs>$(OutDir)Assets\Maps\FantasyAtlas.png</Outputs>
+    </CustomBuild>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
@@ -603,4 +616,24 @@
   <Target Name="CopyGemdokaBlenderAssets" AfterTargets="Build">
     <Copy SourceFiles="@(GemdokaAsset)" DestinationFiles="@(GemdokaAsset->'$(OutDir)Assets\Gemdoka\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+  <ItemGroup>
+    <ClCompile Include="PoseMeshWorker.cpp" />
+    <ClInclude Include="PoseMeshWorker.h" />
+    <ClCompile Include="UiTextAtlas.cpp" />
+    <ClInclude Include="UiTextAtlas.h" />
+    <ClCompile Include="FrameOptimizationChecks.cpp" />
+    <None Include="FRAME_OPTIMIZATION_20261127_KR.txt" />
+    <None Include="FRAME_OPTIMIZATION_BASELINE_20261127.json" />
+    <None Include="FRAME_OPTIMIZATION_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="POSE_DIRECTION_FIX_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="WALK_CAST_LAYER_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="FANTASY_MAP_AND_RANGE_KR.md" />
+    <None Include="FANTASY_MAP_RANGE_SOURCE_CHECKS.json" />
+  </ItemGroup>
 </Project>

@@ -1,4 +1,5 @@
 #include "WorldSociety.h"
+#include "WorldAtlas.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
 #include <algorithm>
@@ -26,6 +27,20 @@ namespace Ashen
         const Vec2 center = centers[(std::clamp)(slot, 0, HuntingSlots - 1)];
         const Vec2 offset = offsets[variant % 8];
         return {center.x + offset.x, center.y + offset.y};
+    }
+
+    Vec2 WorldSociety::SafeQuarryPosition(ChunkKey village, int slot, unsigned variant)
+    {
+        const auto point = QuarryPosition(slot, variant);
+        const auto location = Locate(village, point);
+        const auto land = WorldAtlas::NearbyLand(location.chunk, true);
+        if (land == location.chunk)
+        {
+            return point;
+        }
+        const Vec2 local = {128.f + slot * 88.f + (variant % 2 ? 18.f : -18.f),
+                            580.f + (variant / 2 % 4) * 30.f};
+        return InFrame(land, local, village);
     }
 
     Vec2 WorldSociety::HuntingPosition(const CitizenRecord& npc, const HuntingGround& ground) const
@@ -136,11 +151,12 @@ namespace Ashen
         for (unsigned attempt = 0; attempt < 8; ++attempt)
         {
             const unsigned variant = (ground.spawnVariant + attempt + (respawn ? 1 : 0)) % 8;
-            const Vec2 point = QuarryPosition(ground.slot, variant);
+            const Vec2 point = SafeQuarryPosition(ground.village, ground.slot, variant);
             const Location location = Locate(ground.village, point);
             const bool loaded = game.chunks.count(location.chunk) != 0;
-            bool free = game.Dead() || DistanceSquared(point, InFrame(player.chunk, player.local,
-                                                                      ground.village)) >= 90 * 90;
+            bool free = WorldAtlas::Traversable(location.chunk) &&
+                        (game.Dead() || DistanceSquared(point, InFrame(player.chunk, player.local,
+                                                                       ground.village)) >= 90 * 90);
             for (const auto& pair : citizens)
             {
                 const auto& npc = pair.second;

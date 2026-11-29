@@ -1,4 +1,5 @@
 #include "WorldSociety.h"
+#include "WorldAtlas.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
 #include <sstream>
@@ -162,6 +163,11 @@ namespace Ashen
 
     void WorldSociety::SetDestination(CitizenRecord& npc, Vec2 goal, Activity activity)
     {
+        const auto location = Locate(npc.village, goal);
+        if (!WorldAtlas::Traversable(location.chunk))
+        {
+            goal = InFrame(WorldAtlas::NearbyLand(location.chunk), {384, 600}, npc.village);
+        }
         ++npc.journey;
         npc.activityGoal = goal;
         npc.goalActivity = activity;
@@ -188,6 +194,10 @@ namespace Ashen
                 return false;
             }
             const Location location = Locate(npc.village, point);
+            if (!WorldAtlas::Traversable(location.chunk))
+            {
+                return false;
+            }
             if (game.chunks.count(location.chunk))
             {
                 return game.Walkable(game.Relative(location), 14);
@@ -227,7 +237,14 @@ namespace Ashen
         {
             return true;
         }
+        const Vec2 finalGoal = goal;
         const Location here = Locate(npc.village, npc.position);
+        const auto destination = Locate(npc.village, goal);
+        ChunkKey next;
+        if (WorldAtlas::NextStep(here.chunk, destination.chunk, next))
+        {
+            goal = InFrame(next, {384, 600}, npc.village);
+        }
         const Location there = Locate(npc.village, goal);
         const float laneX = 342 + static_cast<float>((npc.id + npc.journey) % 4) * 28;
         const float laneY = 342 + static_cast<float>((npc.id * 3 + npc.journey) % 4) * 28;
@@ -405,6 +422,6 @@ namespace Ashen
                 }
             }
         }
-        return DistanceSquared(npc.position, goal) <= 10 * 10;
+        return DistanceSquared(npc.position, finalGoal) <= 10 * 10;
     }
 } // namespace Ashen

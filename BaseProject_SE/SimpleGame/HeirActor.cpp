@@ -55,7 +55,8 @@ namespace Ashen
 
         if (memory->nature == Nature::Guardian && actor.cooldown <= 0)
         {
-            for (Actor* other : game.scene.Snapshot())
+            const auto actorQuery = game.scene.QueryActors();
+            for (Actor* other : *actorQuery)
             {
                 auto* enemy = dynamic_cast<WorldActor*>(other);
 

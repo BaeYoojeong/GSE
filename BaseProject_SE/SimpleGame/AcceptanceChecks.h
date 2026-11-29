@@ -18,6 +18,7 @@ namespace Ashen
         static void WandCasting(const std::function<void(bool, const char*)>& require);
         static void FacingDirections(const std::function<void(bool, const char*)>& require);
         static void MenuPause(const std::function<void(bool, const char*)>& require);
+        static void FrameOptimization(const std::function<void(bool, const char*)>& require);
         static void ItemSections(const std::function<void(bool, const char*)>& require);
         static void Wardrobe(const std::function<void(bool, const char*)>& require);
         static void Equipment(const std::function<void(bool, const char*)>& require);

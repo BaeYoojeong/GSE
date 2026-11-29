@@ -1,4 +1,5 @@
 #include "WorldSociety.h"
+#include "WorldAtlas.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
 #include <algorithm>
@@ -94,16 +95,25 @@ namespace Ashen
 
     void WorldSociety::ExpandTowns()
     {
-        if (expandedWorld)
+        if (expandedWorld && Find(TownWorld::SeedIdBase + TownWorld::InitialPopulation - 1))
         {
             return;
         }
+        const bool alreadyExpanded = expandedWorld;
         auto previous = std::move(citizens);
         citizens.clear();
-        hunting.clear();
+        if (!alreadyExpanded)
+        {
+            hunting.clear();
+        }
         for (auto& pair : previous)
         {
             auto npc = pair.second;
+            if (alreadyExpanded)
+            {
+                citizens.emplace(npc.id, npc);
+                continue;
+            }
             const int town = npc.originLife ? TownWorld::Nearest(npc.village) : 0;
             npc.village = TownWorld::Towns()[town].center;
             npc.houseLot = VacantLot(npc.village);
@@ -146,9 +156,10 @@ namespace Ashen
             EnsureGrounds(TownWorld::Towns()[town].center);
         }
         expandedWorld = true;
+        readingTownCount = TownWorld::Count;
         nextNetworkUpdate = simulationSeconds;
-        RenderProfiler::Event("seven_towns_migrated",
-                              "founders=210 towns=7 houses=" + std::to_string(citizens.size()));
+        RenderProfiler::Event("atlas_towns_expanded",
+                              "founders=360 towns=12 houses=" + std::to_string(citizens.size()));
     }
 
     void WorldSociety::CancelMission(CitizenRecord& npc)
@@ -225,7 +236,7 @@ namespace Ashen
                 for (unsigned target = 0; target < TownWorld::Count; ++target)
                 {
                     const auto next = TownWorld::Towns()[target].center;
-                    if (std::abs(next.x - center.x) + std::abs(next.y - center.y) == TownWorld::CenterSpacing)
+                    if (WorldAtlas::Connected(town, target))
                     {
                         neighbors.push_back(static_cast<int>(target));
                     }
@@ -411,17 +422,19 @@ namespace Ashen
         {
             return false;
         }
-        for (auto& board : knowledge)
+        for (unsigned town = 0; town < readingTownCount; ++town)
         {
-            for (auto& report : board)
+            auto& board = knowledge[town];
+            for (unsigned subject = 0; subject < readingTownCount; ++subject)
             {
+                auto& report = board[subject];
                 if (!ReadReport(in, report, simulationSeconds))
                 {
                     return false;
                 }
             }
         }
-        if (!(in >> count) || count > TownWorld::Count * 2)
+        if (!(in >> count) || count > readingTownCount * 2)
         {
             return false;
         }
@@ -431,25 +444,29 @@ namespace Ashen
         {
             TownLetter letter;
             if (!(in >> letter.id >> letter.carrier >> letter.source >> letter.destination >> letter.sent) ||
-                letter.id == 0 || letter.id >= nextLetter || letter.source < 0 || letter.source >= 7 ||
-                letter.destination < 0 || letter.destination >= 7 || letter.source == letter.destination ||
-                !std::isfinite(letter.sent) || letter.sent < 0 || letter.sent > simulationSeconds + .01)
+                letter.id == 0 || letter.id >= nextLetter || letter.source < 0 ||
+                letter.source >= static_cast<int>(readingTownCount) || letter.destination < 0 ||
+                letter.destination >= static_cast<int>(readingTownCount) ||
+                letter.source == letter.destination || !std::isfinite(letter.sent) || letter.sent < 0 ||
+                letter.sent > simulationSeconds + .01)
             {
                 return false;
             }
             const auto* carrier = Find(letter.carrier);
-            const auto from = TownWorld::Towns()[letter.source].center;
-            const auto to = TownWorld::Towns()[letter.destination].center;
+            const auto from = CenterDuringRead(letter.source);
+            const auto to = CenterDuringRead(letter.destination);
             if (!carrier || carrier->journeyKind != JourneyKind::Courier || carrier->mailId != letter.id ||
                 carrier->destinationTown != letter.destination ||
                 IndexDuringRead(carrier->village) != letter.source ||
                 !carriers.insert(letter.carrier).second || !sources.insert(letter.source).second ||
-                std::abs(from.x - to.x) + std::abs(from.y - to.y) != TownWorld::CenterSpacing)
+                (readingTownSpacing ? std::abs(from.x - to.x) + std::abs(from.y - to.y) != readingTownSpacing
+                                    : !WorldAtlas::Connected(letter.source, letter.destination)))
             {
                 return false;
             }
-            for (auto& report : letter.reports)
+            for (unsigned subject = 0; subject < readingTownCount; ++subject)
             {
+                auto& report = letter.reports[subject];
                 if (!ReadReport(in, report, letter.sent))
                 {
                     return false;

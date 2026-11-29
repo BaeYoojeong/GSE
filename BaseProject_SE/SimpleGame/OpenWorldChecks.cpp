@@ -21,7 +21,8 @@ namespace Ashen
         Location adjacent = remote;
         ++adjacent.chunk.x;
         Vec2 neighbor;
-        require(WorldMap::Project(adjacent, neighbor) && std::fabs(neighbor.x - point.x - 26) < .001f,
+        require(WorldMap::Project(adjacent, neighbor) &&
+                    std::fabs(neighbor.x - point.x - WorldMap::CurrentView().pixelsPerChunk) < .001f,
                 "world_map_keeps_adjacent_chunks_distinct_beyond_double_integer_precision");
         WorldMap::Zoom(neighbor.x, neighbor.y, 2);
         Vec2 anchored;
@@ -60,7 +61,7 @@ namespace Ashen
         }
         require(sites[1] == 36 && sites[2] == 36 && sites[3] == 36 && changes < 1296 / 3,
                 "outer_world_has_distributed_sites_and_biomes_span_neighboring_chunks");
-        require(WorldLayout::Road({-4, -3}, 11, 0) && !WorldLayout::Road({-3, -3}, 11, 0),
+        require(WorldLayout::Road({-24, -13}, 11, 0) && !WorldLayout::Road({-23, -13}, 11, 0),
                 "negative_chunk_road_grid_uses_signed_floor_modulo");
 
         const Location previous = game.PlayerLocation();

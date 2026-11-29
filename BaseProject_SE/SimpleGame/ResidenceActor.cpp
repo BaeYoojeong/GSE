@@ -37,7 +37,8 @@ namespace Ashen
     {
         std::set<std::uint64_t> present;
         bool changed = false;
-        for (Actor* base : game.scene.Snapshot())
+        const auto actorQuery = game.scene.QueryActors();
+        for (Actor* base : *actorQuery)
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
             if (!actor || actor->kind != Kind::Residence || !actor->IsActive())
@@ -87,7 +88,8 @@ namespace Ashen
         if (changed)
         {
             game.solids.clear();
-            for (Actor* base : game.scene.Snapshot())
+            const auto actorQuery = game.scene.QueryActors();
+            for (Actor* base : *actorQuery)
             {
                 const auto* actor = dynamic_cast<const WorldActor*>(base);
                 if (actor && actor->IsActive() && actor->solid)

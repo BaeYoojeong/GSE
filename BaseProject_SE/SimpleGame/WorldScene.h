@@ -24,6 +24,7 @@ namespace WorldScene
     {
         std::array<bool, 4> arrows;
         bool attack, sprint, itemPanel;
+        bool attackRange;
     };
 
     InputState InspectInput();

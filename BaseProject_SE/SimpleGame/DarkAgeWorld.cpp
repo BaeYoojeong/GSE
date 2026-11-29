@@ -3,6 +3,7 @@
 #include "WorldActors.h"
 #include "ChapterActors.h"
 #include "WorldLayout.h"
+#include "WorldAtlas.h"
 #include "MonsterArchetypes.h"
 #include <algorithm>
 #include <cmath>
@@ -39,7 +40,7 @@ namespace Ashen
         }
 
         // Both legacy slot identities remain bounded and save-compatible.
-        return !society.IsVillage(key);
+        return !society.IsVillage(key) && WorldAtlas::Traversable(key);
     }
 
     unsigned Game::Biome(ChunkKey key) const
@@ -286,6 +287,10 @@ namespace Ashen
     {
         const Region* stored = RegionAt(key);
         Spawn(Kind::Ground, key, root, {});
+        if (!WorldAtlas::Traversable(key))
+        {
+            return;
+        }
         // Remembered fires remain usable after the wilderness generator changes.
         if (WorldLayout::Camp(*this, key) || (stored && stored->lit) || key == checkpoint.chunk)
         {
@@ -306,13 +311,17 @@ namespace Ashen
         society.SpawnVillage(*this, key, root);
         chapter.Spawn(*this, key, root);
 
-        for (int i = 0; i < 18 && !society.IsVillage(key); ++i)
+        for (int i = 0; i < 18 && !society.IsVillage(key) && WorldAtlas::Traversable(key); ++i)
         {
             auto h = Hash(key, 800 + i);
             Vec2 position = {64.0f + static_cast<float>(h % 640),
                              70.0f + static_cast<float>((h >> 16) % 630)};
             if (key == ChapterTwo::Altar().chunk &&
                 DistanceSquared(position, ChapterTwo::Altar().local) < 210 * 210)
+            {
+                continue;
+            }
+            if (WorldLayout::Road(key, static_cast<int>(position.x / 32), static_cast<int>(position.y / 32)))
             {
                 continue;
             }
@@ -360,7 +369,7 @@ namespace Ashen
 
         const Region* state = RegionAt(key);
 
-        for (int i = 0; i < 6; ++i)
+        for (int i = 0; i < 6 && WorldAtlas::Traversable(key); ++i)
         {
             if (!state || !(state->harvested & (1u << i)))
             {
@@ -546,6 +555,13 @@ namespace Ashen
 
     bool Game::Walkable(Vec2 point, float radius) const
     {
+        for (const Vec2 offset : {Vec2{radius, 0}, Vec2{-radius, 0}, Vec2{0, radius}, Vec2{0, -radius}})
+        {
+            if (!WorldAtlas::Traversable(Absolute({point.x + offset.x, point.y + offset.y}).chunk))
+            {
+                return false;
+            }
+        }
         for (ActorId id : solids)
         {
             auto* actor = static_cast<WorldActor*>(scene.Find(id));

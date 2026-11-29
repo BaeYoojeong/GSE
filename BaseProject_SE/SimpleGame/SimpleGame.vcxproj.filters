@@ -298,19 +298,19 @@
     <None Include="ASSET_LOADER_INPUT_AUDIT.json" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="PlanetWorld.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="RegionDatabase.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="FarSimulation.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="AssetContract.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="BlenderBridge.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="ActorAnimation.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="AcceptanceChecks.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClInclude Include="PlanetWorld.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="RegionDatabase.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="FarSimulation.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="AssetContract.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="BlenderBridge.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="AcceptanceChecks.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="PlanetWorld.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="RegionDatabase.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="FarSimulation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AssetContract.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="BlenderBridge.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ActorAnimation.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AcceptanceChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="PlanetWorld.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="RegionDatabase.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="FarSimulation.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="AssetContract.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="BlenderBridge.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="AcceptanceChecks.h"><Filter>헤더 파일</Filter></ClInclude>
     <None Include="WORLD_COMPLETION_KR.md" />
     <CustomBuild Include="Assets\LOADER_CONTRACT.md" />
     <CustomBuild Include="Tools\export_asset_snapshot.py" />
@@ -425,5 +425,33 @@
     <ClCompile Include="SectionChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <None Include="ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md" />
     <None Include="ITEM_SECTIONS_GOLD_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="PoseMeshWorker.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="PoseMeshWorker.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClCompile Include="UiTextAtlas.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="UiTextAtlas.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClCompile Include="FrameOptimizationChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <None Include="FRAME_OPTIMIZATION_20261127_KR.txt" />
+    <None Include="FRAME_OPTIMIZATION_BASELINE_20261127.json" />
+    <None Include="FRAME_OPTIMIZATION_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="POSE_DIRECTION_FIX_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="WALK_CAST_LAYER_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="FANTASY_MAP_AND_RANGE_KR.md" />
+    <None Include="FANTASY_MAP_RANGE_SOURCE_CHECKS.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WorldAtlas.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="MapExploration.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="WorldAtlas.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="MapExploration.h"><Filter>헤더 파일</Filter></ClInclude>
+    <CustomBuild Include="Assets\Maps\FantasyAtlas.png"><Filter>리소스 파일</Filter></CustomBuild>
+    <None Include="ATLAS_WORLD_KR.md" />
   </ItemGroup>
 </Project>

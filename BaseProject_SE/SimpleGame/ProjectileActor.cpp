@@ -28,7 +28,7 @@ namespace Ashen
         const int steps = (std::max)(1, static_cast<int>(std::ceil(travel / 6)));
         const Vec2 step = {projectile.velocity.x / speed * travel / steps,
                            projectile.velocity.y / speed * travel / steps};
-        const auto actors = game.scene.Snapshot();
+        const auto actors = game.scene.QueryActors();
 
         for (int i = 0; i < steps; ++i)
         {
@@ -41,7 +41,7 @@ namespace Ashen
                 return;
             }
 
-            for (Actor* base : actors)
+            for (Actor* base : *actors)
             {
                 auto* enemy = dynamic_cast<WorldActor*>(base);
 

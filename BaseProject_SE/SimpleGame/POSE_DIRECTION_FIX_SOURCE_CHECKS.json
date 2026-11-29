@@ -1,0 +1,38 @@
+{
+  "scope": "Source review and offline queue/animation-time calculations only. No build, game, rendering or C++ tests executed.",
+  "changed_files": [
+    "DarkAgeRenderer.cpp",
+    "FrameOptimizationChecks.cpp",
+    "FRAME_OPTIMIZATION_20261127_KR.txt",
+    "PoseMeshWorker.cpp",
+    "PoseMeshWorker.h",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "POSE_DIRECTION_FIX_SOURCE_CHECKS.json"
+  ],
+  "cause": [
+    "Previous-pose reuse ignored facing and action",
+    "Exact animation-time cache keys could miss late completed frames",
+    "Obsolete requests and FIFO-ready admission delayed player poses"
+  ],
+  "checks": [
+    "Formatting, UTF-8, lexical delimiters, includes and project registration",
+    "Immediate eight-way model facing with existing asset orientation offset",
+    "Central reuse checks require matching direction/action/model/equipment/root rules",
+    "Completed compatible frames, actual-source tracking and no temporal rewind",
+    "Loop wrap and new-cast boundaries",
+    "Per-actor wanted keys, shared-request preservation and invisible-owner cleanup",
+    "Player priority in work and ready queues; request-sequence monotonicity",
+    "CPU-only worker, original memory/admission bounds and stop/join order",
+    "Weak bounded completed index does not pin model or GPU cache entries",
+    "Previous scene/text/gameplay/save implementations preserved",
+    "Meaningful regression checks added but not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering/screenshot verification",
+    "C++ acceptance suite",
+    "post-fix performance measurement"
+  ]
+}

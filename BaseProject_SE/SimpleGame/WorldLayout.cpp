@@ -1,4 +1,5 @@
 #include "WorldLayout.h"
+#include "WorldAtlas.h"
 #include "DarkAgeGame.h"
 
 namespace Ashen::WorldLayout
@@ -24,6 +25,13 @@ namespace Ashen::WorldLayout
 
     unsigned Biome(const Game& game, ChunkKey chunk)
     {
+        if (WorldAtlas::Contains(chunk))
+        {
+            const auto terrain = WorldAtlas::Surface(chunk);
+            return terrain == WorldAtlas::Terrain::Crystal  ? 2u
+                   : terrain == WorldAtlas::Terrain::Meadow ? 1u
+                                                            : 0u;
+        }
         constexpr int span = 8;
         const ChunkKey cell = {Divide(chunk.x, span), Divide(chunk.y, span)};
         const double x = Smooth(Remainder(chunk.x, span) / static_cast<double>(span));
@@ -38,6 +46,10 @@ namespace Ashen::WorldLayout
 
     bool Road(ChunkKey chunk, int column, int row)
     {
+        if (WorldAtlas::Contains(chunk))
+        {
+            return WorldAtlas::Road(chunk, column, row);
+        }
         const bool village = TownWorld::At(chunk) >= 0;
         const bool vertical = column >= 10 && column <= 13 && (village || Remainder(chunk.x, 4) == 0);
         const bool horizontal = row >= 10 && row <= 13 && (village || Remainder(chunk.y, 4) == 0);
@@ -46,8 +58,8 @@ namespace Ashen::WorldLayout
 
     Site Feature(const Game& game, ChunkKey chunk)
     {
-        if (TownWorld::At(chunk) >= 0 || chunk == ChapterTwo::Road().chunk ||
-            chunk == ChapterTwo::Altar().chunk)
+        if (!WorldAtlas::Traversable(chunk) || TownWorld::At(chunk) >= 0 ||
+            chunk == ChapterTwo::Road().chunk || chunk == ChapterTwo::Altar().chunk)
         {
             return Site::None;
         }
@@ -69,9 +81,10 @@ namespace Ashen::WorldLayout
 
     bool Camp(const Game& game, ChunkKey chunk)
     {
-        return TownWorld::At(chunk) >= 0 || chunk == ChapterTwo::Road().chunk ||
-               chunk == ChapterTwo::Altar().chunk || Feature(game, chunk) == Site::Camp ||
-               game.Hash(chunk, 74020) % 17 == 0;
+        return WorldAtlas::Traversable(chunk) &&
+               (TownWorld::At(chunk) >= 0 || chunk == ChapterTwo::Road().chunk ||
+                chunk == ChapterTwo::Altar().chunk || Feature(game, chunk) == Site::Camp ||
+                game.Hash(chunk, 74020) % 17 == 0);
     }
 
     const wchar_t* BiomeName(unsigned biome)

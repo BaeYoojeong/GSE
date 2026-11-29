@@ -174,7 +174,7 @@ namespace
         }
 
         Window(182, 638, 636, 48);
-        Text(198, 652, L"Space 마법   E 대화   H 물약   I 가방   U 장비   M 지도", 15);
+        Text(198, 652, L"Space 마법 · A 범위 · E 대화 · H 물약 · I 가방 · U 장비 · M 지도", 14);
         Text(-108, 675, L"방향키 이동 · C 달리기", 12, MagicalTheme::Muted);
         Text(854, 675, L"Esc 타이틀 · F8 저장 · F12 골드", 12, MagicalTheme::Muted);
 
@@ -509,6 +509,12 @@ void WorldScene::Key(unsigned char key, bool down)
     {
         return;
     }
+    if (key == 'a' || key == 'A')
+    {
+        game.showAttackRange = down && !game.Dead() && !game.Paused() && !game.inputBlocked && !journal &&
+                               !census && !objectives && !atlas && game.dialogue.empty();
+        return;
+    }
     if (key == 'c' || key == 'C')
     {
         game.sprint = down && !game.inputBlocked && !journal && !census && !objectives && !atlas &&
@@ -573,12 +579,22 @@ void WorldScene::Key(unsigned char key, bool down)
         }
         return;
     }
-    if (atlas && key >= '0' && key <= '7')
+    if (atlas && key >= '0' && key <= '9')
     {
-        targetTown = static_cast<int>(key - '1');
-        if (targetTown >= 0)
+        const int town = static_cast<int>(key - '1');
+        if (town < 0)
         {
-            WorldMap::Focus(Ashen::Waypoints::Position(static_cast<unsigned>(targetTown)));
+            targetTown = -1;
+        }
+        else if (game.waypoints.Active(static_cast<unsigned>(town)))
+        {
+            targetTown = town;
+            WorldMap::Focus(Ashen::Waypoints::Position(static_cast<unsigned>(town)));
+        }
+        else
+        {
+            targetTown = -1;
+            game.Notify(L"아직 발견하지 못한 포탈입니다. 현장에서 E로 활성화하세요.");
         }
         return;
     }
@@ -674,7 +690,7 @@ void WorldScene::Pointer(float x, float y)
     {
         return;
     }
-    const int town = WorldMap::Hit(x, y);
+    const int town = WorldMap::Hit(game, x, y);
     if (town >= 0)
     {
         targetTown = town;
@@ -774,7 +790,8 @@ WorldScene::InputState WorldScene::InspectInput()
     return {{{game.arrows[0], game.arrows[1], game.arrows[2], game.arrows[3]}},
             game.attack,
             game.sprint,
-            InventoryInterface::IsOpen()};
+            InventoryInterface::IsOpen(),
+            game.showAttackRange};
 }
 
 double WorldScene::SimulationTime()

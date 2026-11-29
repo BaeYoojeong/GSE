@@ -35,7 +35,8 @@ namespace Ashen
                 nearest = fraction;
             }
         }
-        for (Actor* base : game.scene.Snapshot())
+        const auto actorQuery = game.scene.QueryActors();
+        for (Actor* base : *actorQuery)
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
             if (!actor || !actor->IsActive() || !actor->IsVisible() ||

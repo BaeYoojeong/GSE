@@ -43,6 +43,7 @@ namespace Ashen
         game.life.distance += travelled;
         game.dirty = game.dirty || moving;
         game.Rebase();
+        game.dirty |= game.exploration.Visit(game.PlayerLocation());
         game.AdvanceCasting(seconds);
 
         if (game.attack && game.attackTimer <= 0 && !effects.Flinching() && castRemaining <= 0)

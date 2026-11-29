@@ -48,7 +48,9 @@ namespace Ashen
         WorldActor* target = nullptr;
         float best = AttackRange * AttackRange;
 
-        for (Actor* base : scene.Snapshot())
+        const auto actorQuery = scene.QueryActors();
+
+        for (Actor* base : *actorQuery)
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
 
@@ -149,7 +151,9 @@ namespace Ashen
                 const int source = 6 + slot;
                 WorldActor* existingEnemy = nullptr;
 
-                for (Actor* base : scene.Snapshot())
+                const auto actorQuery = scene.QueryActors();
+
+                for (Actor* base : *actorQuery)
                 {
                     auto* actor = dynamic_cast<WorldActor*>(base);
 
@@ -189,7 +193,8 @@ namespace Ashen
         {
             hero->CancelCasting();
         }
-        for (Actor* base : scene.Snapshot())
+        const auto actorQuery = scene.QueryActors();
+        for (Actor* base : *actorQuery)
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
 

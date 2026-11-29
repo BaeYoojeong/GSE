@@ -6,25 +6,39 @@ namespace Ashen::TownWorld
     const std::array<TownDefinition, Count>& Towns()
     {
         static const std::array<TownDefinition, Count> towns = {
-            {{{0, 0}, L"별빛 안식처", .55f, .45f, .85f},
-             {{5, 0}, L"장미 장터", .95f, .30f, .65f},
-             {{10, 0}, L"달그림자 나루", .75f, .20f, .15f},
-             {{0, 5}, L"푸른별 수림", .35f, .60f, .80f},
-             {{5, 5}, L"은방울 성소", .35f, .95f, .90f},
-             {{10, 5}, L"자수정 언덕", .65f, .35f, .45f},
-             {{5, 10}, L"먼별 초원", .45f, .75f, .70f}}};
+            {{{-4, -3}, L"별빛 안식처", .55f, .45f, .85f},
+             {{1, -4}, L"장미 장터", .95f, .30f, .65f},
+             {{7, -4}, L"달그림자 나루", .75f, .20f, .15f},
+             {{-6, 0}, L"푸른별 수림", .35f, .60f, .80f},
+             {{0, 0}, L"은방울 성소", .35f, .95f, .90f},
+             {{5, 0}, L"자수정 언덕", .65f, .35f, .45f},
+             {{0, 4}, L"먼별 초원", .45f, .75f, .70f},
+             {{-11, -8}, L"서리꽃 마을", .40f, .65f, .85f},
+             {{4, -9}, L"달빛 호수", .65f, .85f, .85f},
+             {{13, -1}, L"붉은모래 마을", .85f, .30f, .45f},
+             {{-13, 0}, L"바람숲 마을", .35f, .70f, .80f},
+             {{6, 6}, L"해오름 항구", .90f, .40f, .65f}}};
         return towns;
+    }
+
+    ChunkKey PreviousCenter(unsigned index, int spacing)
+    {
+        const ChunkKey grid[] = {{0, 0}, {1, 0}, {2, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}};
+        if (index >= OriginalCount)
+        {
+            return Towns()[index % Count].center;
+        }
+        return {grid[index].x * spacing, grid[index].y * spacing};
     }
 
     ChunkKey LegacyCenter(unsigned index)
     {
-        const ChunkKey old[] = {{0, 0}, {8, 0}, {16, 0}, {0, 8}, {8, 8}, {16, 8}, {8, 16}};
-        return old[index % Count];
+        return PreviousCenter(index, 8);
     }
 
     int LegacyIndex(ChunkKey center)
     {
-        for (unsigned i = 0; i < Count; ++i)
+        for (unsigned i = 0; i < OriginalCount; ++i)
         {
             if (LegacyCenter(i) == center)
             {

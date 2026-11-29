@@ -50,7 +50,7 @@ namespace Ashen::PlanetWorld
 
     ChunkKey MigrateTownChunk(ChunkKey key)
     {
-        for (unsigned i = 0; i < TownWorld::Count; ++i)
+        for (unsigned i = 0; i < TownWorld::OriginalCount; ++i)
         {
             const auto old = TownWorld::LegacyCenter(i);
             if (TownWorld::Contains(old, key))

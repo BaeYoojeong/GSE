@@ -1,0 +1,43 @@
+{
+  "scope": "Source review and offline range/region arithmetic only. No build, game, rendering or C++ checks executed.",
+  "changed_files": [
+    "DarkAgeGame.cpp",
+    "DarkAgeGame.h",
+    "DarkAgeRenderer.cpp",
+    "FANTASY_MAP_AND_RANGE_KR.md",
+    "MapPortalChecks.cpp",
+    "MAP_PORTALS_KR.md",
+    "MenuPauseChecks.cpp",
+    "SimpleGame.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "Waypoints.cpp",
+    "Waypoints.h",
+    "WorldMap.cpp",
+    "WorldMap.h",
+    "WorldScene.cpp",
+    "WorldScene.h",
+    "FANTASY_MAP_RANGE_SOURCE_CHECKS.json"
+  ],
+  "checks": [
+    "Formatting, UTF-8, lexical structure, include and project registration",
+    "A press/release, menu/focus input cleanup and no implicit attack",
+    "Cached world-ground ring uses the actual 360-unit attack range",
+    "Seven saved portal flags determine bounded nearest-region discovery",
+    "Inactive portal icons, labels, hit tests and keyboard selection are excluded",
+    "Unknown roads/homes/landmarks remain concealed while terrain silhouettes are shown",
+    "Portal mask participates in image invalidation; stale revealed images are not reused after relocking",
+    "Existing bitmap drag/zoom caching and map-preview no-region-creation paths retained",
+    "Existing portal save rollback, active-destination check and safe-arrival travel kept byte-identical",
+    "All 128 masks checked across seven region centres and large signed coordinates offline",
+    "Animation layering, direction fixes, combat and prior optimizations preserved",
+    "Input/portal regression checks updated but not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering/screenshot verification",
+    "C++ acceptance suite",
+    "performance measurement"
+  ]
+}

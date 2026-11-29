@@ -27,7 +27,8 @@ namespace Ashen
 
         bool ReadCore(std::string& text, bool& found);
         bool ReadRegion(ChunkKey key, Region& region, bool& found, double now);
-        bool Commit(const std::string& core, const std::map<ChunkKey, Region>& regions, double now);
+        bool Commit(const std::string& core, const std::map<ChunkKey, Region>& regions, double now,
+                    int atlasSpacing = 0);
 
         std::uint64_t StoredRegions() const
         {

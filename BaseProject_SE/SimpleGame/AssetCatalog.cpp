@@ -676,7 +676,7 @@ namespace AssetCatalog
         Prepared result;
         if (!config.enabled || !std::isfinite(request.seconds) || !std::isfinite(request.yawRadians) ||
             !std::isfinite(request.maximumFootprint) || !std::isfinite(request.previousSeconds) ||
-            !std::isfinite(request.blend))
+            !std::isfinite(request.blend) || !std::isfinite(request.upperSeconds))
         {
             return result;
         }
@@ -744,6 +744,36 @@ namespace AssetCatalog
                 result.pose.previousSeconds = result.pose.previousLoop
                                                   ? std::fmod(result.pose.previousSeconds, priorDuration)
                                                   : (std::min)(result.pose.previousSeconds, priorDuration);
+            }
+        }
+        result.pose.upperLoop = request.upperLoop;
+        result.pose.upperRoot = request.upperRoot;
+        if (!request.upperClip.empty())
+        {
+            const int clip = GltfModel::FindClip(*entry.model, request.upperClip);
+            const bool hasRoot =
+                std::any_of(entry.model->nodes.begin(), entry.model->nodes.end(),
+                            [&](const GltfModel::Node& node) { return node.name == request.upperRoot; });
+            if (clip >= 0 && hasRoot)
+            {
+                result.pose.upperClip = clip;
+                const float length = entry.model->clips[clip].duration;
+                const float time = request.upperLoop && length > 0
+                                       ? std::fmod((std::max)(0.f, request.upperSeconds), length)
+                                       : (std::clamp)(request.upperSeconds, 0.f, length);
+                result.pose.upperSeconds = !request.upperLoop && time >= length
+                                               ? length
+                                               : std::floor(time * config.poseFps) / config.poseFps;
+                result.animated = true;
+            }
+            else
+            {
+                const auto warning =
+                    request.asset + ":upper_layer_missing:" + request.upperClip + ":" + request.upperRoot;
+                if (warned.insert(warning).second)
+                {
+                    RenderProfiler::Event("asset_upper_layer_fallback", warning);
+                }
             }
         }
         result.pose.suppressRootRotation = request.suppressRootRotation;
@@ -814,6 +844,11 @@ namespace AssetCatalog
             }
         }
         const auto revision = entry.model->revision;
+        const auto upperKey = result.pose.upperClip < 0
+                                  ? std::string{}
+                                  : ":upper:" + std::to_string(result.pose.upperClip) + ":" +
+                                        std::to_string(result.pose.upperSeconds) + ":" +
+                                        std::to_string(result.pose.upperLoop) + ":" + result.pose.upperRoot;
         result.key = {
             0x474C5446,
             static_cast<std::uint32_t>(revision),
@@ -824,13 +859,14 @@ namespace AssetCatalog
             frame,
             Bits(request.yawRadians),
             Bits(request.maximumFootprint),
-            Hash("projection_v5:" + std::to_string(config.scale) + ":" + std::to_string(config.poseFps) +
-                 ":" + std::to_string(result.pose.previousClip) + ":" +
+            Hash((result.pose.upperClip >= 0 ? "projection_v6:" : "projection_v5:") +
+                 std::to_string(config.scale) + ":" + std::to_string(config.poseFps) + ":" +
+                 std::to_string(result.pose.previousClip) + ":" +
                  std::to_string(result.pose.previousSeconds) + ":" + std::to_string(result.pose.blend) + ":" +
                  std::to_string(request.loop) + ":" + std::to_string(request.previousLoop) + ":" +
-                 std::to_string(request.suppressRootRotation) + ":" + config.rules.rootBone +
-                 ":wand:" + std::to_string(request.wandCarry) + ":" + std::to_string(request.wandCastFrame) +
-                 ":" + std::to_string(request.wandItem) + ":" + std::to_string(request.wandGlove))};
+                 std::to_string(request.suppressRootRotation) + ":" + config.rules.rootBone + ":wand:" +
+                 std::to_string(request.wandCarry) + ":" + std::to_string(request.wandCastFrame) + ":" +
+                 std::to_string(request.wandItem) + ":" + std::to_string(request.wandGlove) + upperKey)};
         return result;
     }
 

@@ -1,5 +1,10 @@
 
-렌더링 프로파일 로그 — schema 2
+프레임 최적화 후속 안내: FRAME_OPTIMIZATION_20261127_KR.txt
+추가 CSV 열: scene_sorted, scene_select_cpu_ms, pose_worker_builds, pose_worker_vertices,
+pose_worker_ms, pose_jobs_pending, text_atlas_pages, text_atlas_bytes.
+pose_worker_ms는 작업 스레드 시간이며 메인 프레임 시간과 합산하지 않는다.
+
+렌더링 프로파일 로그 — schema 2 (호환 열 추가)
 
 기본 콘솔 출력은 기존처럼 프레임마다 수행한다.
   [Render] frame=... draw_calls=... instanced=... instances=...

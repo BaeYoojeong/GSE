@@ -10,6 +10,7 @@
 #include "FarSimulation.h"
 #include "Inventory.h"
 #include "Waypoints.h"
+#include "MapExploration.h"
 #include "CombatEffects.h"
 #include <memory>
 #include <map>
@@ -80,6 +81,13 @@ namespace Ashen
         ActorId tradingMerchant = 0;
         int requestedMap = -1;
         Waypoints waypoints;
+        MapExploration exploration;
+
+        bool MapVisible(const Location& location) const
+        {
+            return waypoints.Revealed(location.chunk) || exploration.Visible(location);
+        }
+
         bool ActivateWaypoint(unsigned town);
         bool TravelToWaypoint(unsigned town);
 
@@ -169,6 +177,7 @@ namespace Ashen
 
         bool arrows[4] = {};
         bool attack = false;
+        bool showAttackRange = false;
         bool sprint = false;
         float health = 100;
         float elapsed = 0;
@@ -248,6 +257,7 @@ namespace Ashen
         float saveTimer = 0;
         float noticeTimer = 0;
         bool storageHealthy = true;
+        int pendingAtlasMigration = 0;
         mutable bool regionReadFailed = false;
         bool writable = true;
         bool initialized = false;

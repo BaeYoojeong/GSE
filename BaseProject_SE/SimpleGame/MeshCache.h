@@ -41,7 +41,8 @@ namespace MeshCache
         std::uint64_t cpuHits = 0;
     };
 
-    constexpr std::size_t MaxMeshes = 1024;
+    // Small label UV meshes need metadata slots, not additional GPU atlas capacity.
+    constexpr std::size_t MaxMeshes = 2048;
     constexpr std::size_t MaxBytes = 64 * 1024 * 1024;
 
     bool Initialize();

@@ -111,6 +111,11 @@ namespace GltfModel
         float previousSeconds = 0;
         float blend = 1;
         bool previousLoop = true;
+        // Evaluate an independent clip only on this node and its descendants.
+        int upperClip = -1;
+        float upperSeconds = 0;
+        bool upperLoop = false;
+        std::string upperRoot = "body";
         bool suppressRootRotation = false;
         std::string rootBone = "root";
         bool wandCarry = false;

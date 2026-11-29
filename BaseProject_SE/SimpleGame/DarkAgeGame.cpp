@@ -28,13 +28,16 @@ namespace Ashen
                    ? initialSeed
                    : static_cast<std::uint64_t>(std::chrono::system_clock::now().time_since_epoch().count());
         origin = {};
-        checkpoint = {};
+        checkpoint = {TownWorld::Towns()[TownWorld::StartingTown].center, {384, 656}};
+        origin = checkpoint.chunk;
         life = {};
         growth = {};
         inventory = {};
         requestedShop = tradingMerchant = 0;
         requestedMap = -1;
         waypoints = {};
+        exploration = {};
+        pendingAtlasMigration = 0;
         healingCooldown = 0;
         playerEffects.Reset();
         health = MaxHealth();
@@ -58,6 +61,15 @@ namespace Ashen
             return false;
         }
         society.Initialize(memories);
+        exploration.Visit(PlayerLocation());
+        if (pendingAtlasMigration && !Save())
+        {
+            // The old database remains intact when the atomic atlas migration cannot commit.
+            scene.Clear();
+            hero = nullptr;
+            CloseStorage();
+            return false;
+        }
         chapter.Update(*this);
         camera = hero->position;
         Stream();
@@ -84,9 +96,10 @@ namespace Ashen
             Save();
         }
 
-        Notify(Dead()               ? L"한 생명이 끝났고, 그 삶을 물려받은 누군가가 태어났습니다."
-               : LevelOneComplete() ? chapter.Objective()
-                                    : L"별빛 여정이 시작됩니다 · Space 마법 · E 대화 · I 가방 · M 지도");
+        Notify(Dead() ? L"한 생명이 끝났고, 그 삶을 물려받은 누군가가 태어났습니다."
+               : LevelOneComplete()
+                   ? chapter.Objective()
+                   : L"은방울 성소에서 시작합니다 · 걸어간 길은 M 지도에 기록 · E 포탈 활성화");
         return true;
     }
 
@@ -104,6 +117,7 @@ namespace Ashen
         }
 
         attack = false;
+        showAttackRange = false;
         sprint = false;
 
         if (hero)

@@ -84,7 +84,8 @@ namespace Ashen
         if (monster.combatSearchTimer <= 0)
         {
             monster.combatSearchTimer = .3f + static_cast<float>(monster.Id() % 5) * .03f;
-            for (Actor* base : game.scene.Snapshot())
+            const auto actorQuery = game.scene.QueryActors();
+            for (Actor* base : *actorQuery)
             {
                 auto* candidate = dynamic_cast<WorldActor*>(base);
                 if (!candidate || !Targetable(game, *candidate) ||

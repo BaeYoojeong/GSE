@@ -130,12 +130,13 @@ namespace Ashen
         std::string marker;
         unsigned count = 0;
         auto accounts = vendors;
-        if (!(in >> marker >> count) || marker != "GEAR_ECONOMY_V1" || count != FixedVendorCount)
+        if (!(in >> marker >> count) || marker != "GEAR_ECONOMY_V1" || count != readingTownCount * 2)
         {
             return false;
         }
-        for (auto& account : accounts)
+        for (unsigned index = 0; index < count; ++index)
         {
+            auto& account = accounts[index];
             if (!(in >> account.coins >> account.goods) || account.coins < 0 || account.coins > 1000000 ||
                 account.goods < 0 || account.goods > 99)
             {

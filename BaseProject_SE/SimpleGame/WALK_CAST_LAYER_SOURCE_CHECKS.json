@@ -1,0 +1,79 @@
+{
+  "scope": "Source inspection and read-only GLB/clock calculations only. No build, game, rendering, Blender process or C++ tests executed.",
+  "changed_files": [
+    "AssetCatalog.cpp",
+    "AssetCatalog.h",
+    "DarkAgeRenderer.cpp",
+    "GltfModel.h",
+    "GltfPose.cpp",
+    "PoseMeshWorker.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "WandAnimationChecks.cpp",
+    "WAND_ANIMATION_KR.md",
+    "WALK_CAST_LAYER_SOURCE_CHECKS.json"
+  ],
+  "asset": "C:\\gamesogong\\GSE\\BaseProject_SE\\SimpleGame\\Assets\\Gemdoka\\GLB\\MG_Player_Modular.glb",
+  "upper_subtree": [
+    "arm.L",
+    "arm.R",
+    "body",
+    "head"
+  ],
+  "asset_channel_unique_samples": {
+    "Walk": {
+      "arm.L:translation": 15,
+      "arm.L:rotation": 1,
+      "arm.L:scale": 1,
+      "leg.L:translation": 15,
+      "leg.L:rotation": 1,
+      "leg.L:scale": 1,
+      "leg.R:translation": 15,
+      "leg.R:rotation": 1,
+      "leg.R:scale": 1
+    },
+    "Run": {
+      "arm.L:translation": 13,
+      "arm.L:rotation": 1,
+      "arm.L:scale": 1,
+      "leg.L:translation": 13,
+      "leg.L:rotation": 1,
+      "leg.L:scale": 1,
+      "leg.R:translation": 13,
+      "leg.R:rotation": 1,
+      "leg.R:scale": 1
+    },
+    "Cast": {
+      "arm.L:translation": 1,
+      "arm.L:rotation": 7,
+      "arm.L:scale": 1,
+      "leg.L:translation": 1,
+      "leg.L:rotation": 1,
+      "leg.L:scale": 1,
+      "leg.R:translation": 1,
+      "leg.R:rotation": 1,
+      "leg.R:scale": 1
+    }
+  },
+  "checks": [
+    "Formatting, UTF-8, lexical structure, includes and project registration",
+    "Actual GLB body/arm/head subtree excludes root and both legs",
+    "Actual Walk/Run legs vary; Cast legs are fixed and casting arm rotates",
+    "Locomotion clip/time preserved while casting uses an independent upper-body clock",
+    "Only authored channels inside the upper-body mask override the base locomotion blend",
+    "Base and upper times are separately quantized and included in layered mesh keys",
+    "Non-layered projection_v5 caches retained; active layers use projection_v6",
+    "Worker reuse separates casting state, layer root and new-cast timeline boundaries",
+    "Fresh upper-body poses cannot rewind the base walking phase",
+    "Gameplay/casting release timing, direction and prior scene/text optimization preserved",
+    "Meaningful synthetic-rig regression checks added but not executed"
+  ],
+  "not_executed": [
+    "Debug/Release build",
+    "game launch",
+    "rendering/screenshot verification",
+    "Blender export",
+    "C++ acceptance suite",
+    "post-change performance measurement"
+  ]
+}

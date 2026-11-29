@@ -1,0 +1,406 @@
+{
+  "scope": "source and asset consistency only; no build, game run, visual game verification or native tests",
+  "checks": [
+    {
+      "name": "all_new_sources_and_art_registered_once",
+      "passed": true
+    },
+    {
+      "name": "visual_studio_filters_resolve",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "atlas_copy_is_configuration_independent",
+      "passed": true
+    },
+    {
+      "name": "png_dimensions_fit_decoder",
+      "passed": true,
+      "details": {
+        "width": 1670,
+        "height": 941
+      }
+    },
+    {
+      "name": "twelve_distinct_actual_town_centers",
+      "passed": true
+    },
+    {
+      "name": "new_game_starts_at_silver_bell_sanctuary",
+      "passed": true
+    },
+    {
+      "name": "town_residential_districts_do_not_overlap",
+      "passed": true
+    },
+    {
+      "name": "star_haven_sanctuary_gap_remains_close",
+      "passed": true
+    },
+    {
+      "name": "all_towns_connected_by_authored_road_graph",
+      "passed": true
+    },
+    {
+      "name": "navigation_cache_is_bounded_and_thread_local",
+      "passed": true
+    },
+    {
+      "name": "walking_records_normalized_actual_positions",
+      "passed": true
+    },
+    {
+      "name": "teleport_records_only_arrival_not_a_segment",
+      "passed": true
+    },
+    {
+      "name": "exploration_read_write_connected_to_core_save",
+      "passed": true
+    },
+    {
+      "name": "old_world_migration_has_prior_backup",
+      "passed": true
+    },
+    {
+      "name": "region_rekey_and_core_share_one_transaction",
+      "passed": true
+    },
+    {
+      "name": "legacy_seven_town_reports_and_vendor_counts_supported",
+      "passed": true
+    },
+    {
+      "name": "portal_reveal_uses_full_bounded_region",
+      "passed": true
+    },
+    {
+      "name": "map_fog_and_dynamic_portal_markers_use_live_state",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:AcceptanceChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:AcceptanceChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeGame.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeGame.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeGame.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeGame.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeInteractions.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeInteractions.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeRenderer.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeRenderer.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeSave.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeSave.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:DarkAgeWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:DarkAgeWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:EquipmentEconomy.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:EquipmentEconomy.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:MapExploration.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:MapExploration.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:MapExploration.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:MapExploration.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:MapPortalChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:MapPortalChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:OpenWorldChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:OpenWorldChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:PlanetWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:PlanetWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:PlayerActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:PlayerActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:RegionDatabase.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:RegionDatabase.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:RegionDatabase.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:RegionDatabase.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:TownWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:TownWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:TownWorld.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:TownWorld.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:UiImage.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:UiImage.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:UiImage.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:UiImage.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:Waypoints.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:Waypoints.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:Waypoints.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:Waypoints.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WaypointTravel.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WaypointTravel.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldAtlas.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldAtlas.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldAtlas.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldAtlas.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldLayout.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldLayout.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldMap.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldMap.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldMap.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldMap.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldScene.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldScene.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSociety.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSociety.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSociety.h",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSociety.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSocietyNetwork.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSocietyNetwork.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSocietyRoutes.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSocietyRoutes.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSocietySave.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSocietySave.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_cpp_delimiters:WorldSocietySpatial.cpp",
+      "passed": true
+    },
+    {
+      "name": "valid_integer_suffixes:WorldSocietySpatial.cpp",
+      "passed": true
+    }
+  ],
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "Assets/Maps/FantasyAtlas.png",
+    "Assets/Maps/README.md",
+    "ATLAS_WORLD_KR.md",
+    "ATLAS_WORLD_SOURCE_CHECKS.json",
+    "DarkAgeGame.cpp",
+    "DarkAgeGame.h",
+    "DarkAgeInteractions.cpp",
+    "DarkAgeRenderer.cpp",
+    "DarkAgeSave.cpp",
+    "DarkAgeWorld.cpp",
+    "EquipmentEconomy.cpp",
+    "MapExploration.cpp",
+    "MapExploration.h",
+    "MapPortalChecks.cpp",
+    "OpenWorldChecks.cpp",
+    "PlanetWorld.cpp",
+    "PlayerActor.cpp",
+    "RegionDatabase.cpp",
+    "RegionDatabase.h",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "TownWorld.cpp",
+    "TownWorld.h",
+    "UiImage.cpp",
+    "UiImage.h",
+    "Waypoints.cpp",
+    "Waypoints.h",
+    "WaypointTravel.cpp",
+    "WorldAtlas.cpp",
+    "WorldAtlas.h",
+    "WorldLayout.cpp",
+    "WorldMap.cpp",
+    "WorldMap.h",
+    "WorldScene.cpp",
+    "WorldSociety.cpp",
+    "WorldSociety.h",
+    "WorldSocietyNetwork.cpp",
+    "WorldSocietyRoutes.cpp",
+    "WorldSocietySave.cpp",
+    "WorldSocietySpatial.cpp"
+  ],
+  "all_passed": true
+}

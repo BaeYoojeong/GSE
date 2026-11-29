@@ -35,6 +35,9 @@ namespace
         std::uint64_t builds = 0, builtVertices = 0, hits = 0, misses = 0, diskHits = 0, diskMisses = 0;
         std::uint64_t diskWrites = 0, evictions = 0, failures = 0, visible = 0, culled = 0, textBuilds = 0;
         double buildMs = 0, diskMs = 0;
+        std::uint64_t sceneSorted = 0, poseBuilt = 0, poseVertices = 0, posePending = 0, textPages = 0,
+                      textBytes = 0;
+        double sceneSortMs = 0, poseWorkerMs = 0;
         std::array<std::uint64_t, PassCount> calls = {};
         std::array<double, PassCount> ms = {};
     } counters;
@@ -191,6 +194,8 @@ void RenderProfiler::Initialize()
         frames.header += std::string(",") + name + "_calls," + name + "_cpu_ms";
     }
     frames.header += ",update_cpu_ms,total_tick_cpu_ms,cpu_cache_hits,cpu_cache_bytes,log_rows_dropped";
+    frames.header += ",scene_sorted,scene_select_cpu_ms,pose_worker_builds,pose_worker_vertices,pose_worker_"
+                     "ms,pose_jobs_pending,text_atlas_pages,text_atlas_bytes";
     events.name = "events";
     events.header = "session_ms,frame,pass,category,detail,bytes,cpu_ms";
     batches.name = "batches";
@@ -290,7 +295,9 @@ void RenderProfiler::EndFrame()
         row << ',' << counters.calls[i] << ',' << counters.ms[i];
     }
     row << ',' << update << ',' << total << ',' << counters.cpuHits << ',' << cache.cpuBytes << ','
-        << writer.Dropped();
+        << writer.Dropped() << ',' << counters.sceneSorted << ',' << counters.sceneSortMs << ','
+        << counters.poseBuilt << ',' << counters.poseVertices << ',' << counters.poseWorkerMs << ','
+        << counters.posePending << ',' << counters.textPages << ',' << counters.textBytes;
     frames.Write(row.str());
     if (total > 16.67 && frame > 120)
     {
@@ -423,6 +430,30 @@ void RenderProfiler::Visibility(bool visible)
     {
         ++counters.culled;
     }
+}
+
+void RenderProfiler::SceneSelection(std::size_t sorted, double milliseconds)
+{
+    counters.sceneSorted = sorted;
+    counters.sceneSortMs = milliseconds;
+}
+
+void RenderProfiler::PoseBuilt(std::size_t vertices, double milliseconds)
+{
+    ++counters.poseBuilt;
+    counters.poseVertices += vertices;
+    counters.poseWorkerMs += milliseconds;
+}
+
+void RenderProfiler::PoseQueue(std::size_t pending)
+{
+    counters.posePending = pending;
+}
+
+void RenderProfiler::TextAtlas(std::size_t pages, std::size_t bytes)
+{
+    counters.textPages = pages;
+    counters.textBytes = bytes;
 }
 
 void RenderProfiler::TextBuilt()

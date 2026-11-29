@@ -15,7 +15,7 @@ namespace WorldMap
 
     struct View
     {
-        Ashen::Location center = {{5, 5}, {384, 384}};
+        Ashen::Location center = {{0, 0}, {384, 400}};
         float pixelsPerChunk = 26;
     };
 
@@ -31,7 +31,7 @@ namespace WorldMap
     bool EndDrag(float x, float y);
     void CancelDrag();
     Ashen::Vec2 Marker(unsigned town);
-    int Hit(float x, float y);
+    int Hit(const Ashen::Game& game, float x, float y);
     bool TravelButton(float x, float y);
     bool Project(const Ashen::Location& position, Ashen::Vec2& point);
     std::vector<unsigned char> BuildImage(const Ashen::Game& game);

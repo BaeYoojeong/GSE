@@ -15,13 +15,16 @@ namespace Ashen
 
     namespace TownWorld
     {
-        constexpr unsigned Count = 7;
+        constexpr unsigned OriginalCount = 7;
+        constexpr unsigned Count = 12;
+        constexpr unsigned StartingTown = 4;
         constexpr unsigned StartingResidents = 30;
         constexpr unsigned InitialPopulation = Count * StartingResidents;
         constexpr std::uint64_t SeedIdBase = 1ull << 40;
         constexpr float PlayerSpeed = 190;
         constexpr int CenterSpacing = 5;
         constexpr float GateDistance = ChunkSize * (CenterSpacing - 3);
+        ChunkKey PreviousCenter(unsigned index, int spacing = 5);
         ChunkKey LegacyCenter(unsigned index);
         int LegacyIndex(ChunkKey center);
         const std::array<TownDefinition, Count>& Towns();

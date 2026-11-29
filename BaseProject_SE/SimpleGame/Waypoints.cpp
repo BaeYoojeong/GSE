@@ -1,4 +1,5 @@
 #include "Waypoints.h"
+#include "WorldAtlas.h"
 #include <istream>
 #include <ostream>
 #include <string>
@@ -8,6 +9,20 @@ namespace Ashen
     bool Waypoints::Active(unsigned town) const
     {
         return town < TownWorld::Count && (active & (1u << town)) != 0;
+    }
+
+    bool Waypoints::Revealed(ChunkKey chunk) const
+    {
+        if (!active || !WorldAtlas::Contains(chunk))
+        {
+            return false;
+        }
+        const auto town = static_cast<unsigned>(TownWorld::Nearest(chunk));
+        if (!Active(town))
+        {
+            return false;
+        }
+        return WorldAtlas::Contains(chunk);
     }
 
     bool Waypoints::Activate(unsigned town)

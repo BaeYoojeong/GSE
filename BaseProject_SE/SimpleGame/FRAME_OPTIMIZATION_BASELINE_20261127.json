@@ -1,0 +1,81 @@
+{
+  "session": "C:\\Users\\yujun\\AppData\\Local\\AshenInheritance\\Profiling\\2026-11-24_19-10-53-476_15932",
+  "scope": "Existing user log only; gameplay rows have visible>0 and frame>120. Includes waits and stalls; not pure GPU time.",
+  "gameplay_frames": 2768,
+  "metrics": {
+    "total_tick_cpu_ms": {
+      "mean": 16.781,
+      "p50": 12.918,
+      "p95": 40.928,
+      "max": 428.66
+    },
+    "update_cpu_ms": {
+      "mean": 1.887,
+      "p50": 0.209,
+      "p95": 11.657,
+      "max": 161.47
+    },
+    "cpu_render_swap_ms": {
+      "mean": 14.894,
+      "p50": 12.671,
+      "p95": 27.99,
+      "max": 358.145
+    },
+    "draw_calls": {
+      "mean": 158.088,
+      "p50": 166.0,
+      "p95": 173.0,
+      "max": 205.0
+    },
+    "mesh_builds": {
+      "mean": 0.461,
+      "p50": 0.0,
+      "p95": 3.0,
+      "max": 39.0
+    },
+    "build_ms": {
+      "mean": 1.676,
+      "p50": 0.0,
+      "p95": 12.822,
+      "max": 80.84
+    },
+    "visible": {
+      "mean": 121.504,
+      "p50": 121.0,
+      "p95": 129.0,
+      "max": 138.0
+    },
+    "culled": {
+      "mean": 195.473,
+      "p50": 196.0,
+      "p95": 197.0,
+      "max": 198.0
+    }
+  },
+  "mesh_build_counts_by_prefix": {
+    "55495144": 1,
+    "41534849": 26,
+    "53484145": 6,
+    "474c5446": 1229,
+    "47454152": 15,
+    "55505750": 1
+  },
+  "mesh_build_cpu_ms_by_prefix": {
+    "55495144": 0.004,
+    "41534849": 20.284,
+    "53484145": 0.099,
+    "474c5446": 4619.009,
+    "47454152": 0.338,
+    "55505750": 0.062
+  },
+  "batch_flush_counts": {
+    "texture": 272615,
+    "frame_end": 9904,
+    "pass_end": 8304,
+    "vertex_padding": 171678,
+    "before_post": 2721,
+    "ui_clip_begin": 234,
+    "ui_clip_end": 234,
+    "text_eviction": 3
+  }
+}

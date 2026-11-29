@@ -36,7 +36,8 @@ namespace Ashen
                 return false;
             }
             RenderProfiler::Event("waypoint_activated", "town=" + std::to_string(town));
-            Notify(std::wstring(TownWorld::Towns()[town].name) + L" 포탈 활성화 · 지도에서 순간이동 가능");
+            Notify(std::wstring(TownWorld::Towns()[town].name) +
+                   L" 포탈 활성화 · 이 구역의 지도가 모두 드러났습니다");
         }
         requestedMap = static_cast<int>(town);
         ClearInput();
@@ -116,6 +117,7 @@ namespace Ashen
             Notify(L"포탈 주변에 안전한 도착 공간이 없어 이동하지 않았습니다.");
             return false;
         }
+        exploration.Visit(PlayerLocation());
         camera = hero->position;
         hero->moving = false;
         hero->motion = hero->previousMotion = WorldActor::Motion::Idle;

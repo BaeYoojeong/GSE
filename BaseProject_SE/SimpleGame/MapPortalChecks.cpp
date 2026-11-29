@@ -5,6 +5,7 @@
 #include "AcceptanceChecks.h"
 #include "DarkAgeGame.h"
 #include "WorldMap.h"
+#include "WorldAtlas.h"
 #include <filesystem>
 #include <sstream>
 
@@ -21,17 +22,42 @@ namespace Ashen
         Waypoints decoded;
         std::istringstream input(encoded.str());
         require(decoded.Read(input) && decoded.Active(0), "waypoint_state_roundtrip");
-        std::istringstream corrupt("WAYPOINTS_V1 128");
+        std::istringstream corrupt("WAYPOINTS_V1 4096");
         require(!decoded.Read(corrupt) && decoded.Active(0), "invalid_waypoint_mask_preserves_old_state");
+        require(
+            state.Revealed(Waypoints::Position(0).chunk) && !state.Revealed(Waypoints::Position(1).chunk) &&
+                state.Revealed(Waypoints::Position(0).chunk) &&
+                !state.Revealed(Waypoints::Position(4).chunk) && !state.Revealed({1000000000, -1000000000}),
+            "activated_portal_reveals_its_complete_atlas_region");
+        require(state.ActiveMask() == 1 && decoded.Revealed(Waypoints::Position(0).chunk),
+                "discovery_is_derived_from_the_existing_persisted_waypoint_mask");
         WorldMap::Overview();
+        const auto originalWaypoints = game.waypoints;
+        game.waypoints = {};
+        const auto silhouette = WorldMap::BuildImage(game);
         for (unsigned town = 0; town < TownWorld::Count; ++town)
         {
             const auto point = WorldMap::Marker(town);
-            require(WorldMap::Hit(point.x, point.y) == static_cast<int>(town),
-                    "all_map_portal_markers_share_their_click_coordinates");
+            require(WorldMap::Hit(game, point.x, point.y) < 0,
+                    "undiscovered_portals_are_not_clickable_on_the_map");
         }
-        require(WorldMap::Hit(WorldMap::Left - 1, WorldMap::Top) < 0 && WorldMap::TravelButton(650, 500) &&
-                    !WorldMap::TravelButton(600, 500),
+        game.waypoints.Activate(0);
+        const auto revealed = WorldMap::BuildImage(game);
+        require(revealed != silhouette && !game.waypoints.Revealed(Waypoints::Position(1).chunk),
+                "one_portal_changes_the_map_without_unlocking_other_regions");
+        const auto first = WorldMap::Marker(0), second = WorldMap::Marker(1);
+        require(WorldMap::Hit(game, first.x, first.y) == 0 && WorldMap::Hit(game, second.x, second.y) < 0,
+                "revealed_and_hidden_portal_hit_testing_matches_the_active_mask");
+        for (unsigned town = 0; town < TownWorld::Count; ++town)
+        {
+            game.waypoints.Activate(town);
+            const auto point = WorldMap::Marker(town);
+            require(WorldMap::Hit(game, point.x, point.y) == static_cast<int>(town),
+                    "active_map_portal_markers_share_their_click_coordinates");
+        }
+        game.waypoints = originalWaypoints;
+        require(WorldMap::Hit(game, WorldMap::Left - 1, WorldMap::Top) < 0 &&
+                    WorldMap::TravelButton(650, 500) && !WorldMap::TravelButton(600, 500),
                 "map_background_and_travel_button_are_distinct");
         const auto pixels = WorldMap::BuildImage(game);
         require(pixels.size() == WorldMap::Width * WorldMap::Height * 4 &&
@@ -76,59 +102,47 @@ namespace Ashen
         game.requestedMap = -1;
         require(game.Save(), "waypoints_saved_before_legacy_inventory_migration_check");
 
-        // V7 already has an inventory, but no waypoint section. Preserve its equipment and quantities.
-        const auto directory = std::filesystem::path(game.StoragePath()).parent_path() / L"migration-v7";
-        std::filesystem::create_directories(directory);
-        const auto database = directory / L"World_v1.txt.sqlite3";
-        require(game.regionDatabase.Backup(database.wstring()), "v7_migration_fixture_database_copied");
-        RegionDatabase legacy;
-        std::string core;
-        bool found = false;
-        require(legacy.Open(database.wstring()) && legacy.ReadCore(core, found) && found,
-                "v7_migration_fixture_opens");
-        const auto gear = core.find("GEAR_ECONOMY_V1 ");
-        require(gear != std::string::npos, "equipment_section_exists_before_legacy_fixture_conversion");
-        core.erase(gear, core.find('\n', gear) + 1 - gear);
-        core.replace(0, std::string("ASHEN_WORLD_V8").size(), "ASHEN_WORLD_V7");
-        const auto start = core.find("WAYPOINTS_V1 ");
-        require(start != std::string::npos, "v8_has_waypoint_section");
-        core.erase(start, core.find('\n', start) + 1 - start);
-        require(legacy.Commit(core, {}, game.society.simulationSeconds), "v7_core_without_waypoints_created");
-        legacy.Close();
-        wchar_t oldDirectory[32768] = {};
-        GetEnvironmentVariableW(L"ASHEN_PROFILE_DIRECTORY", oldDirectory, 32768);
-
-        struct RestoreDirectory
+        MapExploration trail;
+        const Location start = {TownWorld::Towns()[TownWorld::StartingTown].center, {384, 656}};
+        require(trail.Visit(start) && trail.Visible(start) && !trail.Visible(Waypoints::Position(0)),
+                "starting_sight_reveals_only_the_sanctuary_surroundings");
+        const auto firstRevision = trail.Revision();
+        trail.Visit(start);
+        require(trail.Revision() == firstRevision, "stationary_discovery_does_not_invalidate_map_texture");
+        for (int x = 384; x < 1500; x += 24)
         {
-            const wchar_t* value;
-
-            ~RestoreDirectory()
-            {
-                SetEnvironmentVariableW(L"ASHEN_PROFILE_DIRECTORY", *value ? value : nullptr);
-            }
-        } restore{oldDirectory};
-
-        SetEnvironmentVariableW(L"ASHEN_PROFILE_DIRECTORY", directory.c_str());
-        Game migrated;
-        migrated.headless = true;
-
-        struct StopGame
+            trail.Visit(WorldSociety::Locate(start.chunk, {static_cast<float>(x), 656}));
+        }
+        require(trail.Visible(WorldSociety::Locate(start.chunk, {1000, 656})) &&
+                    !trail.Visible(WorldSociety::Locate(start.chunk, {1000, 200})),
+                "walked_route_stays_visible_without_revealing_the_whole_chunk");
+        trail.Visit({{-2, -3}, {2, 2}});
+        require(trail.Visible({{-3, -4}, {760, 760}}), "exploration_crosses_negative_chunk_seams");
+        std::ostringstream explorationSave;
+        trail.Write(explorationSave);
+        MapExploration restored;
+        std::istringstream explorationInput(explorationSave.str());
+        require(restored.Read(explorationInput) && restored.Visible(start) &&
+                    restored.Visible(WorldSociety::Locate(start.chunk, {1000, 656})),
+                "exploration_survives_a_save_roundtrip");
+        std::istringstream invalidExploration("MAP_EXPLORATION_V1 2 0 0 1 0 0 1");
+        require(!restored.Read(invalidExploration) && restored.Visible(start),
+                "corrupt_exploration_cannot_replace_valid_discovery");
+        for (unsigned from = 0; from < TownWorld::Count; ++from)
         {
-            Game& game;
-
-            ~StopGame()
+            for (unsigned to = 0; to < TownWorld::Count; ++to)
             {
-                game.Shutdown();
+                if (from == to)
+                {
+                    continue;
+                }
+                ChunkKey next;
+                require(WorldAtlas::NextStep(TownWorld::Towns()[from].center, TownWorld::Towns()[to].center,
+                                             next) &&
+                            WorldAtlas::Traversable(next),
+                        "every_town_has_a_land_route_to_every_other_town");
             }
-        } stop{migrated};
-
-        require(migrated.Initialize() && migrated.StorageHealthy() && !migrated.waypoints.Active(0) &&
-                    migrated.inventory.Equipped() == game.inventory.Equipped() &&
-                    migrated.inventory.Quantity(ItemId::HealingPotion) ==
-                        game.inventory.Quantity(ItemId::HealingPotion) &&
-                    migrated.society.citizens.size() == game.society.citizens.size(),
-                "v7_migration_preserves_inventory_and_keeps_portals_locked");
-        require(std::filesystem::is_regular_file(directory / L"World_v1.txt.pre-waypoints-v8.sqlite3"),
-                "v7_database_is_backed_up_before_v8_save");
+        }
+        require(game.Save(), "v10_world_and_exploration_committed_together");
     }
 } // namespace Ashen

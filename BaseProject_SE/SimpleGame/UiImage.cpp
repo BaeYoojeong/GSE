@@ -12,7 +12,8 @@
 
 #pragma comment(lib, "windowscodecs.lib")
 
-unsigned UiImage::Load(const wchar_t* relativePath)
+bool UiImage::Decode(const wchar_t* relativePath, int& imageWidth, int& imageHeight,
+                     std::vector<unsigned char>& imagePixels)
 {
     wchar_t executable[32768] = {};
     const DWORD length = GetModuleFileNameW(nullptr, executable, 32768);
@@ -26,7 +27,7 @@ unsigned UiImage::Load(const wchar_t* relativePath)
     {
         return 0;
     }
-    unsigned texture = 0;
+    bool decoded = false;
     {
         using Microsoft::WRL::ComPtr;
         ComPtr<IWICImagingFactory> factory;
@@ -39,8 +40,8 @@ unsigned UiImage::Load(const wchar_t* relativePath)
             SUCCEEDED(factory->CreateDecoderFromFilename(
                 path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, decoder.GetAddressOf())) &&
             SUCCEEDED(decoder->GetFrame(0, frame.GetAddressOf())) &&
-            SUCCEEDED(frame->GetSize(&width, &height)) && width > 0 && height > 0 && width <= 2048 &&
-            height <= 2048 && SUCCEEDED(factory->CreateFormatConverter(converter.GetAddressOf())) &&
+            SUCCEEDED(frame->GetSize(&width, &height)) && width > 0 && height > 0 && width <= 4096 &&
+            height <= 4096 && SUCCEEDED(factory->CreateFormatConverter(converter.GetAddressOf())) &&
             SUCCEEDED(converter->Initialize(frame.Get(), GUID_WICPixelFormat32bppRGBA,
                                             WICBitmapDitherTypeNone, nullptr, 0, WICBitmapPaletteTypeCustom)))
         {
@@ -48,8 +49,10 @@ unsigned UiImage::Load(const wchar_t* relativePath)
             if (SUCCEEDED(converter->CopyPixels(nullptr, width * 4, static_cast<UINT>(pixels.size()),
                                                 pixels.data())))
             {
-                texture =
-                    AshenRenderer::CreateImage(static_cast<int>(width), static_cast<int>(height), pixels);
+                imageWidth = static_cast<int>(width);
+                imageHeight = static_cast<int>(height);
+                imagePixels = std::move(pixels);
+                decoded = true;
             }
         }
     }
@@ -57,6 +60,15 @@ unsigned UiImage::Load(const wchar_t* relativePath)
     {
         CoUninitialize();
     }
-    RenderProfiler::Event(texture ? "ui_image_loaded" : "ui_image_failed", "Assets/UI/TitlePixel.png");
-    return texture;
+    RenderProfiler::Event(decoded ? "ui_image_decoded" : "ui_image_failed",
+                          std::filesystem::path(relativePath).generic_string());
+    return decoded;
+}
+
+unsigned UiImage::Load(const wchar_t* relativePath)
+{
+    int width = 0, height = 0;
+    std::vector<unsigned char> pixels;
+    return Decode(relativePath, width, height, pixels) ? AshenRenderer::CreateImage(width, height, pixels)
+                                                       : 0;
 }

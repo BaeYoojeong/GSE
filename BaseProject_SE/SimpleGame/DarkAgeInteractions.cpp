@@ -9,7 +9,9 @@ namespace Ashen
         WorldActor* result = nullptr;
         float best = 86 * 86;
 
-        for (Actor* base : scene.Snapshot())
+        const auto actorQuery = scene.QueryActors();
+
+        for (Actor* base : *actorQuery)
         {
             auto* actor = dynamic_cast<WorldActor*>(base);
 
@@ -62,7 +64,9 @@ namespace Ashen
 
     std::wstring Game::VillageDirection(int targetTown) const
     {
-        const int index = targetTown >= 0 && targetTown < 7 ? targetTown : TownWorld::Nearest(origin);
+        const int index = targetTown >= 0 && targetTown < static_cast<int>(TownWorld::Count)
+                              ? targetTown
+                              : TownWorld::Nearest(origin);
         const auto& town = TownWorld::Towns()[index];
         const ChunkKey nearest = town.center;
         const double dx = static_cast<double>(nearest.x - origin.x) * ChunkSize + 384 - hero->position.x;
