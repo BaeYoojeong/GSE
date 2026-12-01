@@ -6,7 +6,8 @@ namespace FrameworkBenchmark
 {
     struct Options
     {
-        bool enabled = false, live = false, smoke = false, stress = false, world = false;
+        bool enabled = false, live = false, smoke = false, stress = false, world = false,
+             presentation = false;
         std::filesystem::path output;
     };
 

@@ -701,4 +701,8 @@
     <MakeDir Directories="$(OutDir)Assets\Audio" />
     <Copy SourceFiles="@(GemdokaAudio)" DestinationFiles="@(GemdokaAudio-&gt;'$(OutDir)Assets\Audio\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+  <ItemGroup>
+    <ClCompile Include="PresentationSmoke.cpp" />
+    <ClInclude Include="PresentationSmoke.h" />
+  </ItemGroup>
 </Project>

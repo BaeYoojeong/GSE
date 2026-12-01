@@ -1,4 +1,5 @@
 #include "WorldSociety.h"
+#include "MonsterArchetypes.h"
 #include <algorithm>
 #include <cmath>
 #include <istream>
@@ -35,6 +36,14 @@ namespace Ashen
             constexpr auto limit = INT64_MAX / 4;
             return key.x >= -limit && key.x <= limit && key.y >= -limit && key.y <= limit;
         };
+        // Coarse ranged combat stores windup + cooldown, which can exceed the old two-second limit.
+        float maximumQuarryAttackTimer = 2;
+        for (unsigned variant = 0; variant < Monsters::Count; ++variant)
+        {
+            const auto& profile = Monsters::Get(variant);
+            maximumQuarryAttackTimer =
+                (std::max)(maximumQuarryAttackTimer, profile.windup + profile.cooldown);
+        }
 
         for (size_t i = 0; i < count; ++i)
         {
@@ -179,7 +188,8 @@ namespace Ashen
                              marker == "SOCIETY_V1"   ? 35.0f
                              : marker == "SOCIETY_V2" ? 6.0f
                                                       : QuarryRespawnSeconds) ||
-                !finiteRange(ground.attackTimer, 0, 2) || (ground.health > 0 && ground.respawnSeconds > 0) ||
+                !finiteRange(ground.attackTimer, 0, maximumQuarryAttackTimer) ||
+                (ground.health > 0 && ground.respawnSeconds > 0) ||
                 !hunting.emplace(std::make_pair(ground.village, ground.slot), ground).second)
             {
                 return false;

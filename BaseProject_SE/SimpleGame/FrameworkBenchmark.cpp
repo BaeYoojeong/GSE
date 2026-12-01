@@ -26,7 +26,7 @@ namespace FrameworkBenchmark
         if (argc < 2 ||
             (std::string(argv[1]) != "--benchmark" && std::string(argv[1]) != "--benchmark-live" &&
              std::string(argv[1]) != "--window-smoke" && std::string(argv[1]) != "--benchmark-stress" &&
-             std::string(argv[1]) != "--benchmark-world"))
+             std::string(argv[1]) != "--benchmark-world" && std::string(argv[1]) != "--presentation-smoke"))
         {
             return options;
         }
@@ -52,6 +52,7 @@ namespace FrameworkBenchmark
         SetEnvironmentVariableW(L"ASHEN_PROFILE_CONSOLE_EVERY", L"0");
         SetEnvironmentVariableW(L"ASHEN_BENCHMARK", L"1");
         options.smoke = std::string(argv[1]) == "--window-smoke";
+        options.presentation = std::string(argv[1]) == "--presentation-smoke";
         options.enabled = true;
         options.world = std::string(argv[1]) == "--benchmark-world";
         options.stress = options.world || std::string(argv[1]) == "--benchmark-stress";

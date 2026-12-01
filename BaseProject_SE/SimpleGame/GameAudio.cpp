@@ -423,6 +423,7 @@ namespace GameAudio
                             SUCCEEDED(voice.source->Start()))
                         {
                             lastCue[i] = now;
+                            Log("audio_cue", CueFiles[i]);
                         }
                         break;
                     }

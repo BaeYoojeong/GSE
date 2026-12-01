@@ -1,0 +1,599 @@
+{
+  "schema": "gemdoka_release_validation_20261201_v1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Seoul",
+  "baseline_release": "8d97c2d31011c318ce2b4ba4cd6949dc687fc30e",
+  "source_commit": "2a340a6",
+  "environment": {
+    "os": "Windows",
+    "toolset": "v143 / MSVC 14.44.35207",
+    "windows_sdk": "10.0.26100.0",
+    "cpp": "C++17",
+    "gpu": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "opengl": "4.6.0 NVIDIA 610.88"
+  },
+  "fixes": [
+    "Quarry retaliation respects the monster attack range.",
+    "Society saves accept valid full windup-plus-cooldown timers; invalid timers remain rejected.",
+    "Vendor fixture uses the correct town; acceptance world seed is reproducible.",
+    "Resize smoke requests a genuinely different window size and waits for its callback."
+  ],
+  "builds": [
+    {
+      "platform": "x64",
+      "configuration": "Release",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "platform": "x64",
+      "configuration": "Debug",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "platform": "x86",
+      "configuration": "Release",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "platform": "x86",
+      "configuration": "Debug",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  ],
+  "native_acceptance": [
+    {
+      "variant": "x64-Release",
+      "passed": true,
+      "checks": 8333,
+      "world_seed": 20261201
+    },
+    {
+      "variant": "x64-Debug",
+      "passed": true,
+      "checks": 8333,
+      "world_seed": 20261201
+    },
+    {
+      "variant": "x86-Release",
+      "passed": true,
+      "checks": 8333,
+      "world_seed": 20261201
+    },
+    {
+      "variant": "x86-Debug",
+      "passed": true,
+      "checks": 8333,
+      "world_seed": 20261201
+    }
+  ],
+  "window_smoke": {
+    "checks": [
+      {
+        "name": "arrow_mapping",
+        "passed": true
+      },
+      {
+        "name": "modified_release_clears_held_key",
+        "passed": true
+      },
+      {
+        "name": "arrow_mapping",
+        "passed": true
+      },
+      {
+        "name": "modified_release_clears_held_key",
+        "passed": true
+      },
+      {
+        "name": "arrow_mapping",
+        "passed": true
+      },
+      {
+        "name": "modified_release_clears_held_key",
+        "passed": true
+      },
+      {
+        "name": "arrow_mapping",
+        "passed": true
+      },
+      {
+        "name": "modified_release_clears_held_key",
+        "passed": true
+      },
+      {
+        "name": "shift_run_pressed",
+        "passed": true
+      },
+      {
+        "name": "run_released",
+        "passed": true
+      },
+      {
+        "name": "attack_pressed",
+        "passed": true
+      },
+      {
+        "name": "attack_released",
+        "passed": true
+      },
+      {
+        "name": "removed_jump_key_ignored",
+        "passed": true
+      },
+      {
+        "name": "a_hold_shows_range_without_starting_an_attack",
+        "passed": true
+      },
+      {
+        "name": "a_release_hides_attack_range",
+        "passed": true
+      },
+      {
+        "name": "inventory_key_opens_panel_and_clears_range",
+        "passed": true
+      },
+      {
+        "name": "inventory_owns_input_without_player_movement_or_attacks",
+        "passed": true
+      },
+      {
+        "name": "inventory_key_closes_panel",
+        "passed": true
+      },
+      {
+        "name": "function_key_press",
+        "passed": true
+      },
+      {
+        "name": "repeat_does_not_retoggle",
+        "passed": true
+      },
+      {
+        "name": "function_key_release_does_not_retoggle",
+        "passed": true
+      },
+      {
+        "name": "function_key_restored",
+        "passed": true
+      },
+      {
+        "name": "focus_callback_clears_all_inputs",
+        "passed": true
+      },
+      {
+        "name": "unfocused_press_ignored",
+        "passed": true
+      },
+      {
+        "name": "os_shortcut_not_game_action",
+        "passed": true
+      },
+      {
+        "name": "journal_blocks_game_controls",
+        "passed": true
+      },
+      {
+        "name": "iconify_callback_clears_input",
+        "passed": true
+      },
+      {
+        "name": "framebuffer_resize_callback",
+        "passed": true
+      },
+      {
+        "name": "map_pointer_mapping_and_letterbox_rejection",
+        "passed": true
+      },
+      {
+        "name": "resized_render_has_no_gl_error",
+        "passed": true
+      },
+      {
+        "name": "background_loop_advances_world_without_rendering",
+        "passed": true
+      },
+      {
+        "name": "foreground_loop_resumes_rendering",
+        "passed": true
+      },
+      {
+        "name": "zero_framebuffer_recorded_for_render_skip",
+        "passed": true
+      },
+      {
+        "name": "close_request_observed",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "resize": {
+      "framebuffer": [
+        1100,
+        680
+      ],
+      "original": [
+        1280,
+        720
+      ],
+      "requested": [
+        1100,
+        680
+      ]
+    },
+    "schema": "ashen_glfw_smoke_1"
+  },
+  "presentation_smoke": {
+    "audio_cues_started": 6,
+    "checks": [
+      {
+        "name": "fresh_presentation_profile_starts_without_a_save",
+        "passed": true
+      },
+      {
+        "name": "title_does_not_advance_world_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "audio_device_initializes_during_real_title_startup",
+        "passed": true
+      },
+      {
+        "name": "title_music_starts_on_the_audio_device",
+        "passed": true
+      },
+      {
+        "name": "new_game_from_title_creates_a_profile_and_starts_the_world",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "inventory_opens_from_the_real_world_adapter",
+        "passed": true
+      },
+      {
+        "name": "open_inventory_freezes_world_time",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "closing_inventory_resumes_the_world",
+        "passed": true
+      },
+      {
+        "name": "character_status_and_wardrobe_open",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "world_map_opens_and_pauses_the_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "global_audio_mute_is_wired_to_f11",
+        "passed": true
+      },
+      {
+        "name": "unmuting_restores_the_previous_audio_settings",
+        "passed": true
+      },
+      {
+        "name": "independent_music_and_effect_volume_keys_restore_exactly",
+        "passed": true
+      },
+      {
+        "name": "entering_the_starting_town_switches_background_music",
+        "passed": true
+      },
+      {
+        "name": "confirmation_and_menu_cues_are_submitted_to_real_source_voices",
+        "passed": true
+      },
+      {
+        "name": "presentation_audio_has_no_asset_voice_or_device_errors",
+        "passed": true
+      },
+      {
+        "name": "escape_saves_and_returns_to_a_stationary_title",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "continue_reloads_the_saved_world_and_resumes_play",
+        "passed": true
+      },
+      {
+        "name": "title_exit_requests_a_clean_shutdown",
+        "passed": true
+      }
+    ],
+    "images": [
+      "01-title.ppm",
+      "02-world.ppm",
+      "03-inventory.ppm",
+      "04-character.ppm",
+      "05-map.ppm",
+      "06-continue-title.ppm"
+    ],
+    "isolated_profile": true,
+    "passed": true,
+    "schema": "gemdoka_presentation_smoke_1"
+  },
+  "world_benchmark": {
+    "backend": "GLFW",
+    "cache_evictions": {
+      "count": 1800,
+      "mean": 0.8922222222222222,
+      "median": 0.0,
+      "p95": 5.0,
+      "p99": 13.0
+    },
+    "cpu_cache_hits": {
+      "count": 1800,
+      "mean": 0.12944444444444445,
+      "median": 0.0,
+      "p95": 1.0,
+      "p99": 2.0
+    },
+    "cpu_frame_ms": {
+      "count": 1800,
+      "mean": 2.387379944444441,
+      "median": 2.0115,
+      "p95": 5.0352,
+      "p99": 7.0367
+    },
+    "draw_calls": {
+      "count": 1800,
+      "mean": 92.67555555555556,
+      "median": 91.0,
+      "p95": 110.0,
+      "p99": 118.0
+    },
+    "framebuffer": {
+      "alpha_bits": 0,
+      "blue_bits": 8,
+      "depth_bits": 24,
+      "green_bits": 8,
+      "red_bits": 8,
+      "samples": 0,
+      "stencil_bits": 8
+    },
+    "gl_errors": 0,
+    "gpu_ms": {
+      "count": 1800,
+      "mean": 0.2830429155555559,
+      "median": 0.243008,
+      "p95": 0.560384,
+      "p99": 0.894496
+    },
+    "gpu_renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "gpu_vendor": "NVIDIA Corporation",
+    "image_hash_fnv1a64": "10380070493326850027",
+    "image_height": 720,
+    "image_width": 1280,
+    "max_frame_ms": 12.8877,
+    "measured_frames": 1800,
+    "mesh_builds": {
+      "count": 1800,
+      "mean": 0.11722222222222223,
+      "median": 0.0,
+      "p95": 1.0,
+      "p99": 2.0
+    },
+    "mode": "realtime_world_workers",
+    "opengl_version": "4.6.0 NVIDIA 610.88",
+    "over_16_67_ms": 0,
+    "over_33_33_ms": 0,
+    "query_readback": "asynchronous; final drain outside measurement",
+    "schema": "ashen_framework_benchmark_1",
+    "upload_bytes": {
+      "count": 1800,
+      "mean": 104970.58555555556,
+      "median": 74400.0,
+      "p95": 241824.0,
+      "p99": 382560.0
+    },
+    "visible": false,
+    "vsync": 0,
+    "warmup_frames": 120,
+    "world_seed": 20261110
+  },
+  "deployment": [
+    {
+      "platform": "x64",
+      "configuration": "Release",
+      "required_files_verified": 98,
+      "executable_sha256": "792f07e0fd82a8a161b97cff70397ec05095eb08e733cfc8ad9560fc52840b4f"
+    },
+    {
+      "platform": "x64",
+      "configuration": "Debug",
+      "required_files_verified": 98,
+      "executable_sha256": "089bfe1daf917845cc0e47c5dd204271b3be3c3a2d90e36093b20618ca721d66"
+    },
+    {
+      "platform": "x86",
+      "configuration": "Release",
+      "required_files_verified": 98,
+      "executable_sha256": "90b201fea5b5d3a1dc79bae7f676cbef2770de6c8c598c8c3670bf67794b1a85"
+    },
+    {
+      "platform": "x86",
+      "configuration": "Debug",
+      "required_files_verified": 98,
+      "executable_sha256": "4cd580997531c24bd965cf791ee1e5b28317d94bed854e9559e69dff3f42ca46"
+    }
+  ],
+  "ordinary_checkout_rebuild": {
+    "Configuration": "Release",
+    "Platform": "x64",
+    "ExitCode": 0,
+    "Warnings": 0,
+    "Executable": "C:\\gamesogong\\GSE\\BaseProject_SE\\x64\\Release\\SimpleGame.exe"
+  },
+  "ordinary_checkout_presentation": {
+    "audio_cues_started": 6,
+    "checks": [
+      {
+        "name": "fresh_presentation_profile_starts_without_a_save",
+        "passed": true
+      },
+      {
+        "name": "title_does_not_advance_world_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "audio_device_initializes_during_real_title_startup",
+        "passed": true
+      },
+      {
+        "name": "title_music_starts_on_the_audio_device",
+        "passed": true
+      },
+      {
+        "name": "new_game_from_title_creates_a_profile_and_starts_the_world",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "inventory_opens_from_the_real_world_adapter",
+        "passed": true
+      },
+      {
+        "name": "open_inventory_freezes_world_time",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "closing_inventory_resumes_the_world",
+        "passed": true
+      },
+      {
+        "name": "character_status_and_wardrobe_open",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "world_map_opens_and_pauses_the_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "global_audio_mute_is_wired_to_f11",
+        "passed": true
+      },
+      {
+        "name": "unmuting_restores_the_previous_audio_settings",
+        "passed": true
+      },
+      {
+        "name": "independent_music_and_effect_volume_keys_restore_exactly",
+        "passed": true
+      },
+      {
+        "name": "entering_the_starting_town_switches_background_music",
+        "passed": true
+      },
+      {
+        "name": "confirmation_and_menu_cues_are_submitted_to_real_source_voices",
+        "passed": true
+      },
+      {
+        "name": "presentation_audio_has_no_asset_voice_or_device_errors",
+        "passed": true
+      },
+      {
+        "name": "escape_saves_and_returns_to_a_stationary_title",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "continue_reloads_the_saved_world_and_resumes_play",
+        "passed": true
+      },
+      {
+        "name": "title_exit_requests_a_clean_shutdown",
+        "passed": true
+      }
+    ],
+    "images": [
+      "01-title.ppm",
+      "02-world.ppm",
+      "03-inventory.ppm",
+      "04-character.ppm",
+      "05-map.ppm",
+      "06-continue-title.ppm"
+    ],
+    "isolated_profile": true,
+    "passed": true,
+    "schema": "gemdoka_presentation_smoke_1"
+  },
+  "source_sha256_lf": {
+    "AcceptanceChecks.cpp": "d08ef400559599f2f98ccd276a26bedd191a4602b4484937f75ff81460d4aa37",
+    "EquipmentChecks.cpp": "30108dbd68daade8daa0be50e2fe7ebc8bf44ddb4de376affa61100a60a40efd",
+    "FrameworkBenchmark.cpp": "9ec14c08ee7284df882c21830651478d949ab19d8bc2b56e7658dc4f38e34252",
+    "FrameworkBenchmark.h": "889d05b754d8cd46052860f03868a124271452daf862662bfe895d06dad8f826",
+    "GameAudio.cpp": "3042b42cdbd9425ee04de4ddc06cfc9e8f11650ee2191cdf6f2c522f5eaf81dc",
+    "HuntingCombatChecks.cpp": "0786e0afa95b5896b97c6bd2ccbce4c0bf6f93b66683bcac9c03ce0c3d3d35c6",
+    "SimpleGame.cpp": "82babf551c1b629032e85f43929532d913b4435104149d9a01a070a6060a5119",
+    "SimpleGame.vcxproj": "a9b4290191847cfd9847ba1bf76338c77b28f2694b4448326ab104d9f3819b26",
+    "SimpleGame.vcxproj.filters": "937be9f24beae96bebc76544d0e4904d2f59332c443b1d0167f20766f2424fa2",
+    "WorldSocietyHunting.cpp": "c6d78b357b9759b370ce24793f1929b51fd241b00a879e6e0ba2d76e8fab3dc9",
+    "WorldSocietySave.cpp": "b30d1bc3b352d7665f344d328f7fa3a4c1b20f9a44b34c71f47bd2177cf39845",
+    "PresentationSmoke.cpp": "2deb6badfb62e06a409e934726152562e39c6d1ab9b34473ab1b78bb38cc88be",
+    "PresentationSmoke.h": "89a4b803a90b234582e15ac5b3b6669d6fce5c81ef62f4aa0203343bee012fc4"
+  },
+  "scope": {
+    "profiles": "New isolated test profiles only; existing player saves were not used.",
+    "presentation_input": "In-process WorldScene adapters, not OS keyboard/mouse injection.",
+    "desktop_automation": "Unavailable: desktop helper returned unknown or expired node_repl continuation.",
+    "audio": "XAudio2 device initialization, music transitions and source-voice submissions verified; no microphone loopback.",
+    "performance": "One hidden 1280x720 realtime-world workload on this machine, not a universal FPS claim. Measured after gameplay fixes and before presentation-only harness additions."
+  }
+}
