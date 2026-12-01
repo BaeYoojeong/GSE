@@ -1,0 +1,337 @@
+{
+  "scope": "Source, layout and resolution consistency only. No build, shader compilation, game run, screenshots, native tests or FPS measurement.",
+  "checks": [
+    {
+      "name": "fixed_640_scene_and_integer_viewport_scaling_removed",
+      "passed": true
+    },
+    {
+      "name": "projection_uses_an_explicit_world_uniform",
+      "passed": true
+    },
+    {
+      "name": "world_projection_stays_enabled_without_pixel_quantization",
+      "passed": true
+    },
+    {
+      "name": "both_ui_entry_paths_restore_ui_projection",
+      "passed": true
+    },
+    {
+      "name": "linear_presentation_handles_capped_high_dpi_output",
+      "passed": true
+    },
+    {
+      "name": "new_image_filter_is_opt_in",
+      "passed": true
+    },
+    {
+      "name": "resolution_instrumentation_present",
+      "passed": true
+    },
+    {
+      "name": "post_buffers_keep_existing_resize_cache_and_rollback",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:640x360",
+      "passed": true
+    },
+    {
+      "name": "native_scene:640x360",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:1280x720",
+      "passed": true
+    },
+    {
+      "name": "native_scene:1280x720",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:1600x900",
+      "passed": true
+    },
+    {
+      "name": "native_scene:1600x900",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:1920x1080",
+      "passed": true
+    },
+    {
+      "name": "native_scene:1920x1080",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:2560x1440",
+      "passed": true
+    },
+    {
+      "name": "native_scene:2560x1440",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:3840x2160",
+      "passed": true
+    },
+    {
+      "name": "resolution_budget:5120x2880",
+      "passed": true
+    },
+    {
+      "name": "map_is_more_than_three_times_larger",
+      "passed": true,
+      "details": {
+        "area_ratio": 3.2642209072978305
+      }
+    },
+    {
+      "name": "map_and_button_fit_logical_canvas",
+      "passed": true
+    },
+    {
+      "name": "travel_button_cannot_begin_a_map_drag",
+      "passed": true
+    },
+    {
+      "name": "map_raster_tracks_window_density",
+      "passed": true
+    },
+    {
+      "name": "map_upload_failure_does_not_retry_every_frame",
+      "passed": true
+    },
+    {
+      "name": "painted_art_uses_bilinear_sampling",
+      "passed": true
+    },
+    {
+      "name": "fog_checks_are_cached_per_chunk",
+      "passed": true
+    },
+    {
+      "name": "markers_still_require_live_discovery",
+      "passed": true
+    },
+    {
+      "name": "dragging_reuses_cached_texture",
+      "passed": true
+    },
+    {
+      "name": "map_raster_bounds:1",
+      "passed": true,
+      "details": {
+        "raster": [
+          1208,
+          548
+        ]
+      }
+    },
+    {
+      "name": "map_raster_bounds:1.25",
+      "passed": true,
+      "details": {
+        "raster": [
+          1510,
+          685
+        ]
+      }
+    },
+    {
+      "name": "map_raster_bounds:1.5",
+      "passed": true,
+      "details": {
+        "raster": [
+          1812,
+          822
+        ]
+      }
+    },
+    {
+      "name": "map_raster_bounds:2",
+      "passed": true,
+      "details": {
+        "raster": [
+          2048,
+          930
+        ]
+      }
+    },
+    {
+      "name": "map_raster_bounds:3",
+      "passed": true,
+      "details": {
+        "raster": [
+          2048,
+          930
+        ]
+      }
+    },
+    {
+      "name": "shader_deployment:Shaders\\World.vs",
+      "passed": true
+    },
+    {
+      "name": "shader_deployment:Shaders\\Composite.fs",
+      "passed": true
+    },
+    {
+      "name": "implementation_notes_registered",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeRenderer.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeRenderer.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MapExploration.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MapPortalChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:PostProcessing.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:Shaders\\Composite.fs",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:Shaders\\World.vs",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldMap.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldMap.h",
+      "passed": true
+    }
+  ],
+  "resolution_examples": [
+    {
+      "requested": [
+        640,
+        360
+      ],
+      "scene": [
+        640,
+        360
+      ],
+      "effect_base": [
+        320,
+        180
+      ]
+    },
+    {
+      "requested": [
+        1280,
+        720
+      ],
+      "scene": [
+        1280,
+        720
+      ],
+      "effect_base": [
+        640,
+        360
+      ]
+    },
+    {
+      "requested": [
+        1600,
+        900
+      ],
+      "scene": [
+        1600,
+        900
+      ],
+      "effect_base": [
+        800,
+        450
+      ]
+    },
+    {
+      "requested": [
+        1920,
+        1080
+      ],
+      "scene": [
+        1920,
+        1080
+      ],
+      "effect_base": [
+        960,
+        540
+      ]
+    },
+    {
+      "requested": [
+        2560,
+        1440
+      ],
+      "scene": [
+        2560,
+        1440
+      ],
+      "effect_base": [
+        960,
+        540
+      ]
+    },
+    {
+      "requested": [
+        3840,
+        2160
+      ],
+      "scene": [
+        2560,
+        1440
+      ],
+      "effect_base": [
+        960,
+        540
+      ]
+    },
+    {
+      "requested": [
+        5120,
+        2880
+      ],
+      "scene": [
+        2560,
+        1440
+      ],
+      "effect_base": [
+        960,
+        540
+      ]
+    }
+  ],
+  "changed_files": [
+    "DarkAgeRenderer.cpp",
+    "DarkAgeRenderer.h",
+    "MAP_DISPLAY_CLARITY_KR.md",
+    "MAP_DISPLAY_CLARITY_SOURCE_CHECKS.json",
+    "MapExploration.h",
+    "MapPortalChecks.cpp",
+    "PostProcessing.cpp",
+    "Shaders/Composite.fs",
+    "Shaders/World.vs",
+    "SimpleGame.vcxproj",
+    "WorldMap.cpp",
+    "WorldMap.h"
+  ],
+  "all_passed": true
+}

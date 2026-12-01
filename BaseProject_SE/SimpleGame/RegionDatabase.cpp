@@ -29,11 +29,10 @@ namespace Ashen
         std::string Encode(const Region& r)
         {
             std::ostringstream out;
-            out << std::setprecision(9) << r.lit << ' ' << r.harvested << ' ' << r.defeated << ' ' << r.aid
-                << ' ' << r.lastGiftLife << ' ' << r.lastTalkLife << ' ' << r.layoutVersion << ' '
-                << r.lootCollected << ' ' << r.enemyLoot[0].x << ' ' << r.enemyLoot[0].y << ' '
-                << r.enemyLoot[1].x << ' ' << r.enemyLoot[1].y << ' ' << r.enemyRespawn[0] << ' '
-                << r.enemyRespawn[1];
+            out << std::setprecision(9) << 0 << ' ' << r.harvested << ' ' << r.defeated << ' ' << r.aid << ' '
+                << r.lastGiftLife << ' ' << r.lastTalkLife << ' ' << r.layoutVersion << ' ' << r.lootCollected
+                << ' ' << r.enemyLoot[0].x << ' ' << r.enemyLoot[0].y << ' ' << r.enemyLoot[1].x << ' '
+                << r.enemyLoot[1].y << ' ' << r.enemyRespawn[0] << ' ' << r.enemyRespawn[1];
             return out.str();
         }
 
@@ -49,7 +48,6 @@ namespace Ashen
             {
                 return false;
             }
-            r.lit = lit != 0;
             for (unsigned i = 0; i < 2; ++i)
             {
                 if (!std::isfinite(r.enemyLoot[i].x) || !std::isfinite(r.enemyLoot[i].y) ||

@@ -772,7 +772,7 @@ namespace Ashen
             const auto& npc = pair.second;
             json.Object();
             json.String("id", std::to_string(npc.id));
-            json.String("origin_life", std::to_string(npc.originLife));
+            json.String("origin_life", "0"); // Retained JSON field; inheritance is disabled.
             json.String("village_id", VillageId(npc.village));
             json.Number("house_number", npc.houseLot + 1);
             WriteLocation(json, "house_location",

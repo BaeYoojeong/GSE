@@ -10,6 +10,8 @@ namespace RenderBatch
         float projection = 0, opacity = 1, emissionScale = 1, radiance = 1;
         std::uint32_t first = 0, count = 0;
         float localX = 0, localY = 0;
+        float bossTime = 0, bossCharge = 0, bossStrike = 0, bossPhase = 0;
+        float bossForwardX = 0, bossForwardY = 0, bossYaw = 0, bossFamily = 0;
     };
 
     bool Initialize(GLuint worldProgram);

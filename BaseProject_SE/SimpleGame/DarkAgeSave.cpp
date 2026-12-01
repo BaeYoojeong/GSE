@@ -41,17 +41,17 @@ namespace
 
     bool ReadLife(std::istream& in, LifeRecord& life)
     {
-        return static_cast<bool>(in >> life.id >> life.distance >> life.kills >> life.gifts >> life.rests >>
-                                 life.hope >> life.fear >> life.anger) &&
+        int reserved[4] = {};
+        return static_cast<bool>(in >> life.id >> life.distance >> life.kills >> life.gifts >> reserved[0] >>
+                                 reserved[1] >> reserved[2] >> reserved[3]) &&
                life.id > 0 && life.id < (std::numeric_limits<std::uint64_t>::max)() - 18 &&
                std::isfinite(life.distance) && life.distance >= 0 && life.kills >= 0 && life.gifts >= 0 &&
-               life.rests >= 0 && life.hope >= 0 && life.fear >= 0 && life.anger >= 0;
+               reserved[0] >= 0 && reserved[1] >= 0 && reserved[2] >= 0 && reserved[3] >= 0;
     }
 
     void WriteLife(std::ostream& out, const LifeRecord& life)
     {
-        out << life.id << ' ' << life.distance << ' ' << life.kills << ' ' << life.gifts << ' ' << life.rests
-            << ' ' << life.hope << ' ' << life.fear << ' ' << life.anger << '\n';
+        out << life.id << ' ' << life.distance << ' ' << life.kills << ' ' << life.gifts << " 0 0 0 0\n";
     }
 
     bool PreparePath(std::wstring& path, bool create = true)
@@ -211,7 +211,9 @@ bool Ashen::Game::Load(bool newGame)
          magic != "ASHEN_WORLD_V4" && magic != "ASHEN_WORLD_V5" &&
          (magic != "ASHEN_WORLD_V6" &&
           (magic != "ASHEN_WORLD_V7" &&
-           (magic != "ASHEN_WORLD_V8" && (magic != "ASHEN_WORLD_V9" && magic != "ASHEN_WORLD_V10"))))) ||
+           (magic != "ASHEN_WORLD_V8" &&
+            (magic != "ASHEN_WORLD_V9" && (magic != "ASHEN_WORLD_V10" &&
+                                           (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12"))))))) ||
         !std::isfinite(candidateHealth) || candidateHealth < 0 ||
         candidateHealth > 120 + (MaxLevel - 1) * 12 || candidateSupplies < 0 || candidateSupplies > 99 ||
         !ReadLife(in, candidateLife) || !ReadLocation(in, current) || !ReadLocation(in, camp))
@@ -273,7 +275,9 @@ bool Ashen::Game::Load(bool newGame)
         if (magic == "ASHEN_WORLD_V4" || magic == "ASHEN_WORLD_V5" ||
             (magic == "ASHEN_WORLD_V6" ||
              (magic == "ASHEN_WORLD_V7" ||
-              (magic == "ASHEN_WORLD_V8" || (magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10")))))
+              (magic == "ASHEN_WORLD_V8" ||
+               (magic == "ASHEN_WORLD_V9" || (magic == "ASHEN_WORLD_V10" ||
+                                              (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12")))))))
         {
             if (!(in >> region.enemyRespawn[0] >> region.enemyRespawn[1]))
             {
@@ -286,7 +290,10 @@ bool Ashen::Game::Load(bool newGame)
             if (magic != "ASHEN_WORLD_V4" && magic != "ASHEN_WORLD_V5" &&
                 (magic != "ASHEN_WORLD_V6" &&
                  (magic != "ASHEN_WORLD_V7" &&
-                  (magic != "ASHEN_WORLD_V8" && (magic != "ASHEN_WORLD_V9" && magic != "ASHEN_WORLD_V10")))))
+                  (magic != "ASHEN_WORLD_V8" &&
+                   (magic != "ASHEN_WORLD_V9" &&
+                    (magic != "ASHEN_WORLD_V10" &&
+                     (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12")))))))
             {
                 region.enemyRespawn[slot] = defeated ? EnemyRespawnSeconds : 0;
             }
@@ -313,7 +320,6 @@ bool Ashen::Game::Load(bool newGame)
             }
         }
 
-        region.lit = lit != 0;
 
         if (!loadedRegions.emplace(key, region).second)
         {
@@ -323,15 +329,14 @@ bool Ashen::Game::Load(bool newGame)
 
     auto checkpointState = loadedRegions.find(camp.chunk);
 
-    if (checkpointState == loadedRegions.end() || !checkpointState->second.lit || !(in >> count) ||
-        count > 1000000)
+    if (checkpointState == loadedRegions.end() || !(in >> count) || count > 1000000)
     {
         return reject();
     }
 
     const std::uint64_t expected = candidateLife.id - (candidateHealth > 0 ? 1 : 0);
 
-    if (count != expected)
+    if (magic == "ASHEN_WORLD_V12" ? count != 0 : count != expected)
     {
         return reject();
     }
@@ -352,7 +357,6 @@ bool Ashen::Game::Load(bool newGame)
         }
 
         memory.nature = static_cast<Nature>(nature);
-        memory.emotion = static_cast<Emotion>(emotion);
 
         if (!loadedMemories.emplace(memory.life.id, memory).second)
         {
@@ -385,10 +389,20 @@ bool Ashen::Game::Load(bool newGame)
     if (magic == "ASHEN_WORLD_V3" || magic == "ASHEN_WORLD_V4" || magic == "ASHEN_WORLD_V5" ||
         (magic == "ASHEN_WORLD_V6" ||
          (magic == "ASHEN_WORLD_V7" ||
-          (magic == "ASHEN_WORLD_V8" || (magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10")))))
+          (magic == "ASHEN_WORLD_V8" ||
+           (magic == "ASHEN_WORLD_V9" ||
+            (magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12")))))))
     {
-        if (!loadedSociety.Read(in, candidateLife.id) ||
-            loadedSociety.citizens.size() != loadedSociety.StoredFounders() + loadedMemories.size())
+        if (!loadedSociety.Read(in, candidateLife.id))
+        {
+            return reject();
+        }
+        const auto legacyResidents = static_cast<std::size_t>(
+            std::count_if(loadedSociety.citizens.begin(), loadedSociety.citizens.end(),
+                          [](const auto& pair) { return pair.second.originLife != 0; }));
+        const auto expectedResidents = loadedSociety.StoredFounders() +
+                                       (magic == "ASHEN_WORLD_V12" ? legacyResidents : loadedMemories.size());
+        if (loadedSociety.citizens.size() != expectedResidents)
         {
             return reject();
         }
@@ -407,7 +421,9 @@ bool Ashen::Game::Load(bool newGame)
     if ((magic == "ASHEN_WORLD_V5" ||
          (magic == "ASHEN_WORLD_V6" ||
           (magic == "ASHEN_WORLD_V7" ||
-           (magic == "ASHEN_WORLD_V8" || (magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10"))))) &&
+           (magic == "ASHEN_WORLD_V8" ||
+            (magic == "ASHEN_WORLD_V9" || (magic == "ASHEN_WORLD_V10" ||
+                                           (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12"))))))) &&
         !candidateChapter.Read(in))
     {
         return reject();
@@ -425,7 +441,7 @@ bool Ashen::Game::Load(bool newGame)
     if (stage > ChapterTwo::Stage::PilgrimRoad)
     {
         const auto road = loadedRegions.find(ChapterTwo::Road().chunk);
-        if (road == loadedRegions.end() || !road->second.lit)
+        if (road == loadedRegions.end())
         {
             return reject();
         }
@@ -433,32 +449,53 @@ bool Ashen::Game::Load(bool newGame)
     if (candidateChapter.Complete())
     {
         const auto tower = loadedRegions.find(ChapterTwo::Altar().chunk);
-        if (tower == loadedRegions.end() || !tower->second.lit)
+        if (tower == loadedRegions.end())
         {
             return reject();
         }
     }
     Inventory candidateInventory;
     if ((magic == "ASHEN_WORLD_V7" ||
-         (magic == "ASHEN_WORLD_V8" || (magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10"))) &&
+         (magic == "ASHEN_WORLD_V8" ||
+          (magic == "ASHEN_WORLD_V9" ||
+           (magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12"))))) &&
         !candidateInventory.Read(in))
     {
         return reject();
     }
     Waypoints candidateWaypoints;
-    if ((magic == "ASHEN_WORLD_V8" || (magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10")) &&
+    if ((magic == "ASHEN_WORLD_V8" ||
+         (magic == "ASHEN_WORLD_V9" ||
+          (magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12")))) &&
         !candidateWaypoints.Read(in))
     {
         return reject();
     }
-    if ((magic == "ASHEN_WORLD_V9" || magic == "ASHEN_WORLD_V10") && !loadedSociety.ReadEquipment(in))
+    if ((magic == "ASHEN_WORLD_V9" ||
+         (magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12"))) &&
+        !loadedSociety.ReadEquipment(in))
     {
         return reject();
     }
     MapExploration candidateExploration;
-    if (magic == "ASHEN_WORLD_V10" && !candidateExploration.Read(in))
+    if ((magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12")) &&
+        !candidateExploration.Read(in))
     {
         return reject();
+    }
+    TownBosses candidateBosses;
+    if ((magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12") && !candidateBosses.Read(in))
+    {
+        return reject();
+    }
+    std::uint64_t candidateDeaths = candidateLife.id - 1 + (candidateHealth > 0 ? 0 : 1);
+    if (magic == "ASHEN_WORLD_V12")
+    {
+        std::string marker;
+        if (!(in >> marker >> candidateDeaths) || marker != "RESPAWN_V1" || candidateDeaths > MaximumDeaths)
+        {
+            return reject();
+        }
     }
     std::string end;
 
@@ -482,7 +519,10 @@ bool Ashen::Game::Load(bool newGame)
             return reject();
         }
     }
-    const int oldSpacing = magic == "ASHEN_WORLD_V10" ? 0 : magic == "ASHEN_WORLD_V5" ? 8 : 5;
+    const int oldSpacing =
+        (magic == "ASHEN_WORLD_V10" || (magic == "ASHEN_WORLD_V11" || magic == "ASHEN_WORLD_V12")) ? 0
+        : magic == "ASHEN_WORLD_V5"                                                                ? 8
+                                                                                                   : 5;
     if (oldSpacing)
     {
         if (fromDatabase && !regionDatabase.Backup(savePath + L".pre-atlas-v10.sqlite3"))
@@ -526,20 +566,26 @@ bool Ashen::Game::Load(bool newGame)
     // Take a consistent SQLite backup once before committing the new inventory-bearing core format.
     if (fromDatabase &&
         (magic != "ASHEN_WORLD_V7" &&
-         (magic != "ASHEN_WORLD_V8" && (magic != "ASHEN_WORLD_V9" && magic != "ASHEN_WORLD_V10"))) &&
+         (magic != "ASHEN_WORLD_V8" &&
+          (magic != "ASHEN_WORLD_V9" &&
+           (magic != "ASHEN_WORLD_V10" && (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12"))))) &&
         !regionDatabase.Backup(savePath + L".pre-inventory-v7.sqlite3"))
     {
         RenderProfiler::Event("inventory_migration_backup_failed", regionDatabase.Error());
         return reject();
     }
     if (fromDatabase &&
-        (magic != "ASHEN_WORLD_V8" && (magic != "ASHEN_WORLD_V9" && magic != "ASHEN_WORLD_V10")) &&
+        (magic != "ASHEN_WORLD_V8" &&
+         (magic != "ASHEN_WORLD_V9" &&
+          (magic != "ASHEN_WORLD_V10" && (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12")))) &&
         !regionDatabase.Backup(savePath + L".pre-waypoints-v8.sqlite3"))
     {
         RenderProfiler::Event("waypoint_migration_backup_failed", regionDatabase.Error());
         return reject();
     }
-    if (fromDatabase && (magic != "ASHEN_WORLD_V9" && magic != "ASHEN_WORLD_V10") &&
+    if (fromDatabase &&
+        (magic != "ASHEN_WORLD_V9" &&
+         (magic != "ASHEN_WORLD_V10" && (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12"))) &&
         !regionDatabase.Backup(savePath + L".pre-equipment-v9.sqlite3"))
     {
         RenderProfiler::Event("equipment_migration_backup_failed", regionDatabase.Error());
@@ -572,7 +618,26 @@ bool Ashen::Game::Load(bool newGame)
         RenderProfiler::Event("madoka_outfit_backup_failed", regionDatabase.Error());
         return reject();
     }
+    if (fromDatabase && (magic != "ASHEN_WORLD_V11" && magic != "ASHEN_WORLD_V12") &&
+        !regionDatabase.Backup(savePath + L".pre-town-bosses-v11.sqlite3"))
+    {
+        RenderProfiler::Event("town_boss_backup_failed", regionDatabase.Error());
+        return reject();
+    }
+    if (magic != "ASHEN_WORLD_V12")
+    {
+        const bool backup =
+            fromDatabase ? regionDatabase.Backup(savePath + L".pre-respawn-v12.sqlite3")
+                         : CopyFileW(savePath.c_str(), (savePath + L".pre-respawn-v12.bak").c_str(), TRUE) ||
+                               GetLastError() == ERROR_FILE_EXISTS;
+        if (!backup)
+        {
+            RenderProfiler::Event("respawn_migration_backup_failed", regionDatabase.Error());
+            return reject();
+        }
+    }
     pendingAtlasMigration = oldSpacing;
+    bosses = std::move(candidateBosses);
     exploration = std::move(candidateExploration);
     waypoints = candidateWaypoints;
     inventory = candidateInventory;
@@ -584,11 +649,12 @@ bool Ashen::Game::Load(bool newGame)
     health = candidateHealth;
     supplies = candidateSupplies;
     life = candidateLife;
+    deathCount = candidateDeaths;
     origin = current.chunk;
     hero->position = current.local;
-    checkpoint = camp;
+    checkpoint = {TownWorld::Towns()[TownWorld::StartingTown].center, {384, 656}};
     regions = std::move(loadedRegions);
-    memories = std::move(loadedMemories);
+    memories.clear(); // Legacy memories were validated, then retired. Existing citizens are preserved.
     return true;
 }
 
@@ -604,7 +670,7 @@ bool Ashen::Game::Save()
     }
 
     std::ostringstream out;
-    out << std::setprecision(9) << "ASHEN_WORLD_V10 " << seed << ' ' << health << ' ' << supplies << '\n';
+    out << std::setprecision(9) << "ASHEN_WORLD_V12 " << seed << ' ' << health << ' ' << supplies << '\n';
     WriteLife(out, life);
     WriteLocation(out, Absolute(hero->position));
     WriteLocation(out, checkpoint);
@@ -629,7 +695,7 @@ bool Ashen::Game::Save()
     for (const auto& pair : snapshotRegions)
     {
         const Region& region = pair.second;
-        out << pair.first.x << ' ' << pair.first.y << ' ' << region.lit << ' ' << region.harvested << ' '
+        out << pair.first.x << ' ' << pair.first.y << ' ' << 0 << ' ' << region.harvested << ' '
             << region.defeated << ' ' << region.aid << ' ' << region.lastGiftLife << ' '
             << region.lastTalkLife << ' ' << region.layoutVersion << ' ' << region.lootCollected << ' '
             << region.enemyLoot[0].x << ' ' << region.enemyLoot[0].y << ' ' << region.enemyLoot[1].x << ' '
@@ -637,16 +703,7 @@ bool Ashen::Game::Save()
             << '\n';
     }
 
-    out << memories.size() << '\n';
-
-    for (const auto& pair : memories)
-    {
-        const Memory& memory = pair.second;
-        WriteLife(out, memory.life);
-        WriteLocation(out, memory.home);
-        out << static_cast<int>(memory.nature) << ' ' << static_cast<int>(memory.emotion) << ' '
-            << memory.bond << ' ' << memory.lastGiftLife << ' ' << memory.lastTalkLife << '\n';
-    }
+    out << 0 << '\n'; // Reserved legacy memory-count slot. No inheritance records are written.
 
     out << "GROWTH " << growth.level << ' ' << growth.experience << ' ' << growth.weapon << ' '
         << growth.magnetSeconds << ' ' << growth.lessons << ' ' << growth.itemsSeen << '\n';
@@ -656,6 +713,8 @@ bool Ashen::Game::Save()
     waypoints.Write(out);
     society.WriteEquipment(out);
     exploration.Write(out);
+    bosses.Write(out);
+    out << "RESPAWN_V1 " << deathCount << '\n';
     out << "END\n";
     const std::string data = out.str();
     RenderProfiler::Event("map_exploration_save", "chunks=" + std::to_string(exploration.Chunks()) +

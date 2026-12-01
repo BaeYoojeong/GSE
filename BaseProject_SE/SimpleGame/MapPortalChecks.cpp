@@ -57,12 +57,17 @@ namespace Ashen
         }
         game.waypoints = originalWaypoints;
         require(WorldMap::Hit(game, WorldMap::Left - 1, WorldMap::Top) < 0 &&
-                    WorldMap::TravelButton(650, 500) && !WorldMap::TravelButton(600, 500),
+                    WorldMap::TravelButton(WorldMap::TravelLeft + 20, WorldMap::TravelTop + 10) &&
+                    !WorldMap::TravelButton(WorldMap::TravelLeft - 1, WorldMap::TravelTop),
                 "map_background_and_travel_button_are_distinct");
         const auto pixels = WorldMap::BuildImage(game);
         require(pixels.size() == WorldMap::Width * WorldMap::Height * 4 &&
                     pixels == WorldMap::BuildImage(game),
                 "map_image_is_deterministic_and_sized");
+        require(!WorldMap::Contains(WorldMap::TravelLeft + 20, WorldMap::TravelTop + 10),
+                "travel_button_stays_outside_map_drag_area");
+        const auto densePixels = WorldMap::BuildImage(game, 1812, 822);
+        require(densePixels.size() == 1812u * 822u * 4u, "map_raster_supports_physical_display_density");
         bool opaque = true;
         for (std::size_t index = 3; index < pixels.size(); index += 4)
         {

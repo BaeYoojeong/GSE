@@ -137,14 +137,6 @@ namespace Ashen
         std::wstring InteractionPrompt() const override;
     };
 
-    class FireActor final : public InteractiveActor
-    {
-      public:
-        explicit FireActor(Game& owner);
-        bool Interact() override;
-        std::wstring InteractionPrompt() const override;
-    };
-
     class SettlerActor final : public InteractiveActor
     {
       public:

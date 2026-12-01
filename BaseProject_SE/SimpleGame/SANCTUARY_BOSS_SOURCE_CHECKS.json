@@ -1,0 +1,480 @@
+{
+  "schema": "sanctuary_boss_source_checks_1",
+  "date": "2026-11-29",
+  "scope": "source-only; no build, shader compilation, native tests or game execution",
+  "passed": true,
+  "checks": [
+    {
+      "name": "project_and_filter_register_TownBosses.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBossActors.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBossGeometry.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBossChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_SANCTUARY_BOSS_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_SANCTUARY_BOSS_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_register_Assets\\Concepts\\LumielBoss.png",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.cpp_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.cpp_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.cpp_DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.cpp_RenderProfiler.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.cpp_WorldScenery.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossActors.cpp_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossActors.cpp_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossActors.cpp_DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossActors.cpp_RenderProfiler.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossGeometry.cpp_TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossGeometry.cpp_Facing.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossChecks.cpp_AcceptanceChecks.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossChecks.cpp_DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossChecks.cpp_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossChecks.cpp_TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossChecks.cpp_WorldAtlas.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBosses.h_TownWorld.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossActors.h_WorldActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossGeometry.h_MeshCache.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_include_TownBossGeometry.h_WorldTypes.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "compatible_save_guard_!candidateChapter.Read(in)",
+      "passed": true,
+      "detail": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "compatible_save_guard_!candidateInventory.Read(in)",
+      "passed": true,
+      "detail": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "compatible_save_guard_!candidateWaypoints.Read(in)",
+      "passed": true,
+      "detail": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "compatible_save_guard_!loadedSociety.ReadEquipment(in)",
+      "passed": true,
+      "detail": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "name": "compatible_save_guard_!candidateExploration.Read(in)",
+      "passed": true,
+      "detail": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "v11_boss_record_is_optional_for_old_saves",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v11_backup_precedes_game_state_commit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_record_written_in_atomic_core",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new_v11_header",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v11_skips_old_atlas_spacing_migration",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy_fixture_replaces_complete_version_token",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy_fixture_omits_new_trailing_sections",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "old_actor_kind_ordinals_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "twelve_region_slots",
+      "passed": true,
+      "detail": [
+        [
+          "-7",
+          "-4"
+        ],
+        [
+          "4",
+          "-6"
+        ],
+        [
+          "10",
+          "-6"
+        ],
+        [
+          "-9",
+          "2"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "8",
+          "2"
+        ],
+        [
+          "-3",
+          "6"
+        ],
+        [
+          "-14",
+          "-6"
+        ],
+        [
+          "7",
+          "-7"
+        ],
+        [
+          "15",
+          "2"
+        ],
+        [
+          "-15",
+          "3"
+        ],
+        [
+          "9",
+          "7"
+        ]
+      ]
+    },
+    {
+      "name": "only_first_sanctuary_enabled",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "arena_is_outside_home_districts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "entry_starts_inside_retreat_boundary",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "arena_ring_and_entrance_fit_chunk",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "arena_skips_normal_chunk_generation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "monster_exclusion_routes_through_existing_enable_guard",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "quarries_use_shared_safe_land_selection",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "citizen_path_and_movement_avoid_arena",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "existing_residents_are_relocated_without_new_ids",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "death_and_waypoint_reset_battles",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "ranged_attacks_use_dedicated_boss_damage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "first_reward_and_clear_written_together",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_logic_uses_existing_pause_guard",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "fixed_boss_pose_key_no_time_or_positions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "telegraph_mesh_uses_instance_circle_radius",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_ground_and_sky_cues_use_shared_cached_mesh",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "map_marker_respects_fog",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_hud_and_first_region_hint",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new_acceptance_cases_registered",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_concept_is_valid_png_signature",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "concept_is_landscape",
+      "passed": true,
+      "detail": [
+        1672,
+        941
+      ]
+    }
+  ],
+  "save_version_matrix": {
+    "!candidateChapter.Read(in)": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "!candidateInventory.Read(in)": [
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "!candidateWaypoints.Read(in)": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "!loadedSociety.ReadEquipment(in)": [
+      9,
+      10,
+      11
+    ],
+    "!candidateExploration.Read(in)": [
+      10,
+      11
+    ]
+  },
+  "acceptance_cases_added_but_not_executed": [
+    "town_boss_registry_enables_only_the_first_sanctuary",
+    "boss_arena_is_land_and_excluded_from_citizen_routes_and_monster_spawns",
+    "both_boss_phases_have_finite_eight_direction_volume_geometry",
+    "boss_save_rejects_bits_outside_registered_towns",
+    "clear_arena_starts_with_no_tutorial_gate",
+    "sanctuary_boss_is_an_auto_aim_target",
+    "first_boss_pattern_telegraphs_a_radial_pulse",
+    "opening_an_inventory_freezes_boss_attacks",
+    "second_boss_pattern_marks_three_snapshot_star_impacts",
+    "falling_star_targets_stop_tracking_after_the_warning",
+    "second_phase_changes_the_cross_to_diagonal_beams",
+    "leaving_the_arena_cancels_and_resets_the_battle",
+    "cancelled_boss_can_be_challenged_again",
+    "first_victory_persists_the_clear_and_its_reward_together",
+    "atomic_database_core_contains_the_new_boss_clear_mask",
+    "boss_clear_roundtrip_keeps_rewards_and_discards_transient_battles",
+    "cleared_boss_supports_repeat_challenges",
+    "repeat_victory_does_not_duplicate_first_clear_gold",
+    "boss_checks_restore_the_isolated_acceptance_profile"
+  ],
+  "concept": {
+    "path": "Assets/Concepts/LumielBoss.png",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "02305e7d9ee511fdeed6c40750936107e6b81e66f92ed648cb4196c635df6695",
+    "generator": "built-in ImageGen"
+  },
+  "runtime_validation": "not_run_by_user_preference",
+  "performance_measurements": "not_run",
+  "notes": [
+    "Only the sanctuary region is active; the other eleven are reserved registrations.",
+    "Native acceptance cases are source additions, not reported as passing tests."
+  ]
+}

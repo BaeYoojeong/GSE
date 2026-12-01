@@ -1,0 +1,511 @@
+{
+  "date": "2026-11-30",
+  "scope": "source_only",
+  "passed": true,
+  "checks": [
+    {
+      "name": "twelve_distinct_signature_attacks",
+      "passed": true,
+      "evidence": [
+        [
+          "StarLion",
+          [
+            "LionRush",
+            "CometLine",
+            "Starfall"
+          ]
+        ],
+        [
+          "RoseQueen",
+          [
+            "ThornCarousel",
+            "PetalRing",
+            "RootLine"
+          ]
+        ],
+        [
+          "TideSerpent",
+          [
+            "TidalRush",
+            "ParallelWaves",
+            "MoonRing"
+          ]
+        ],
+        [
+          "ForestStag",
+          [
+            "AntlerCharge",
+            "RootLine",
+            "TailScythe"
+          ]
+        ],
+        [
+          "SanctuaryGuardian",
+          [
+            "AstralWarp",
+            "Starfall",
+            "Cross"
+          ]
+        ],
+        [
+          "AmethystGolem",
+          [
+            "SeismicMarch",
+            "CrystalGrid",
+            "Pulse"
+          ]
+        ],
+        [
+          "MeadowGryphon",
+          [
+            "SkyDive",
+            "LightningFork",
+            "WindSpokes"
+          ]
+        ],
+        [
+          "FrostMoth",
+          [
+            "BlizzardOrbit",
+            "FrostGarden",
+            "ParallelWaves"
+          ]
+        ],
+        [
+          "LunarTurtle",
+          [
+            "MoonShellRoll",
+            "MoonRing",
+            "Starfall"
+          ]
+        ],
+        [
+          "SunScorpion",
+          [
+            "BurrowAmbush",
+            "TailScythe",
+            "SandBursts"
+          ]
+        ],
+        [
+          "WindOwl",
+          [
+            "GaleStrafe",
+            "WindSpokes",
+            "LightningFork"
+          ]
+        ],
+        [
+          "DawnDragon",
+          [
+            "DawnBreath",
+            "DawnFan",
+            "CometLine"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "all_twenty_seven_patterns_have_dispatch_and_names",
+      "passed": true,
+      "evidence": "14 original definitions + 12 signatures + TailScythe; name array is compile-time count checked."
+    },
+    {
+      "name": "existing_enum_ids_preserved",
+      "passed": true,
+      "evidence": "Old pattern IDs and the first three shape IDs retain their ordinal values."
+    },
+    {
+      "name": "signature_plan_is_captured_once",
+      "passed": true,
+      "evidence": "Actor builds one plan at windup start, then samples it without re-aiming execution."
+    },
+    {
+      "name": "stationary_spells_keep_current_origin",
+      "passed": true,
+      "evidence": "Subsequent stationary spells start at the moved boss position."
+    },
+    {
+      "name": "actual_actor_movement_and_direction",
+      "passed": true,
+      "evidence": "Timeline changes scene actor position and faces the traveled direction."
+    },
+    {
+      "name": "arena_bounded_endpoints_and_orbit",
+      "passed": true,
+      "evidence": "Captured target and endpoints clamp to radius 238; the circular orbit has radius 160."
+    },
+    {
+      "name": "rim_charge_fallbacks",
+      "passed": true,
+      "evidence": "Lion/stag and turtle replace too-short lanes at the arena rim."
+    },
+    {
+      "name": "swept_contact_and_one_hit_per_leg",
+      "passed": true,
+      "evidence": "Time interval is subdivided and each traveled segment is swept; one successful contact per leg."
+    },
+    {
+      "name": "pulse_schedule_and_overlap_union",
+      "passed": true,
+      "evidence": "Each due pulse is dispatched once, with overlapping shapes combined into one damage decision."
+    },
+    {
+      "name": "sequential_static_spells",
+      "passed": true,
+      "evidence": "Falling stars, waves and comet circles have separate scheduled events."
+    },
+    {
+      "name": "warning_before_first_impact_and_followup",
+      "passed": true,
+      "evidence": "First landing/eruption is marked through windup; later lanes and events have individual warning windows."
+    },
+    {
+      "name": "capsule_and_cone_collision",
+      "passed": true,
+      "evidence": "Capsule uses nearest point on the full segment; sector uses radius and wrapped angle."
+    },
+    {
+      "name": "recovery_and_phase_snapshot",
+      "passed": true,
+      "evidence": "Pattern-specific recovery periods and captured damage phase remain fixed for the active plan."
+    },
+    {
+      "name": "air_burrow_blink_targeting_consistent",
+      "passed": true,
+      "evidence": "Auto-aim selection and direct/projectile damage both check the same actor targetability."
+    },
+    {
+      "name": "ui_pause_precedes_combat_updates",
+      "passed": true,
+      "evidence": "Paused WorldActor returns before timers, movement, attack events, and boss animation advance."
+    },
+    {
+      "name": "defeat_cancels_attack_timeline",
+      "passed": true,
+      "evidence": "Defeat removes pending contacts and pulses before the existing fade."
+    },
+    {
+      "name": "analytic_markers_use_finite_cached_meshes",
+      "passed": true,
+      "evidence": {
+        "key_values": [
+          "0x42534d56",
+          "1",
+          "2",
+          "static_cast<unsigned>(std::lround(strike.halfAngle * 10000))",
+          "1",
+          "0",
+          "3"
+        ],
+        "note": "Only fixed half-opening angles and primitive IDs enter keys. Scale/yaw/position are instances."
+      }
+    },
+    {
+      "name": "capsule_visual_matches_world_lane",
+      "passed": true,
+      "evidence": "One scaled/rotated rectangle and endpoint discs represent exactly the capsule lane."
+    },
+    {
+      "name": "shader_rotation_after_scale_and_both_paths",
+      "passed": true,
+      "evidence": "Negative rig family rotates analytic markers; instanced and fallback uniforms share the same shader path."
+    },
+    {
+      "name": "body_height_motion_and_names",
+      "passed": true,
+      "evidence": "Body lift, altitude shadow, name height, running wings/legs, burrow fade and low rolling pose are wired."
+    },
+    {
+      "name": "hud_exposes_action_and_pattern",
+      "passed": true,
+      "evidence": "Boss HUD shows preparation, movement, hidden/airborne, attack or recovery with the pattern name."
+    },
+    {
+      "name": "event_logs_avoid_per_frame_position_output",
+      "passed": true,
+      "evidence": "Logs sit at attack transitions, pulse dispatch, actual contact attempt and recovery; sampling itself has no log."
+    },
+    {
+      "name": "registration_SimpleGame.vcxproj",
+      "passed": true,
+      "evidence": {
+        "TownBossSequence.cpp": "ClCompile",
+        "TownBossSequence.h": "ClInclude",
+        "BossMovementChecks.cpp": "ClCompile",
+        "BOSS_COMBAT_VARIETY_KR.md": "None",
+        "BOSS_COMBAT_VARIETY_SOURCE_CHECKS.json": "None"
+      }
+    },
+    {
+      "name": "registration_SimpleGame.vcxproj.filters",
+      "passed": true,
+      "evidence": {
+        "TownBossSequence.cpp": "ClCompile",
+        "TownBossSequence.h": "ClInclude",
+        "BossMovementChecks.cpp": "ClCompile",
+        "BOSS_COMBAT_VARIETY_KR.md": "None",
+        "BOSS_COMBAT_VARIETY_SOURCE_CHECKS.json": "None"
+      }
+    },
+    {
+      "name": "portable_compilation_settings_and_shader_copy",
+      "passed": true,
+      "evidence": "All four configurations keep C++17/no PCH; modified World.vs remains a copied output asset."
+    },
+    {
+      "name": "existing_save_respawn_labels_and_batch_layout_untouched",
+      "passed": true,
+      "evidence": {
+        "files": [
+          "DarkAgeSave.cpp",
+          "DarkAgeGame.cpp",
+          "ActorNameplates.cpp",
+          "MonsterArchetypes.cpp",
+          "ProjectileActor.cpp",
+          "RenderBatch.cpp",
+          "RenderBatch.h",
+          "TownBossGeometry.cpp",
+          "TownBossAnimation.cpp",
+          "WorldTypes.h"
+        ],
+        "note": "Compared against the current-user-work baseline, including V12 respawn, merchant labels and 96-byte instances."
+      }
+    },
+    {
+      "name": "opt_in_native_checks_registered_but_not_run",
+      "passed": true,
+      "evidence": "Added source cases for motion bounds, sweep contact, cone/capsule, air/burrow, phase 2 and sequential attacks; execution intentionally omitted."
+    },
+    {
+      "name": "balanced_delimiters_AcceptanceChecks.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_AcceptanceChecks.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_AcceptanceChecks.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_AcceptanceChecks.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_BossMovementChecks.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_BossMovementChecks.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_DarkAgeCombat.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_DarkAgeCombat.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_DarkAgeRenderer.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_DarkAgeRenderer.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossActors.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossActors.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossActors.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossActors.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossChecks.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossChecks.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBosses.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBosses.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBosses.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBosses.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossPatterns.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossPatterns.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossPatterns.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossPatterns.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossSequence.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossSequence.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TownBossSequence.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_TownBossSequence.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_WorldScene.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_WorldScene.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_Shaders\\World.vs",
+      "passed": true,
+      "evidence": "String/comment-aware lexical delimiter scan only; no compilation."
+    },
+    {
+      "name": "local_includes_Shaders\\World.vs",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "changed_source_whitespace",
+      "passed": true,
+      "evidence": "No trailing source or documentation whitespace."
+    }
+  ],
+  "executed": {
+    "cpp_build": false,
+    "shader_compile": false,
+    "game": false,
+    "native_acceptance": false,
+    "visual_review": false,
+    "performance_measurement": false
+  },
+  "limitations": [
+    "String/XML/lexical source checks do not prove compilation, gameplay, visuals or frame cost."
+  ],
+  "changed_sources": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "BossMovementChecks.cpp",
+    "BOSS_COMBAT_VARIETY_KR.md",
+    "DarkAgeCombat.cpp",
+    "DarkAgeRenderer.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "TownBossActors.cpp",
+    "TownBossActors.h",
+    "TownBossChecks.cpp",
+    "TownBosses.cpp",
+    "TownBosses.h",
+    "TownBossPatterns.cpp",
+    "TownBossPatterns.h",
+    "TownBossSequence.cpp",
+    "TownBossSequence.h",
+    "TOWN_BOSSES_KR.md",
+    "WorldScene.cpp",
+    "Shaders/World.vs"
+  ]
+}

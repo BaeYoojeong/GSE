@@ -1,3 +1,4 @@
+#include "TownBosses.h"
 #include "WorldSociety.h"
 #include "WorldAtlas.h"
 #include "DarkAgeGame.h"
@@ -164,7 +165,7 @@ namespace Ashen
     void WorldSociety::SetDestination(CitizenRecord& npc, Vec2 goal, Activity activity)
     {
         const auto location = Locate(npc.village, goal);
-        if (!WorldAtlas::Traversable(location.chunk))
+        if (!WorldAtlas::Traversable(location.chunk) || TownBossWorld::Reserved(location.chunk))
         {
             goal = InFrame(WorldAtlas::NearbyLand(location.chunk), {384, 600}, npc.village);
         }
@@ -194,7 +195,7 @@ namespace Ashen
                 return false;
             }
             const Location location = Locate(npc.village, point);
-            if (!WorldAtlas::Traversable(location.chunk))
+            if (!WorldAtlas::Traversable(location.chunk) || TownBossWorld::Reserved(location.chunk))
             {
                 return false;
             }

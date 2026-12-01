@@ -24,7 +24,7 @@ namespace Ashen
         case ChapterTwo::Stage::RingBell:
             return L"E 종 울리기 · 종탑 복구와 보상 받기";
         case ChapterTwo::Stage::Complete:
-            return L"E 복구한 종탑 · 다음 삶의 거점으로 지정";
+            return L"E 복구한 종탑 살펴보기";
         default:
             return L"E 달빛 성소의 종탑 · Q 원정 목표";
         }

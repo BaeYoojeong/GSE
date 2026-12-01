@@ -15,9 +15,7 @@ namespace Ashen
         }
         if (target.kind == Kind::Player)
         {
-            const Location place = game.PlayerLocation();
-            return !game.Dead() &&
-                   !(game.Lit(place.chunk) && DistanceSquared(place.local, {384, 384}) < 104 * 104);
+            return !game.Dead();
         }
         const auto* npc = target.kind == Kind::Citizen ? game.society.Find(target.memory) : nullptr;
         return npc && npc->health > 0 && npc->reviveProtection <= 0;
@@ -130,7 +128,7 @@ namespace Ashen
             const float direction = distance < profile.preferredDistance * .60f ? -1.f
                                     : distance > profile.preferredDistance      ? 1.f
                                                                                 : 0.f;
-            const float step = seconds * (direction < 0 ? 62 : 76) * direction;
+            const float step = seconds * profile.movement * (direction < 0 ? .8f : 1.f) * direction;
             game.Move(monster, {(goal.x - from.x) / distance * step, (goal.y - from.y) / distance * step});
         }
         if (!stationary)

@@ -12,6 +12,8 @@
 #include "Waypoints.h"
 #include "MapExploration.h"
 #include "CombatEffects.h"
+#include "Stamina.h"
+#include "TownBosses.h"
 #include <memory>
 #include <map>
 #include <set>
@@ -61,8 +63,7 @@ namespace Ashen
         void BenchmarkTraverse(unsigned frame);
         void Interact();
         void Give();
-        void ChooseEmotion(Emotion emotion);
-        void ContinueLife();
+        void Respawn();
         void ClearInput();
         bool Save();
         bool CombatTarget(const WorldActor& actor) const;
@@ -77,6 +78,7 @@ namespace Ashen
         void GrantDebugGold();
         float DamageForWeapon(ItemId item) const;
         Inventory inventory;
+        Stamina stamina;
         ActorId requestedShop = 0;
         ActorId tradingMerchant = 0;
         int requestedMap = -1;
@@ -112,6 +114,7 @@ namespace Ashen
         void TogglePK();
         WorldSociety society;
         ChapterTwo chapter;
+        TownBosses bosses;
         bool LevelOneComplete() const;
         bool pkEnabled = false;
         bool inputBlocked = false;
@@ -168,11 +171,9 @@ namespace Ashen
         std::uint64_t Hash(ChunkKey key, unsigned salt = 0) const;
         unsigned Biome(ChunkKey key) const;
         bool EnemySlotEnabled(ChunkKey key, int slot) const;
-        bool Lit(ChunkKey key) const;
         std::wstring NatureName(Nature nature) const;
-        std::wstring EmotionName(Emotion emotion) const;
         std::wstring Description(const WorldActor& actor) const;
-        std::wstring LegacyDirection() const;
+
         std::wstring VillageDirection(int targetTown = -1) const;
 
         bool arrows[4] = {};
@@ -182,13 +183,15 @@ namespace Ashen
         float health = 100;
         float elapsed = 0;
         int supplies = 3;
-        LifeRecord life;
+        LifeRecord life; // Stable character identity and cumulative journey counters.
+        static constexpr std::uint64_t MaximumDeaths = 1000000000;
+        std::uint64_t deathCount = 0;
         Progression growth;
-        std::map<std::uint64_t, Memory> memories;
+        std::map<std::uint64_t, Memory>
+            memories; // Reserved compatibility container; never populated at runtime.
         std::wstring notice;
         std::wstring dialogue;
         ActorId conversation = 0;
-        bool choiceMade = false;
 
       private:
         friend class FarSimulation;
@@ -197,11 +200,12 @@ namespace Ashen
         friend class WorldSociety;
         friend class ChapterTwo;
         friend class BellKeeperActor;
+        friend class TownBosses;
+        friend class TownBossActor;
         friend class WorldMonitor;
         friend class CitizenActor;
         friend class MarketStallActor;
         friend class HerbActor;
-        friend class FireActor;
         friend class SettlerActor;
         friend class GraveActor;
         friend class PlayerActor;
@@ -214,8 +218,9 @@ namespace Ashen
         void Stream();
         void BuildChunk(ChunkKey key, ActorId root);
         void SpawnSettlement(ChunkKey key, ActorId root);
+        void DecorateChunk(ChunkKey key, ActorId root);
         WorldActor& Spawn(Kind kind, ChunkKey chunk, ActorId parent, Vec2 position, int slot = 0);
-        void SpawnMemory(const Memory& memory);
+
         void Die();
         void Attack();
         void AdvanceCasting(float seconds);
@@ -253,7 +258,6 @@ namespace Ashen
         void AdvancePlayerEffects(float seconds);
         float attackTimer = 0;
         float immunity = 0;
-        float restTimer = 0;
         float saveTimer = 0;
         float noticeTimer = 0;
         bool storageHealthy = true;
@@ -261,6 +265,7 @@ namespace Ashen
         mutable bool regionReadFailed = false;
         bool writable = true;
         bool initialized = false;
+        bool deathHandled = false;
         unsigned pauseSources = 0;
         bool dirty = false;
         std::wstring savePath;

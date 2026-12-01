@@ -5,6 +5,8 @@
 #include "ShaderProgram.h"
 #include <algorithm>
 #include <iostream>
+#include <cmath>
+#include <string>
 
 namespace
 {
@@ -205,11 +207,18 @@ bool PostProcessing::Resize(int width, int height)
     GLint maxSize = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
 
-    if (width > maxSize || height > maxSize)
+    if (maxSize < 1)
     {
-        std::cerr << "Post-processing size exceeds GL_MAX_TEXTURE_SIZE; retaining previous buffers.\n";
         return false;
     }
+    const int requestedWidth = width, requestedHeight = height;
+    // Native pixels through 1440p. Bound fill rate and HDR attachment memory on 4K/HiDPI displays.
+    constexpr double ScenePixelBudget = 2560.0 * 1440.0;
+    const double scale =
+        (std::min)({1.0, std::sqrt(ScenePixelBudget / (static_cast<double>(width) * height)),
+                    static_cast<double>(maxSize) / width, static_cast<double>(maxSize) / height});
+    width = (std::max)(1, static_cast<int>(std::floor(width * scale)));
+    height = (std::max)(1, static_cast<int>(std::floor(height * scale)));
 
     if (buffers.scene.width == width && buffers.scene.height == height)
     {
@@ -218,7 +227,9 @@ bool PostProcessing::Resize(int width, int height)
 
     Buffers replacement;
     glActiveTexture(GL_TEXTURE0);
-    const int halfW = (std::max)(1, (width + 1) / 2), halfH = (std::max)(1, (height + 1) / 2);
+    const float effectScale = (std::min)({.5f, 960.f / width, 540.f / height});
+    const int halfW = (std::clamp)(static_cast<int>(std::ceil(width * effectScale)), 1, 960);
+    const int halfH = (std::clamp)(static_cast<int>(std::ceil(height * effectScale)), 1, 540);
     bool ok = Allocate(replacement.scene, width, height, true);
     int levelWidth = halfW, levelHeight = halfH;
 
@@ -247,6 +258,11 @@ bool PostProcessing::Resize(int width, int height)
 
     Delete(buffers);
     buffers = replacement;
+    RenderProfiler::Event("scene_resolution",
+                          "requested=" + std::to_string(requestedWidth) + "x" +
+                              std::to_string(requestedHeight) + " scene=" + std::to_string(width) + "x" +
+                              std::to_string(height) + " bloom_base=" + std::to_string(halfW) + "x" +
+                              std::to_string(halfH));
     return true;
 }
 

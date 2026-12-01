@@ -20,7 +20,7 @@ namespace
 
 bool RenderBatch::Initialize(GLuint worldProgram)
 {
-    static_assert(sizeof(Instance) == 64, "Instance layout must match World.vs attributes 4-8.");
+    static_assert(sizeof(Instance) == 96, "Instance layout must match World.vs attributes 4-10.");
     program = worldProgram;
     enabled = RenderProfiler::Environment("ASHEN_BATCHING") != "0";
     glGenVertexArrays(1, &vao);
@@ -46,7 +46,13 @@ bool RenderBatch::Initialize(GLuint worldProgram)
     glEnableVertexAttribArray(8);
     glVertexAttribPointer(8, 2, GL_FLOAT, GL_FALSE, sizeof(Instance),
                           reinterpret_cast<void*>(offsetof(Instance, localX)));
-    for (GLuint attribute = 4; attribute <= 8; ++attribute)
+    glEnableVertexAttribArray(9);
+    glVertexAttribPointer(9, 4, GL_FLOAT, GL_FALSE, sizeof(Instance),
+                          reinterpret_cast<void*>(offsetof(Instance, bossTime)));
+    glEnableVertexAttribArray(10);
+    glVertexAttribPointer(10, 4, GL_FLOAT, GL_FALSE, sizeof(Instance),
+                          reinterpret_cast<void*>(offsetof(Instance, bossForwardX)));
+    for (GLuint attribute = 4; attribute <= 10; ++attribute)
     {
         glVertexAttribDivisor(attribute, 1);
     }

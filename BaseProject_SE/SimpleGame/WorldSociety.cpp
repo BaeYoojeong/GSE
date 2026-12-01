@@ -1,3 +1,4 @@
+#include "TownBosses.h"
 #include "WorldSociety.h"
 #include "MonsterArchetypes.h"
 #include "DarkAgeGame.h"
@@ -57,19 +58,26 @@ namespace Ashen
         }
     }
 
-    void WorldSociety::Initialize(const std::map<std::uint64_t, Memory>& memories)
+    void WorldSociety::Initialize(const std::map<std::uint64_t, Memory>&)
     {
         ExpandTowns();
 
 
-        for (const auto& pair : memories)
-        {
-            AddHeir(pair.second);
-        }
-
         for (auto& pair : citizens)
         {
             EnsureGrounds(pair.second.village);
+            auto& resident = pair.second;
+            if (TownBossWorld::Reserved(Locate(resident.village, resident.position).chunk))
+            {
+                resident.position = TownWorld::Door(resident.houseLot);
+                resident.activityGoal = resident.position;
+                resident.goalActivity = Activity::Dead;
+                resident.target = 0;
+                resident.travelCommitSeconds = 0;
+                resident.motionVelocity = {};
+                resident.motionOrigin = resident.position;
+                RenderProfiler::Event("boss_arena_resident_relocated", "npc=" + std::to_string(resident.id));
+            }
             if (pair.second.health <= 0)
             {
                 Revive(pair.second, "load_revive");
@@ -85,36 +93,6 @@ namespace Ashen
                                       8);
             ground.position = SafeQuarryPosition(ground.village, ground.slot, ground.spawnVariant);
         }
-    }
-
-    void WorldSociety::AddHeir(const Memory& memory)
-    {
-        if (Find(18 + memory.life.id))
-        {
-            return;
-        }
-        CitizenRecord npc;
-        npc.id = 18 + memory.life.id;
-        npc.originLife = memory.life.id;
-        npc.village = TownWorld::Towns()[TownWorld::Nearest(memory.home.chunk)].center;
-        npc.houseLot = VacantLot(npc.village);
-        // Birth records keep the death site; the new person's settlement home is the safe road.
-        npc.position = ActivityPosition(npc, Activity::Rest);
-        npc.profession = memory.nature == Nature::Guardian ? Profession::Hunter
-                         : memory.nature == Nature::Giver  ? Profession::Merchant
-                                                           : Profession::Seeker;
-        npc.ambition = memory.nature == Nature::Guardian ? Ambition::Vitality : Ambition::Insight;
-        npc.raidWeight = memory.emotion == Emotion::Anger ? .72f : .08f;
-        if (npc.raidWeight >= .6f)
-        {
-            npc.ambition = Ambition::Wealth;
-        }
-        npc.lastGiftLife = memory.lastGiftLife;
-        npc.lastTalkLife = memory.lastTalkLife;
-        npc.coins = 0;
-        npc.goods = 0;
-        citizens.emplace(npc.id, npc);
-        EnsureGrounds(npc.village);
     }
 
     const CitizenRecord* WorldSociety::Find(std::uint64_t id) const
@@ -319,18 +297,6 @@ namespace Ashen
         const Location player = game.Absolute(game.hero->position);
         const Vec2 playerPoint = InFrame(player.chunk, player.local, npc.village);
         const bool playerNearby = !game.Dead() && Near(npc.position, playerPoint, 340);
-        const Memory* origin = npc.originLife ? game.MemoryAt(npc.originLife) : nullptr;
-        if (origin && playerNearby && npc.hostileSeconds <= 0 && npc.raidWeight < .6f)
-        {
-            if (origin->nature == Nature::Giver && origin->bond > 0 && npc.attackTimer <= 0 &&
-                game.health < game.MaxHealth() && Near(npc.position, playerPoint, 100))
-            {
-                game.health = (std::min)(game.MaxHealth(), game.health + 8);
-                npc.attackTimer = 12;
-                game.Notify(L"전승자가 상처를 돌봅니다 · 체력 +8");
-            }
-        }
-
         npc.migrationCooldown = (std::max)(0.0f, npc.migrationCooldown - dt);
         if (DefendAgainstMonsters(game, npc, dt))
         {
@@ -639,17 +605,19 @@ namespace Ashen
             else if (!game.Dead())
             {
                 const Location player = game.Absolute(game.hero->position);
-                if (!Monsters::Ranged(
-                        static_cast<unsigned>(Monsters::QuarryType(ground.village, ground.slot))) &&
+                if (!Monsters::Ranged(Monsters::RegionalVariant(Locate(ground.village, ground.position).chunk,
+                                                                ground.slot)) &&
                     game.chunks.count(Locate(ground.village, ground.position).chunk) &&
                     ground.attackTimer <= 0 &&
                     Near(InFrame(player.chunk, player.local, ground.village), ground.position, 55) &&
                     game.ClearPath(game.hero->position, game.Relative({ground.village, ground.position})))
                 {
-                    ground.attackTimer = 1.6f;
+                    const auto& profile = Monsters::Get(Monsters::RegionalVariant(
+                        Locate(ground.village, ground.position).chunk, ground.slot));
+                    ground.attackTimer = profile.cooldown;
                     if (game.immunity <= 0)
                     {
-                        game.ReceiveDamage(8);
+                        game.ReceiveDamage(profile.damage * .4f, profile.poison);
                     }
                 }
             }
@@ -809,7 +777,6 @@ namespace Ashen
         if (npc.health <= 0)
         {
             Kill(game, npc, nullptr, true);
-            ++game.life.anger;
             game.Notify(L"주민의 재산을 획득했습니다. 주민은 마을에서 즉시 부활합니다.");
         }
         game.dirty = true;
@@ -868,22 +835,40 @@ namespace Ashen
         auto& npc = it->second;
         if (npc.lastGiftLife == game.life.id || game.supplies <= 0 || npc.goods >= 99)
         {
-            game.Notify(L"나눔 불가 · 이번 삶의 나눔 이력과 양쪽 물자를 확인하세요.");
+            game.Notify(L"나눔 불가 · 이번 여정의 나눔 이력과 양쪽 물자를 확인하세요.");
             return false;
         }
         --game.supplies;
         ++npc.goods;
         npc.lastGiftLife = game.life.id;
         ++game.life.gifts;
-        ++game.life.hope;
-        if (npc.originLife)
-        {
-            ++game.memories.at(npc.originLife).bond;
-            game.memories.at(npc.originLife).lastGiftLife = game.life.id;
-        }
         game.dirty = true;
-        game.Notify(L"물자를 나눴습니다. 주민의 생활과 이번 삶에 기록됩니다.");
+        game.Notify(L"물자를 나눴습니다. 주민의 생활과 모험 기록에 반영됩니다.");
         return true;
+    }
+
+    std::wstring WorldSociety::DisplayName(std::uint64_t id)
+    {
+        if (!id)
+        {
+            return L"여행자";
+        }
+        static const wchar_t* surnames[] = {L"강", L"고", L"권", L"김", L"남", L"문", L"백", L"서",
+                                            L"신", L"안", L"유", L"윤", L"이", L"임", L"정", L"한"};
+        static const wchar_t* given[] = {
+            L"가온", L"가람", L"건우", L"나래", L"나린", L"나율", L"다온", L"다은", L"다희", L"라온", L"라희",
+            L"로아", L"루나", L"루미", L"리아", L"마루", L"미나", L"미리", L"민서", L"민아", L"보라", L"보미",
+            L"새봄", L"서아", L"서연", L"서우", L"서윤", L"서린", L"세라", L"세린", L"소라", L"소율", L"수아",
+            L"수빈", L"수연", L"시온", L"시아", L"아라", L"아린", L"아영", L"여울", L"예나", L"예린", L"예은",
+            L"유나", L"유리", L"유진", L"유하", L"윤아", L"은하", L"이안", L"이솔", L"지안", L"지우", L"채린",
+            L"채아", L"하나", L"하늘", L"하람", L"하린", L"하율", L"해나", L"해온", L"희나"};
+        // Stable ID ranges, independent of home town, profession and simulation time.
+        std::uint64_t ordinal = id <= 18                      ? id - 1
+                                : id >= FixedVendorBase       ? 512 + id - FixedVendorBase
+                                : id >= TownWorld::SeedIdBase ? id - TownWorld::SeedIdBase
+                                                              : 768 + id - 19;
+        const auto index = static_cast<unsigned>((ordinal * 73 + 19) % 1024);
+        return std::wstring(surnames[index / 64]) + given[index % 64];
     }
 
     std::wstring WorldSociety::Describe(std::uint64_t id) const
@@ -894,8 +879,9 @@ namespace Ashen
             return L"주민 기록 없음";
         }
         const Location current = Locate(npc->village, npc->position);
-        return L"주민 #" + std::to_wstring(id) + L" · " + JobName(npc->profession) +
-               (npc->originLife ? L" · 제" + std::to_wstring(npc->originLife) + L"의 삶에서 전승" : L"") +
+        return (npc->profession == Profession::Merchant
+                    ? std::wstring(L"상인")
+                    : DisplayName(id) + L" · " + JobName(npc->profession)) +
                L"\n목표: " + GoalName(npc->ambition) + L" / 행동: " + ActivityName(npc->activity) + L" → " +
                ActivityName(npc->intention) + L"\n체력 " + std::to_wstring(static_cast<int>(npc->health)) +
                L"/" + std::to_wstring(static_cast<int>(npc->maximumHealth)) + L"  동전 " +
@@ -928,8 +914,10 @@ namespace Ashen
             const auto& npc = pair.second;
             if (index >= (page % PageCount()) * 8 && index < (page % PageCount() + 1) * 8)
             {
-                text += L"#" + std::to_wstring(npc.id) + L" " + JobName(npc.profession) + L" · " +
-                        ActivityName(npc.activity) + L" / HP " +
+                text += (npc.profession == Profession::Merchant
+                             ? std::wstring(L"상인")
+                             : DisplayName(npc.id) + L" · " + JobName(npc.profession)) +
+                        L" · " + ActivityName(npc.activity) + L" / HP " +
                         std::to_wstring(static_cast<int>(npc.health)) + L" / 돈 " +
                         std::to_wstring(npc.coins) + L" / 물자 " + std::to_wstring(npc.goods) +
                         L" / 깨달음 " + std::to_wstring(npc.insight) + L"\n";

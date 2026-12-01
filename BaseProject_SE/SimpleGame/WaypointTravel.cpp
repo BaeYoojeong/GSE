@@ -60,6 +60,7 @@ namespace Ashen
             Notify(L"저장 오류를 해결한 뒤 이동하세요. F8 재시도");
             return false;
         }
+        bosses.ResetBattle(*this, "waypoint_travel");
         const Location previous = Absolute(hero->position);
         const Vec2 oldCamera = camera;
         ClearInput();

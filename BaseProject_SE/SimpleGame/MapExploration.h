@@ -15,6 +15,12 @@ namespace Ashen
         bool Visit(const Location& location);
         bool Visible(const Location& location) const;
 
+        std::uint64_t Mask(ChunkKey chunk) const
+        {
+            const auto found = discovered.find(chunk);
+            return found == discovered.end() ? 0 : found->second;
+        }
+
         std::uint64_t Revision() const
         {
             return revision;

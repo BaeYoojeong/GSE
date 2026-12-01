@@ -97,7 +97,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)Dependencies;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
+      <AdditionalDependencies>xaudio2.lib;opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -114,7 +114,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)Dependencies\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
+      <AdditionalDependencies>xaudio2.lib;opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -135,7 +135,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)Dependencies;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
+      <AdditionalDependencies>xaudio2.lib;opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,7 +155,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
+      <AdditionalDependencies>xaudio2.lib;opengl32.lib;ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies);glew32.lib;</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(ProjectDir)Dependencies\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -239,10 +239,18 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="WorldAtlas.cpp" />
+    <ClCompile Include="WorldScenery.cpp" />
+    <ClCompile Include="RegionalMonsterGeometry.cpp" />
+    <ClInclude Include="RegionalMonsterGeometry.h" />
+    <ClInclude Include="Stamina.h" />
+    <None Include="FIELD_COMBAT_KR.md" />
+    <ClInclude Include="WorldScenery.h" />
+    <None Include="WORLD_GARDENS_KR.md" />
     <ClCompile Include="MapExploration.cpp" />
     <ClInclude Include="WorldAtlas.h" />
     <ClInclude Include="MapExploration.h" />
     <None Include="ATLAS_WORLD_KR.md" />
+    <None Include="MAP_DISPLAY_CLARITY_KR.md" />
     <CustomBuild Include="Assets\Maps\FantasyAtlas.png">
       <FileType>Document</FileType>
       <Message>Copying exploration atlas artwork</Message>
@@ -636,4 +644,61 @@
     <None Include="FANTASY_MAP_AND_RANGE_KR.md" />
     <None Include="FANTASY_MAP_RANGE_SOURCE_CHECKS.json" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBosses.cpp" />
+    <ClCompile Include="TownBossActors.cpp" />
+    <ClCompile Include="TownBossGeometry.cpp" />
+    <ClCompile Include="TownBossChecks.cpp" />
+    <ClInclude Include="TownBosses.h" />
+    <ClInclude Include="TownBossActors.h" />
+    <ClInclude Include="TownBossGeometry.h" />
+    <None Include="SANCTUARY_BOSS_KR.md" />
+    <None Include="SANCTUARY_BOSS_SOURCE_CHECKS.json" />
+    <None Include="Assets\Concepts\LumielBoss.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossPatterns.cpp"></ClCompile>
+    <ClInclude Include="TownBossPatterns.h"></ClInclude>
+    <None Include="TOWN_BOSSES_KR.md"></None>
+    <None Include="TOWN_BOSSES_SOURCE_CHECKS.json"></None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossAnimation.cpp"></ClCompile>
+    <ClInclude Include="TownBossAnimation.h"></ClInclude>
+    <ClCompile Include="ActorNameplates.cpp"></ClCompile>
+    <ClInclude Include="ActorNameplates.h"></ClInclude>
+    <ClCompile Include="BossPresentationChecks.cpp"></ClCompile>
+    <None Include="BOSS_ANIMATION_AND_NAMEPLATES_KR.md"></None>
+    <None Include="BOSS_PRESENTATION_SOURCE_CHECKS.json"></None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="RespawnChecks.cpp"></ClCompile>
+    <None Include="RESPAWN_AND_MERCHANT_LABELS_KR.md"></None>
+    <None Include="RESPAWN_SOURCE_CHECKS.json"></None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossSequence.cpp"></ClCompile>
+    <ClInclude Include="TownBossSequence.h"></ClInclude>
+    <ClCompile Include="BossMovementChecks.cpp"></ClCompile>
+    <None Include="BOSS_COMBAT_VARIETY_KR.md"></None>
+    <None Include="BOSS_COMBAT_VARIETY_SOURCE_CHECKS.json"></None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="GameAudio.cpp" />
+    <ClInclude Include="GameAudio.h" />
+    <ClCompile Include="AudioWave.cpp" />
+    <ClInclude Include="AudioWave.h" />
+    <ClCompile Include="AudioChecks.cpp" />
+    <None Include="Tools\generate_audio.py" />
+    <None Include="AUDIO_SYSTEM_KR.md" />
+    <None Include="AUDIO_SOURCE_CHECKS.json" />
+    <None Include="Assets\Audio\**\*" />
+  </ItemGroup>
+  <ItemGroup>
+    <GemdokaAudio Include="Assets\Audio\**\*" />
+  </ItemGroup>
+  <Target Name="CopyGemdokaAudio" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Assets\Audio" />
+    <Copy SourceFiles="@(GemdokaAudio)" DestinationFiles="@(GemdokaAudio-&gt;'$(OutDir)Assets\Audio\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

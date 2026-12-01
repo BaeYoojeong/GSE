@@ -1,0 +1,218 @@
+{
+  "scope": "source consistency only; no C++ build, native tests, game execution, screen or FPS measurement",
+  "checks": [
+    {
+      "name": "sprint_is_gated_by_stamina",
+      "passed": true
+    },
+    {
+      "name": "stamina_uses_actual_displacement",
+      "passed": true
+    },
+    {
+      "name": "stamina_resets_on_new_game_and_rebirth",
+      "passed": true
+    },
+    {
+      "name": "pause_returns_before_actor_simulation",
+      "passed": true
+    },
+    {
+      "name": "stamina_hud_uses_live_value",
+      "passed": true
+    },
+    {
+      "name": "potion_one_key_is_wired",
+      "passed": true
+    },
+    {
+      "name": "potion_one_key_preserves_map_and_dialogue",
+      "passed": true
+    },
+    {
+      "name": "potion_hotkey_precedes_inventory_key_dispatch",
+      "passed": true
+    },
+    {
+      "name": "potion_hud_shows_quantity_and_cooldown",
+      "passed": true
+    },
+    {
+      "name": "potion_item_guards_and_consumption_reused",
+      "passed": true
+    },
+    {
+      "name": "nine_distinct_monster_profiles",
+      "passed": true
+    },
+    {
+      "name": "all_six_regions_have_species",
+      "passed": true
+    },
+    {
+      "name": "wild_spawns_use_region",
+      "passed": true
+    },
+    {
+      "name": "hunting_grounds_use_physical_region",
+      "passed": true
+    },
+    {
+      "name": "ranged_type_no_longer_implies_poison",
+      "passed": true
+    },
+    {
+      "name": "melee_damage_and_motion_use_profile",
+      "passed": true
+    },
+    {
+      "name": "native_regional_meshes_render_and_cache",
+      "passed": true
+    },
+    {
+      "name": "regional_faces_sort_by_depth",
+      "passed": true
+    },
+    {
+      "name": "regional_projectiles_use_species_palette",
+      "passed": true
+    },
+    {
+      "name": "prior_feature_removals_stay_removed",
+      "passed": true
+    },
+    {
+      "name": "source_checks_are_present_but_not_run",
+      "passed": true
+    },
+    {
+      "name": "project:RegionalMonsterGeometry.cpp",
+      "passed": true
+    },
+    {
+      "name": "project:RegionalMonsterGeometry.h",
+      "passed": true
+    },
+    {
+      "name": "project:Stamina.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeGame.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeGame.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeRenderer.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:EnemyActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:HuntingCombatChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:ItemCatalog.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterArchetypes.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterArchetypes.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterCombat.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterProjectileActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:PlayerActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:PlayerInventory.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:RegionalMonsterGeometry.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:RegionalMonsterGeometry.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:Stamina.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldScene.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldSociety.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldSocietyActors.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldSocietyHunting.cpp",
+      "passed": true
+    }
+  ],
+  "changed_files": [
+    "DarkAgeGame.cpp",
+    "DarkAgeGame.h",
+    "DarkAgeRenderer.cpp",
+    "DarkAgeWorld.cpp",
+    "EnemyActor.cpp",
+    "FIELD_COMBAT_KR.md",
+    "HuntingCombatChecks.cpp",
+    "ItemCatalog.cpp",
+    "MonsterArchetypes.cpp",
+    "MonsterArchetypes.h",
+    "MonsterCombat.cpp",
+    "MonsterProjectileActor.cpp",
+    "PlayerActor.cpp",
+    "PlayerInventory.cpp",
+    "RegionalMonsterGeometry.cpp",
+    "RegionalMonsterGeometry.h",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "Stamina.h",
+    "WorldScene.cpp",
+    "WorldSociety.cpp",
+    "WorldSocietyActors.cpp",
+    "WorldSocietyHunting.cpp"
+  ],
+  "monster_names": [
+    "잿빛 망자",
+    "가시 궁수",
+    "재의 주술사",
+    "가시숲 정령",
+    "초원 방울토끼",
+    "수정 골렘",
+    "서리 나방",
+    "모래 전갈",
+    "달빛 해파리"
+  ],
+  "all_passed": true
+}

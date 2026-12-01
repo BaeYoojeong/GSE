@@ -1,0 +1,481 @@
+{
+  "schema": "boss_presentation_source_checks_1",
+  "date": "2026-11-29",
+  "passed": true,
+  "scope": "source consistency only; no compiler or game execution",
+  "checks": [
+    {
+      "name": "SimpleGame.vcxproj registers TownBossAnimation.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers ActorNameplates.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers BossPresentationChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers TownBossAnimation.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers ActorNameplates.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers BOSS_ANIMATION_AND_NAMEPLATES_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers BOSS_PRESENTATION_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers TownBossAnimation.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers ActorNameplates.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers BossPresentationChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers TownBossAnimation.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers ActorNameplates.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers BOSS_ANIMATION_AND_NAMEPLATES_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers BOSS_PRESENTATION_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header TownBossAnimation.cpp TownBossAnimation.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header TownBossAnimation.cpp Facing.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header ActorNameplates.cpp ActorNameplates.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header ActorNameplates.cpp DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header ActorNameplates.cpp MonsterArchetypes.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp AcceptanceChecks.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp ActorNameplates.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp Facing.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp MonsterArchetypes.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp RenderBatch.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header BossPresentationChecks.cpp TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "instance source layout is 96 bytes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "motion attribute offset 64 and orientation offset 80",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "batch stride assertion matches new layout",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "attribute 9 matches vertex shader",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "attribute 10 matches vertex shader",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all instance attributes have divisors",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new attribute locations fit the core 16-attribute baseline",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "non-boss default rig flag is zero",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "instanced and non-instanced paths share motion variables",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "fallback uploads both uniforms",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "renderer resolves both shader uniform names",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "shader reconstructs then reprojects rest coordinates",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "shader supports wings arms tail head legs and crystals",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "phase-only wings unfold continuously",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "shader phase and charge use instance data",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no accidental GLSL reserved parameter name",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "shader delimiters balanced without compiling",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "native vertex record and disk schema unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rig metadata assigned per primitive before face creation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "face retains its immutable part through sorting",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss rest data encoded only for rigged models",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "guardian and regional models enable native rig",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "gate stays on unrigged mesh constructor",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "wing and staff components share whole-part overrides",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "attached serpent fins and scorpion stinger use the tail part",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss mesh key includes direction region and new rig revision",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss key excludes continuous animation signals",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "runtime always draws cached rest pose",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "particles and rings use two fixed mesh kinds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "glow and mote clocks use paused actor pose",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "animation clock is simulation-driven",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "shortest turn is exponentially smoothed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "phase starts only for a live enraged boss",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "victory actor lifetime is bounded",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pause guard still precedes boss actor dispatch",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "death immediately ends combat but preserves visual actor",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss attacks and hit areas unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "save format and serialization unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "resident labels require merchant profession",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "fixed and traveling merchants retain name suffix",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "general heirs and settlers are absent from label cases",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "enemy and quarry use existing species profiles",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss labels use the regional definition",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "dead inactive and hidden actors have no label",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "label renderer delegates policy",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "label backgrounds and glyphs remain batched",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "labels still render after hdr post processing",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world identity and npc save logic untouched",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "presentation checks are opt-in only",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace AcceptanceChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace AcceptanceChecks.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace ActorNameplates.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace ActorNameplates.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace BossPresentationChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeRenderer.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace RenderBatch.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace RenderBatch.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace Shaders\\World.vs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossActors.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossAnimation.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossAnimation.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBosses.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossGeometry.cpp",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "cache_pose_keys_per_region": 8,
+  "instance_bytes_before": 64,
+  "instance_bytes_after": 96,
+  "actor_fade_seconds": 0.85,
+  "policy": {
+    "residents": "merchants only",
+    "fixed_merchants": true,
+    "enemies": true,
+    "hunting_monsters": true,
+    "regional_bosses": true,
+    "dead": false
+  },
+  "native_acceptance": "cases added but not executed",
+  "build": "not_run_by_user_preference",
+  "shader_compilation": "not_run_by_user_preference",
+  "game_execution": "not_run",
+  "visual_validation": "not_run",
+  "performance_measurements": "not_run"
+}

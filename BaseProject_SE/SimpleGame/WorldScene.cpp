@@ -7,8 +7,10 @@
 #include "InventoryInterface.h"
 #include "WorldMap.h"
 #include "WorldLayout.h"
+#include "TownBossActors.h"
 #include "TitleScreen.h"
 #include "MagicalTheme.h"
+#include "GameAudio.h"
 #include <algorithm>
 #include <cmath>
 #include "WindowInput.h"
@@ -25,7 +27,62 @@ namespace
     int targetTown = -1;
     unsigned censusPage = 0;
     bool stressRun = false;
+    bool audioWorld = false, audioDead = false, audioPaused = false;
+    std::uint32_t audioClears = 0;
     const AshenRenderer::Color Gold = MagicalTheme::Lavender;
+
+    void SyncAudio()
+    {
+        static_assert(Ashen::TownWorld::Count == 12, "Register a music theme for each new boss region.");
+        if (!ready)
+        {
+            return;
+        }
+        if (titleActive || !playing)
+        {
+            GameAudio::Select(GameAudio::Music::Title);
+            audioWorld = false;
+            return;
+        }
+        if (!audioWorld)
+        {
+            audioClears = game.bosses.DefeatedMask();
+            audioDead = game.Dead();
+            audioPaused = game.Paused();
+            audioWorld = true;
+        }
+        const auto clears = game.bosses.DefeatedMask();
+        if ((clears & ~audioClears) != 0)
+        {
+            GameAudio::Play(GameAudio::Cue::Victory);
+        }
+        if (game.Dead() && !audioDead)
+        {
+            GameAudio::Play(GameAudio::Cue::Defeat);
+        }
+        if (game.Paused() != audioPaused)
+        {
+            GameAudio::Play(game.Paused() ? GameAudio::Cue::Open : GameAudio::Cue::Close);
+        }
+        audioClears = clears;
+        audioDead = game.Dead();
+        audioPaused = game.Paused();
+        const int boss = game.bosses.ActiveTown();
+        const auto music = game.Dead() ? GameAudio::Music::Field
+                           : boss >= 0 ? GameAudio::BossMusic(static_cast<unsigned>(boss))
+                           : Ashen::TownWorld::At(game.PlayerLocation().chunk) >= 0 ? GameAudio::Music::Town
+                                                                                    : GameAudio::Music::Field;
+        GameAudio::Select(music, game.Paused() || game.Dead());
+    }
+
+    struct AudioSync
+    {
+        ~AudioSync()
+        {
+            SyncAudio();
+            GameAudio::Tick();
+        }
+    };
 
     void SyncUiPause()
     {
@@ -91,7 +148,7 @@ namespace
     {
         using namespace AshenRenderer;
         // Compact corner HUD leaves the village and the player readable in the widescreen center.
-        Window(-114, 8, 294, 102);
+        Window(-114, 8, 294, 144);
         Text(-100, 20, L"겜도카", 22, MagicalTheme::Paper);
         Text(20, 23, L"Lv." + std::to_wstring(game.growth.level), 16, Gold);
         Panel(-100, 54, 264, 10, MagicalTheme::Deep);
@@ -100,12 +157,19 @@ namespace
              L"HP " + std::to_wstring(static_cast<int>(game.health)) + L" / " +
                  std::to_wstring(static_cast<int>(game.MaxHealth())),
              14);
-        Text(68, 72, L"인연 " + std::to_wstring(game.memories.size()), 14, Gold);
+        Text(68, 72, L"사망 " + std::to_wstring(game.deathCount), 14, Gold);
         const float experience = game.growth.level == Ashen::Game::MaxLevel
                                      ? 1.f
                                      : static_cast<float>(game.growth.experience) / game.ExperienceNeeded();
         Panel(-100, 98, 264, 4, MagicalTheme::Deep);
         Panel(-100, 98, 264 * experience, 4, MagicalTheme::Lavender);
+        const Color endurance = game.stamina.Exhausted() ? MagicalTheme::Rose : MagicalTheme::Mint;
+        Panel(-100, 112, 264, 9, MagicalTheme::Deep);
+        Panel(-98, 114, 260 * game.stamina.Fraction(), 5, endurance);
+        Text(-100, 129,
+             L"스태미나 " + std::to_wstring(static_cast<int>(std::ceil(game.stamina.Value()))) + L" / 100",
+             12, endurance);
+        Text(76, 129, game.stamina.Exhausted() ? L"회복 중" : L"C 달리기", 12, endurance);
 
         Window(824, 8, 290, 86);
         Text(838, 20,
@@ -131,12 +195,31 @@ namespace
             Text(838, 168, Short(goal.substr(18), 18), 13, Gold);
         }
         Text(838, 198, Short(direction, 17), 12, MagicalTheme::Muted);
+        Text(838, 214, game.bosses.Direction(game), 11, MagicalTheme::Rose);
+
+        if (const auto* boss = game.bosses.Boss(game))
+        {
+            const auto& definition = Ashen::TownBossWorld::Regions()[static_cast<unsigned>(boss->slot)];
+            const auto* behavior = dynamic_cast<const Ashen::TownBossActor*>(boss);
+            const bool phase2 = boss->health <= game.bosses.MaximumHealth() * .5f;
+            Window(224, 10, 552, 88);
+            CenteredText(238, 19, 524, definition.bossName, 20, MagicalTheme::Paper);
+            Panel(240, 48, 520, 10, MagicalTheme::Deep);
+            Panel(242, 50, 516 * (std::clamp)(boss->health / game.bosses.MaximumHealth(), 0.f, 1.f), 6,
+                  phase2 ? MagicalTheme::Rose : MagicalTheme::Mint);
+            std::wstring phase = phase2 ? L"II · " + definition.phaseName : L"I · 수호자의 시험";
+            if (behavior)
+            {
+                phase += L" · " + std::wstring(behavior->ActionState()) + L": " +
+                         std::wstring(Ashen::TownBossPatterns::Name(behavior->Pattern()));
+            }
+            CenteredText(238, 68, 524, phase, 13, Gold);
+        }
 
         if (!game.StorageHealthy())
         {
             Window(18, 172, 760, 32);
-            Text(28, 178, L"저장 오류 · 기록 보호를 위해 다음 삶으로의 진행이 제한됩니다. F8 재시도", 16,
-                 Gold);
+            Text(28, 178, L"저장 오류 · 진행 기록을 보호하려면 F8로 저장을 재시도하세요.", 16, Gold);
         }
 
         const auto& effects = game.PlayerEffects();
@@ -173,9 +256,30 @@ namespace
             }
         }
 
+        const auto potions = game.inventory.Quantity(Ashen::ItemId::HealingPotion);
+        const Color potionColor =
+            potions && game.healingCooldown <= 0 ? MagicalTheme::Mint : MagicalTheme::Muted;
+        Window(-114, 576, 160, 82);
+        Panel(-104, 586, 24, 24, MagicalTheme::Border);
+        Text(-98, 589, L"1", 17, MagicalTheme::Paper);
+        InventoryInterface::DrawItemIcon(Ashen::ItemId::HealingPotion, -72, 588);
+        Text(-24, 590, L"×" + std::to_wstring(potions), 18, potionColor);
+        const std::wstring potionState =
+            game.healingCooldown > 0
+                ? std::to_wstring(static_cast<int>(std::ceil(game.healingCooldown))) + L"초 대기"
+            : !potions                        ? L"없음"
+            : game.health >= game.MaxHealth() ? L"HP 가득"
+                                              : L"사용 가능";
+        Text(-24, 616, potionState, 11, potionColor);
+        Text(-100, 638, L"회복 포션", 13, potionColor);
+        if (game.healingCooldown > 0)
+        {
+            Panel(-100, 651, 130 * (std::clamp)(game.healingCooldown / 2, 0.f, 1.f), 3, MagicalTheme::Rose);
+        }
+
         Window(182, 638, 636, 48);
-        Text(198, 652, L"Space 마법 · A 범위 · E 대화 · H 물약 · I 가방 · U 장비 · M 지도", 14);
-        Text(-108, 675, L"방향키 이동 · C 달리기", 12, MagicalTheme::Muted);
+        Text(198, 652, L"Space 마법 · A 범위 · E 대화 · 1 포션 · I 가방 · U 장비 · M 지도", 14);
+        Text(-108, 675, L"방향키 이동 · C 스태미나 달리기", 12, MagicalTheme::Muted);
         Text(854, 675, L"Esc 타이틀 · F8 저장 · F12 골드", 12, MagicalTheme::Muted);
 
         if (!game.dialogue.empty())
@@ -186,43 +290,22 @@ namespace
                 dynamic_cast<const Ashen::WorldActor*>(game.Scene().Find(game.conversation));
             const bool citizen = partner && partner->kind == Ashen::Kind::Citizen;
             Lines(76, 299, citizen ? game.society.Describe(partner->memory) : game.dialogue, 17);
-            Text(76, 488,
-                 game.choiceMade ? L"E / Esc 대화 닫기"
-                                 : L"1 희망을 말한다   2 두려움을 말한다   3 분노를 말한다   E / Esc 닫기",
-                 15, Gold);
+            Text(76, 488, L"E / Esc 대화 닫기", 15, Gold);
         }
 
         if (journal)
         {
             Window(75, 104, 850, 414);
-            Text(100, 125, L"살아온 방식이 다음 생명을 만듭니다", 25, Gold);
+            Text(100, 125, L"모험 기록", 25, Gold);
             Text(100, 169,
-                 L"이번 삶 · 나눔 " + std::to_wstring(game.life.gifts) + L"  /  위협 제거 " +
-                     std::to_wstring(game.life.kills) + L"  /  여행 " +
-                     std::to_wstring(static_cast<int>(game.life.distance / 32)) + L"걸음",
+                 L"물자 나눔 " + std::to_wstring(game.life.gifts) + L"회 / 위협 제거 " +
+                     std::to_wstring(game.life.kills) + L"회",
                  18);
-            Text(100, 202,
-                 L"마음의 기록 · 희망 " + std::to_wstring(game.life.hope) + L"  /  두려움 " +
-                     std::to_wstring(game.life.fear) + L"  /  분노 " + std::to_wstring(game.life.anger),
-                 18);
-            Text(100, 250, L"세계에 남은 최근의 삶", 19, Gold);
-            int row = 0;
-
-            for (auto it = game.memories.rbegin(); it != game.memories.rend() && row < 5; ++it, ++row)
-            {
-                const auto& memory = it->second;
-                Text(100, 285 + row * 30.0f,
-                     L"제" + std::to_wstring(memory.life.id) + L"의 삶 → " + game.NatureName(memory.nature) +
-                         L"  ·  " + game.EmotionName(memory.emotion) + L"  ·  신뢰 " +
-                         std::to_wstring(memory.bond),
-                     17);
-            }
-
-            if (game.memories.empty())
-            {
-                Text(100, 292, L"아직 남겨진 생명이 없습니다. 당신은 어떤 삶을 살게 될까요?", 17);
-            }
-
+            Text(100, 207,
+                 L"이동 거리 " + std::to_wstring(static_cast<int>(game.life.distance / 32)) + L"걸음", 18);
+            Text(100, 250, L"사망 횟수 " + std::to_wstring(game.deathCount) + L"회", 18);
+            Text(100, 295, L"사망하면 R로 은방울 성소에서 부활할 수 있습니다.", 17);
+            Text(100, 332, L"장비, 성장, 동전, 탐험과 보스 격파 진행은 유지됩니다.", 17);
             Text(100, 478, L"Tab / Esc 닫기 · 창을 닫으면 게임 재개", 15, Gold);
         }
 
@@ -231,8 +314,7 @@ namespace
             Window(54, 145, 892, 470);
             Text(76, 159, game.society.Summary(), 20, Gold);
             Text(76, 195,
-                 L"7개 마을 · 녹색 사냥꾼 / 붉은색 약탈자 / 금색 상인 / 청색 구도자 · 편지 표식: 전령·이사",
-                 15);
+                 L"12개 마을 · 녹색 사냥꾼 / 붉은색 약탈자 / 금색 상인 / 청색 구도자 · 편지: 전령·이사", 15);
             Lines(76, 224, game.society.Ledger(censusPage), 16);
             if (!game.society.recentEvents.empty())
             {
@@ -260,22 +342,13 @@ namespace
         {
             Panel(-140, -10, 1280, 720, {.045f, .025f, .12f, .72f});
             Window(150, 192, 700, 298);
-            Text(190, 223, L"한 생명이 끝나고, 다른 생명이 시작됩니다", 27, Gold);
-            const auto* memory = game.MemoryAt(game.life.id);
-
-            if (memory)
-            {
-                Text(190, 282, L"당신의 삶은 “" + game.NatureName(memory->nature) + L"”에게 전승되었습니다.",
-                     20);
-                Text(190, 321,
-                     L"남겨진 마음: " + game.EmotionName(memory->emotion) + L" · 이 생명은 세계에 남습니다.",
-                     18);
-            }
-
-            Text(190, 373, L"R 별빛을 이어받아 다시 깨어나기", 21, Gold);
+            Text(190, 223, L"쓰러졌습니다", 27, Gold);
+            Text(190, 282, L"은방울 성소에서 다시 일어날 수 있습니다.", 20);
+            Text(190, 321, L"사망 횟수 " + std::to_wstring(game.deathCount) + L"회", 18);
+            Text(190, 373, L"R 성소에서 부활하기", 21, Gold);
             Text(190, 419,
-                 game.StorageHealthy() ? L"성장·무기 강화·인연·되살린 별빛 분수는 다음 삶에도 이어집니다."
-                                       : L"기록 저장 실패 · 저장 위치를 확인한 뒤 R로 재시도하세요.",
+                 game.StorageHealthy() ? L"장비·성장·동전·탐험 진행은 유지됩니다."
+                                       : L"저장 실패 · 저장 위치를 확인한 뒤 F8 또는 R로 재시도하세요.",
                  16);
         }
     }
@@ -304,12 +377,15 @@ bool WorldScene::Initialize(bool benchmark, bool stress)
         return playing;
     }
     TitleScreen::Initialize();
+    GameAudio::Initialize();
+    audioWorld = false;
     TitleScreen::Open(Ashen::Game::HasSavedGame());
     return true;
 }
 
 void WorldScene::Shutdown()
 {
+    GameAudio::Shutdown();
     InventoryInterface::Close(game);
     WorldMap::Shutdown();
     game.Shutdown();
@@ -344,6 +420,7 @@ void WorldScene::Render()
 
 void WorldScene::Update(float seconds)
 {
+    AudioSync audio;
     if (ready && titleActive)
     {
         TitleScreen::Update(seconds);
@@ -418,6 +495,15 @@ void WorldScene::ClearInput()
 
 void WorldScene::Arrow(SpecialKey key, bool down)
 {
+    if (ready && down && key == SpecialKey::F11)
+    {
+        GameAudio::ToggleMute();
+        if (!titleActive)
+        {
+            game.Notify(GameAudio::Status());
+        }
+        return;
+    }
     if (ready && titleActive)
     {
         TitleScreen::Arrow(key, down);
@@ -493,6 +579,22 @@ void WorldScene::Arrow(SpecialKey key, bool down)
 
 void WorldScene::Key(unsigned char key, bool down)
 {
+    if (ready && down && (key == '-' || key == '=' || key == ',' || key == '.'))
+    {
+        if (key == '-' || key == '=')
+        {
+            GameAudio::AdjustMusic(key == '-' ? -1 : 1);
+        }
+        else
+        {
+            GameAudio::AdjustEffects(key == ',' ? -1 : 1);
+        }
+        if (!titleActive)
+        {
+            game.Notify(GameAudio::Status());
+        }
+        return;
+    }
     if (ready && titleActive)
     {
         TitleScreen::Key(key, down);
@@ -505,6 +607,12 @@ void WorldScene::Key(unsigned char key, bool down)
     }
 
     PauseSync sync;
+    if (down && key == '1' && !game.Dead() && !atlas && !journal && !census && !objectives &&
+        game.dialogue.empty())
+    {
+        game.UseItem(Ashen::ItemId::HealingPotion);
+        return;
+    }
     if (InventoryInterface::Key(game, key, down))
     {
         return;
@@ -604,6 +712,7 @@ void WorldScene::Key(unsigned char key, bool down)
         {
             atlas = false;
             game.inputBlocked = false;
+            GameAudio::Play(GameAudio::Cue::Confirm);
         }
         return;
     }
@@ -674,12 +783,7 @@ void WorldScene::Key(unsigned char key, bool down)
 
     if (key == 'r' || key == 'R')
     {
-        game.ContinueLife();
-    }
-
-    if (key >= '1' && key <= '3')
-    {
-        game.ChooseEmotion(static_cast<Ashen::Emotion>(key - '1'));
+        game.Respawn();
     }
 }
 
@@ -694,12 +798,14 @@ void WorldScene::Pointer(float x, float y)
     if (town >= 0)
     {
         targetTown = town;
+        GameAudio::Play(GameAudio::Cue::Click);
     }
     else if (WorldMap::TravelButton(x, y) && targetTown >= 0 &&
              game.TravelToWaypoint(static_cast<unsigned>(targetTown)))
     {
         atlas = false;
         game.inputBlocked = false;
+        GameAudio::Play(GameAudio::Cue::Confirm);
     }
 }
 

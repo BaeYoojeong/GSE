@@ -62,18 +62,14 @@ namespace Ashen
         {
             if (victim && victim->kind == Kind::Player)
             {
-                const auto place = game.PlayerLocation();
-                const bool protectedCamp =
-                    game.Lit(place.chunk) && DistanceSquared(place.local, {384, 384}) < 104 * 104;
-                if (game.immunity <= 0 && !protectedCamp)
+                if (game.immunity <= 0)
                 {
-                    game.ReceiveDamage(damage, Monsters::Get(variant).type == Monsters::Type::Hexer);
+                    game.ReceiveDamage(damage, Monsters::Get(variant).poison);
                 }
             }
             else if (victim)
             {
-                game.society.DamageByMonster(game, victim->memory, damage,
-                                             Monsters::Get(variant).type == Monsters::Type::Hexer);
+                game.society.DamageByMonster(game, victim->memory, damage, Monsters::Get(variant).poison);
             }
             game.scene.Destroy(Id());
             return;

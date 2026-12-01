@@ -2,6 +2,7 @@
 #include "RenderProfiler.h"
 #include "WorldActors.h"
 #include "ChapterActors.h"
+#include "TownBossActors.h"
 #include "WorldLayout.h"
 #include "WorldAtlas.h"
 #include "MonsterArchetypes.h"
@@ -40,7 +41,8 @@ namespace Ashen
         }
 
         // Both legacy slot identities remain bounded and save-compatible.
-        return !society.IsVillage(key) && WorldAtlas::Traversable(key);
+        return !society.IsVillage(key) && !TownBossWorld::MonsterExclusion(key) &&
+               WorldAtlas::Traversable(key);
     }
 
     unsigned Game::Biome(ChunkKey key) const
@@ -72,16 +74,9 @@ namespace Ashen
         return &regions.emplace(key, loaded).first->second;
     }
 
-    bool Game::Lit(ChunkKey key) const
+    const Memory* Game::MemoryAt(std::uint64_t) const
     {
-        const Region* region = RegionAt(key);
-        return region && region->lit;
-    }
-
-    const Memory* Game::MemoryAt(std::uint64_t id) const
-    {
-        auto it = memories.find(id);
-        return it == memories.end() ? nullptr : &it->second;
+        return nullptr; // Legacy renderer/type compatibility; inheritance no longer exists.
     }
 
     Vec2 Game::Relative(const Location& location) const
@@ -126,6 +121,12 @@ namespace Ashen
         case Kind::Residence:
             created = &scene.Create<ResidenceActor>(parent, *this);
             break;
+        case Kind::TownBossGate:
+            created = &scene.Create<TownBossGateActor>(parent, *this);
+            break;
+        case Kind::TownBoss:
+            created = &scene.Create<TownBossActor>(parent, *this);
+            break;
         case Kind::BellAltar:
             created = &scene.Create<BellAltarActor>(parent, *this);
             break;
@@ -147,7 +148,8 @@ namespace Ashen
             break;
 
         case Kind::Heir:
-            created = &scene.Create<HeirActor>(parent, *this);
+            created = &scene.Create<WorldActor>(parent, *this, kind);
+            created->active = created->visible = false;
             break;
 
         case Kind::MonsterProjectile:
@@ -164,10 +166,6 @@ namespace Ashen
 
         case Kind::Herb:
             created = &scene.Create<HerbActor>(parent, *this);
-            break;
-
-        case Kind::Fire:
-            created = &scene.Create<FireActor>(parent, *this);
             break;
 
         case Kind::Settler:
@@ -190,7 +188,8 @@ namespace Ashen
             break;
 
         case Kind::Grave:
-            created = &scene.Create<GraveActor>(parent, *this);
+            created = &scene.Create<WorldActor>(parent, *this, kind);
+            created->active = created->visible = false;
             break;
 
         default:
@@ -205,8 +204,7 @@ namespace Ashen
         actor.variant = static_cast<unsigned>(Hash(chunk, slot + static_cast<unsigned>(kind) * 97) % 4);
         if (kind == Kind::Enemy)
         {
-            const auto roll = Hash(chunk, 8200 + slot) % 4;
-            actor.variant = roll < 2 ? 0u : static_cast<unsigned>(roll - 1);
+            actor.variant = Monsters::RegionalVariant(chunk, slot);
         }
         actor.radius = kind == Kind::Ground ? 1100.0f : 160.0f;
         actor.layer = kind == Kind::Ground ? 0 : 1;
@@ -285,16 +283,16 @@ namespace Ashen
 
     void Game::BuildChunk(ChunkKey key, ActorId root)
     {
-        const Region* stored = RegionAt(key);
+        RegionAt(key);
         Spawn(Kind::Ground, key, root, {});
+        if (TownBossWorld::Reserved(key))
+        {
+            bosses.Spawn(*this, key, root);
+            return;
+        }
         if (!WorldAtlas::Traversable(key))
         {
             return;
-        }
-        // Remembered fires remain usable after the wilderness generator changes.
-        if (WorldLayout::Camp(*this, key) || (stored && stored->lit) || key == checkpoint.chunk)
-        {
-            Spawn(Kind::Fire, key, root, {384, 384});
         }
         const auto site = WorldLayout::Feature(*this, key);
         if (site != WorldLayout::Site::None)
@@ -392,43 +390,7 @@ namespace Ashen
             SpawnLoot(key, source);
         }
 
-        for (const auto& pair : memories)
-        {
-            if (pair.second.home.chunk == key)
-            {
-                const auto& memory = pair.second;
-                auto& grave =
-                    Spawn(Kind::Grave, key, root, {memory.home.local.x - 28, memory.home.local.y + 16});
-                grave.memory = memory.life.id;
-            }
-        }
-    }
-
-    void Game::SpawnMemory(const Memory& memory)
-    {
-        auto parent = chunks.find(memory.home.chunk);
-
-        if (parent == chunks.end())
-        {
-            return;
-        }
-
-        SpawnSettlement(memory.home.chunk, parent->second);
-        society.SpawnVillage(*this, memory.home.chunk, parent->second);
-
-        for (Actor* base : scene.Snapshot())
-        {
-            const auto* existing = dynamic_cast<const WorldActor*>(base);
-
-            if (existing && existing->kind == Kind::Grave && existing->memory == memory.life.id)
-            {
-                return;
-            }
-        }
-
-        auto& grave = Spawn(Kind::Grave, memory.home.chunk, parent->second,
-                            {memory.home.local.x - 28, memory.home.local.y + 16});
-        grave.memory = memory.life.id;
+        DecorateChunk(key, root);
     }
 
     void Game::Stream()

@@ -52,7 +52,6 @@ namespace Ashen
             return true;
         }
         game.conversation = Id();
-        game.choiceMade = npc->lastTalkLife == game.life.id;
         game.dialogue = game.society.Describe(memory);
         game.ClearInput();
         return true;

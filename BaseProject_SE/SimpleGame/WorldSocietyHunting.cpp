@@ -163,8 +163,8 @@ namespace Ashen
                     L"주민 #" + std::to_wstring(npc.id) + L" 사냥 성공 · 물자 +2");
             }
         }
-        const auto& profile =
-            Monsters::Get(static_cast<unsigned>(Monsters::QuarryType(ground->village, ground->slot)));
+        const auto& profile = Monsters::Get(
+            Monsters::RegionalVariant(Locate(ground->village, ground->position).chunk, ground->slot));
         const bool visibleRanged = loaded &&
                                    game.chunks.count(Locate(ground->village, ground->position).chunk) &&
                                    profile.type != Monsters::Type::Melee;
@@ -173,7 +173,7 @@ namespace Ashen
             // Offscreen ranged combat is coarse; loaded ranged monsters use actual dodgeable projectiles.
             const bool ranged = profile.type != Monsters::Type::Melee;
             ground->attackTimer = ranged ? profile.cooldown + profile.windup : 1.6f;
-            DamageByMonster(game, npc.id, ranged ? profile.damage : 5, profile.type == Monsters::Type::Hexer);
+            DamageByMonster(game, npc.id, ranged ? profile.damage : profile.damage * .3f, profile.poison);
         }
     }
 

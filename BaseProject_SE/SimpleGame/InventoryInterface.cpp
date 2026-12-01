@@ -3,6 +3,7 @@
 #include "DarkAgeRenderer.h"
 #include "MagicalTheme.h"
 #include "CharacterStatus.h"
+#include "GameAudio.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -74,6 +75,10 @@ namespace InventoryInterface
 
         void SelectSection(Section section)
         {
+            if (shopSection != section)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
             shopSection = section;
             selection = 0;
             CancelPointer();
@@ -164,11 +169,16 @@ namespace InventoryInterface
 
         void ShiftPage(const Game& game, int direction)
         {
+            const auto previous = selection;
             const int pages =
                 (std::max)(1, static_cast<int>((List(game).size() + GridPageSize - 1) / GridPageSize));
             const int page =
                 (std::clamp)(static_cast<int>(selection / GridPageSize) + direction, 0, pages - 1);
             selection = static_cast<unsigned>(page) * GridPageSize;
+            if (selection != previous)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
             CancelPointer();
         }
 
@@ -193,8 +203,8 @@ namespace InventoryInterface
             {
                 const bool madoka = IsMadokaItem(id);
                 const Color paper = {1, .92f, .85f, 1};
-                const Color rose = madoka ? Color{.65f,.09f,.20f,1} : Color{.96f,.49f,.73f,1};
-                const Color violet = madoka ? Color{.96f,.48f,.66f,1} : Color{.64f,.43f,.85f,1};
+                const Color rose = madoka ? Color{.65f, .09f, .20f, 1} : Color{.96f, .49f, .73f, 1};
+                const Color violet = madoka ? Color{.96f, .48f, .66f, 1} : Color{.64f, .43f, .85f, 1};
                 switch (item->slot)
                 {
                 case ArmorSlot::Head:
@@ -339,14 +349,16 @@ namespace InventoryInterface
             const auto id = ids[(std::min)(selection, static_cast<unsigned>(ids.size() - 1))];
             if (mode == Mode::Shop)
             {
-                if (game.BuyItem(shop, id) && shopSection == Section::Appearance && game.StorageHealthy())
+                const bool bought = game.BuyItem(shop, id);
+                GameAudio::Play(bought ? GameAudio::Cue::Purchase : GameAudio::Cue::Error);
+                if (bought && shopSection == Section::Appearance && game.StorageHealthy())
                 {
                     game.Notify(std::wstring(FindItem(id)->name) + L" 구매 완료 · U 옷장 외형 섹션에서 장착");
                 }
             }
             else
             {
-                game.UseItem(id);
+                GameAudio::Play(game.UseItem(id) ? GameAudio::Cue::Confirm : GameAudio::Cue::Error);
             }
         }
 
@@ -556,7 +568,12 @@ namespace InventoryInterface
         if (down)
         {
             int step = key == K::Left ? -1 : key == K::Right ? 1 : key == K::Up ? -6 : 6;
+            const auto previous = selection;
             selection = static_cast<unsigned>((std::max)(0, static_cast<int>(selection) + step));
+            if (selection != previous)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
         }
         return true;
     }
@@ -625,7 +642,7 @@ namespace InventoryInterface
         }
         else if ((key == 'n' || key == 'N') && mode == Mode::Shop)
         {
-            game.SellSupplies(shop);
+            GameAudio::Play(game.SellSupplies(shop) ? GameAudio::Cue::Purchase : GameAudio::Cue::Error);
         }
         else if (key == 'h' || key == 'H')
         {
@@ -690,7 +707,8 @@ namespace InventoryInterface
                 if (essential != ItemId::Count)
                 {
                     CancelPointer();
-                    game.BuyItem(shop, essential);
+                    GameAudio::Play(game.BuyItem(shop, essential) ? GameAudio::Cue::Purchase
+                                                                  : GameAudio::Cue::Error);
                     return;
                 }
             }
@@ -706,7 +724,7 @@ namespace InventoryInterface
             }
             if (mode == Mode::Shop && Rect{60, 500, 280, 36}.Hit(x, y))
             {
-                game.SellSupplies(shop);
+                GameAudio::Play(game.SellSupplies(shop) ? GameAudio::Cue::Purchase : GameAudio::Cue::Error);
                 return;
             }
             const int cell = HitCell(game, x, y);
@@ -714,6 +732,7 @@ namespace InventoryInterface
             if (cell >= 0)
             {
                 selection = static_cast<unsigned>(cell);
+                GameAudio::Play(GameAudio::Cue::Click);
                 if (mode != Mode::Shop)
                 {
                     dragged = List(game)[selection];

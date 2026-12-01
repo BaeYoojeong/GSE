@@ -1,5 +1,6 @@
 #include "WorldActors.h"
 #include "DarkAgeGame.h"
+#include "RenderProfiler.h"
 #include <algorithm>
 #include <cmath>
 
@@ -19,7 +20,7 @@ namespace Ashen
         }
         const auto& effects = game.PlayerEffects();
         const float movement = effects.MovementScale();
-        sprinting = game.sprint && effects.HitRemaining() <= 0;
+        sprinting = game.sprint && effects.HitRemaining() <= 0 && game.stamina.CanSprint();
         Vec2 direction = {static_cast<float>(game.arrows[2]) - static_cast<float>(game.arrows[0]),
                           static_cast<float>(game.arrows[3]) - static_cast<float>(game.arrows[1])};
         Vec2 delta = ScreenToGround(direction);
@@ -34,6 +35,13 @@ namespace Ashen
 
         float travelled = std::sqrt(DistanceSquared(position, previous));
         moving = travelled > .01f;
+        sprinting = sprinting && moving;
+        const bool wasExhausted = game.stamina.Exhausted();
+        game.stamina.Update(seconds, sprinting);
+        if (wasExhausted != game.stamina.Exhausted())
+        {
+            RenderProfiler::Event("stamina_state", game.stamina.Exhausted() ? "exhausted" : "ready");
+        }
         if (moving && castRemaining <= 0)
         {
             // Use actual displacement so wall sliding and diagonals face the movement that occurred.

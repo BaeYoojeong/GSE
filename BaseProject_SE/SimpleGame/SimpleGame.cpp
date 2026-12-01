@@ -24,6 +24,7 @@ This program is free software under the What The Hell License.
 #include "ThirdParty/json.hpp"
 #include "PostProcessing.h"
 #include "DarkAgeRenderer.h"
+#include "GameAudio.h"
 
 namespace
 {
@@ -52,11 +53,14 @@ namespace
         state.height = height;
         state.resized = true;
         ++state.resizeEvents;
+        GameAudio::SetFocused(state.focused && !state.iconified && width > 0 && height > 0);
     }
 
     void Focus(GLFWwindow* window, int focused)
     {
         State(window).focused = focused == GLFW_TRUE;
+        const auto& state = State(window);
+        GameAudio::SetFocused(state.focused && !state.iconified && state.width > 0 && state.height > 0);
         if (!focused)
         {
             WorldScene::ClearInput();
@@ -66,6 +70,8 @@ namespace
     void Iconify(GLFWwindow* window, int iconified)
     {
         State(window).iconified = iconified == GLFW_TRUE;
+        const auto& state = State(window);
+        GameAudio::SetFocused(state.focused && !state.iconified && state.width > 0 && state.height > 0);
         if (iconified)
         {
             WorldScene::ClearInput();
@@ -115,6 +121,18 @@ namespace
             return;
         case GLFW_KEY_RIGHT_BRACKET:
             WorldScene::Key(']', down);
+            return;
+        case GLFW_KEY_MINUS:
+            WorldScene::Key('-', down);
+            return;
+        case GLFW_KEY_EQUAL:
+            WorldScene::Key('=', down);
+            return;
+        case GLFW_KEY_COMMA:
+            WorldScene::Key(',', down);
+            return;
+        case GLFW_KEY_PERIOD:
+            WorldScene::Key('.', down);
             return;
         }
         if (key >= GLFW_KEY_F1 && key <= GLFW_KEY_F12)
@@ -488,6 +506,7 @@ namespace
             return 1;
         }
         WorldScene::Resize(state.width, state.height);
+        GameAudio::SetFocused(state.focused && !state.iconified && state.width > 0 && state.height > 0);
         state.resized = false;
         RenderProfiler::Event("window_backend", std::string("GLFW ") + glfwGetVersionString() +
                                                     "; vsync=" + std::to_string(vsync));
@@ -504,7 +523,8 @@ namespace
                      "I: inventory | M: map\n"
                      "E: interact/trade | G: share | I: inventory | H: potion | P: PK | V: residents | M: "
                      "map | Q: quest\n"
-                     "Tab: life journal | R: next life | F8: save | F9: reload | F10: Blender export\n";
+                     "Tab: journal | R: respawn | F8: save | F9: reload | F10: Blender export\n"
+                     "F11: mute | -/+: music volume | ,/.: effects volume\n";
         double lastUpdate = glfwGetTime();
         while (!glfwWindowShouldClose(window))
         {

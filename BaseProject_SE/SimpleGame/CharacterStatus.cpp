@@ -1,4 +1,5 @@
 #include "CharacterStatus.h"
+#include "GameAudio.h"
 #include "InventoryInterface.h"
 #include "DarkAgeGame.h"
 #include "DarkAgeRenderer.h"
@@ -97,15 +98,24 @@ namespace CharacterStatus
 
         void Page(const Game& game, int direction)
         {
+            const auto previous = selection;
             const auto count = InventoryInterface::WardrobeItems(game, section).size();
             const int pages = (std::max)(1, static_cast<int>((count + PageSize - 1) / PageSize));
             const int page = (std::clamp)(static_cast<int>(selection / PageSize) + direction, 0, pages - 1);
             selection = static_cast<unsigned>(page) * PageSize;
+            if (selection != previous)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
             CancelPointer();
         }
 
         void SelectSection(InventoryInterface::Section value)
         {
+            if (section != value)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
             section = value;
             selection = 0;
             CancelPointer();
@@ -260,11 +270,13 @@ namespace CharacterStatus
         {
             if (section == InventoryInterface::Section::Appearance)
             {
-                game.UseAppearance(items[selection]);
+                GameAudio::Play(game.UseAppearance(items[selection]) ? GameAudio::Cue::Confirm
+                                                                     : GameAudio::Cue::Error);
             }
             else
             {
-                game.UseItem(items[selection]);
+                GameAudio::Play(game.UseItem(items[selection]) ? GameAudio::Cue::Confirm
+                                                               : GameAudio::Cue::Error);
             }
         }
     }
@@ -279,7 +291,12 @@ namespace CharacterStatus
         if (down && wardrobeOpen)
         {
             const int step = key == K::Left ? -1 : key == K::Right ? 1 : key == K::Up ? -6 : 6;
+            const auto previous = selection;
             selection = static_cast<unsigned>((std::max)(0, static_cast<int>(selection) + step));
+            if (selection != previous)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
         }
         return true;
     }
@@ -347,6 +364,10 @@ namespace CharacterStatus
                 dragged = sourceLook ? game.inventory.Appearance(source) : game.inventory.Equipped(source);
             }
             pressed = dragged != ItemId::Count;
+            if (pressed)
+            {
+                GameAudio::Play(GameAudio::Cue::Click);
+            }
             dragging = false;
             pressedAt = mouse;
         }
@@ -366,31 +387,36 @@ namespace CharacterStatus
                 {
                     if (look != ArmorSlot::None)
                     {
-                        game.UseAppearance(dragged);
+                        GameAudio::Play(game.UseAppearance(dragged) ? GameAudio::Cue::Confirm
+                                                                    : GameAudio::Cue::Error);
                     }
                     else
                     {
-                        game.UseItem(dragged);
+                        GameAudio::Play(game.UseItem(dragged) ? GameAudio::Cue::Confirm
+                                                              : GameAudio::Cue::Error);
                     }
                 }
                 else if (source != ArmorSlot::None && wardrobeOpen && Wardrobe.Hit(x, y))
                 {
                     if (sourceLook)
                     {
-                        game.ClearAppearance(source);
+                        GameAudio::Play(game.ClearAppearance(source) ? GameAudio::Cue::Confirm
+                                                                     : GameAudio::Cue::Error);
                     }
                     else
                     {
-                        game.UnequipArmor(source);
+                        GameAudio::Play(game.UnequipArmor(source) ? GameAudio::Cue::Confirm
+                                                                  : GameAudio::Cue::Error);
                     }
                 }
                 else if (item && item->category == ItemCategory::Weapon && Weapon.Hit(x, y))
                 {
-                    game.UseItem(dragged);
+                    GameAudio::Play(game.UseItem(dragged) ? GameAudio::Cue::Confirm : GameAudio::Cue::Error);
                 }
                 else if (target != ArmorSlot::None)
                 {
                     game.Notify(L"의상은 맞는 부위에, 마법봉은 오른쪽 무기 칸에 놓으세요.");
+                    GameAudio::Play(GameAudio::Cue::Error);
                 }
             }
             CancelPointer();
@@ -435,8 +461,7 @@ namespace CharacterStatus
         Bar(136, game.ShotDamage(), (std::max)(40.f, game.ShotDamage()), Rose);
         Text(234, 166, L"방어", 17, Paper);
         Bar(174, game.inventory.Defense(), 24.f, Mint);
-        Text(234, 202, L"회귀한 횟수: " + std::to_wstring(game.life.id > 0 ? game.life.id - 1 : 0) + L"번",
-             17, Paper);
+        Text(234, 202, L"사망 횟수: " + std::to_wstring(game.deathCount) + L"번", 17, Paper);
 
         Window(218, 260, 264, 228);
         Window(500, 260, 264, 228);

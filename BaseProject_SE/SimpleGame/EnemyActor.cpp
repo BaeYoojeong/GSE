@@ -85,16 +85,14 @@ namespace Ashen
             KeepInsideChunk(actor);
             return;
         }
+        const auto& profile = Monsters::Get(actor.variant);
         Vec2 world = actor.WorldPosition();
 
-        const Vec2 camp = game.Relative({actor.chunk, {384, 384}});
         const Vec2 home = game.Relative({actor.chunk, actor.home});
         const float distance = std::sqrt(DistanceSquared(world, game.hero->position));
         const float homeDistance = std::sqrt(DistanceSquared(world, home));
-        const bool playerProtected =
-            game.Lit(actor.chunk) && DistanceSquared(game.hero->position, camp) < 104 * 104;
-        const bool pursue = !playerProtected && DistanceSquared(game.hero->position, home) < 240 * 240 &&
-                            homeDistance < 260 && game.ClearPath(world, game.hero->position);
+        const bool pursue = DistanceSquared(game.hero->position, home) < profile.aggro * profile.aggro &&
+                            homeDistance < profile.aggro + 20 && game.ClearPath(world, game.hero->position);
 
         // A chase used to leave monsters permanently parked at the village or a chunk edge.
         // Their spawn slot is also their territory: lost targets send them back into the field.
@@ -121,23 +119,24 @@ namespace Ashen
 
             if (actor.windup <= 0)
             {
-                actor.cooldown = 1.2f;
+                actor.cooldown = profile.cooldown;
 
-                if (distance < 60 && game.immunity <= 0 && game.ClearPath(world, game.hero->position))
+                if (distance < profile.range + 12 && game.immunity <= 0 &&
+                    game.ClearPath(world, game.hero->position))
                 {
-                    game.ReceiveDamage(24);
+                    game.ReceiveDamage(profile.damage, profile.poison);
                 }
             }
         }
-        else if (distance < 48 && actor.cooldown <= 0)
+        else if (distance < profile.range && actor.cooldown <= 0)
         {
             actor.FaceDirection({game.hero->position.x - world.x, game.hero->position.y - world.y});
-            actor.windup = .65f;
+            actor.windup = profile.windup;
         }
-        else if (distance < 310 && distance > 40)
+        else if (distance < profile.aggro + 70 && distance > profile.preferredDistance)
         {
-            game.Move(actor, {(game.hero->position.x - world.x) / distance * seconds * 88,
-                              (game.hero->position.y - world.y) / distance * seconds * 88});
+            game.Move(actor, {(game.hero->position.x - world.x) / distance * seconds * profile.movement,
+                              (game.hero->position.y - world.y) / distance * seconds * profile.movement});
         }
 
         game.Move(actor, MonsterSeparation(game, actor, seconds));

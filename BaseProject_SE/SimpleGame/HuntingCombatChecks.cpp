@@ -3,6 +3,7 @@
 #include "DarkAgeGeometry.h"
 #include "MonsterArchetypes.h"
 #include "MonsterCombat.h"
+#include "RegionalMonsterGeometry.h"
 #include "WorldActors.h"
 #include <cmath>
 
@@ -10,6 +11,35 @@ namespace Ashen
 {
     void AcceptanceChecks::HuntingCombat(const std::function<void(bool, const char*)>& require)
     {
+        Stamina stamina;
+        for (unsigned step = 0; step < 100 && stamina.CanSprint(); ++step)
+        {
+            stamina.Update(.1f, true);
+        }
+        require(stamina.Exhausted() && !stamina.CanSprint() && stamina.Value() == 0,
+                "sprint_exhaustion_locks_running");
+        stamina.Update(.25f, false);
+        require(stamina.Value() == 0, "stamina_waits_before_recovery");
+        for (unsigned step = 0; step < 80; ++step)
+        {
+            stamina.Update(.1f, false);
+        }
+        require(stamina.CanSprint() && stamina.Value() == Stamina::Maximum,
+                "walking_recovers_stamina_and_unlocks_sprinting");
+        for (unsigned variant = 3; variant < Monsters::Count; ++variant)
+        {
+            std::vector<MeshCache::Vertex> mesh;
+            RegionalMonsterGeometry::Append(mesh, variant, 1, 3, true);
+            bool finite = !mesh.empty() && mesh.size() % 3 == 0;
+            for (const auto& v : mesh)
+            {
+                finite &= std::isfinite(v.x) && std::isfinite(v.y);
+            }
+            require(finite, "regional_creature_volume_mesh_is_finite_and_triangulated");
+        }
+        require(Monsters::Get(6).type == Monsters::Type::Hexer && !Monsters::Get(6).poison &&
+                    Monsters::Get(2).poison && Monsters::Get(7).poison,
+                "ice_and_venom_are_independent_from_ranged_attack_behavior");
         float fraction = 0;
         require(Monsters::Sweep({0, 0}, {200, 0}, {100, 0}, 10, fraction) &&
                     std::fabs(fraction - .45f) < .001f &&
@@ -111,7 +141,7 @@ namespace Ashen
         hit.damage = 10;
         hit.Update(1);
         require(!hit.IsActive() && npc.health == hunter.health - 10 && arena.society.notoriety == 0 &&
-                    arena.life.anger == 0 && npc.hostileSeconds == 0,
+                    npc.hostileSeconds == 0,
                 "monster_projectiles_damage_residents_without_charging_the_player_with_a_crime");
         auto& shortShot = arena.Spawn(Kind::MonsterProjectile, {}, 0, {10, 10});
         shortShot.velocity = {1000, 0};

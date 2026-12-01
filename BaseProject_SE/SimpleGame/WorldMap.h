@@ -10,13 +10,14 @@ namespace Ashen
 
 namespace WorldMap
 {
-    constexpr int Width = 520, Height = 390;
-    constexpr float Left = 72, Top = 211;
+    constexpr int Width = 1208, Height = 548;
+    constexpr float Left = -104, Top = 82;
+    constexpr float TravelLeft = 828, TravelTop = 650, TravelWidth = 256, TravelHeight = 36;
 
     struct View
     {
         Ashen::Location center = {{0, 0}, {384, 400}};
-        float pixelsPerChunk = 26;
+        float pixelsPerChunk = 46;
     };
 
     View CurrentView();
@@ -34,7 +35,8 @@ namespace WorldMap
     int Hit(const Ashen::Game& game, float x, float y);
     bool TravelButton(float x, float y);
     bool Project(const Ashen::Location& position, Ashen::Vec2& point);
-    std::vector<unsigned char> BuildImage(const Ashen::Game& game);
+    std::vector<unsigned char> BuildImage(const Ashen::Game& game, int rasterWidth = Width,
+                                          int rasterHeight = Height);
     void Render(const Ashen::Game& game, int selectedTown);
     void Shutdown();
 } // namespace WorldMap

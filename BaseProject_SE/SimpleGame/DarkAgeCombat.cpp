@@ -1,4 +1,5 @@
 #include "DarkAgeGame.h"
+#include "TownBossActors.h"
 #include "RenderProfiler.h"
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,12 @@ namespace Ashen
         {
             const auto* quarry = society.Quarry(actor.chunk, actor.slot);
             return quarry && quarry->health > 0 && !quarry->placementPending;
+        }
+        if (actor.kind == Kind::TownBoss)
+        {
+            const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+            return bosses.Active(static_cast<unsigned>(actor.slot)) && actor.health > 0 &&
+                   (!boss || boss->Targetable());
         }
         if (actor.kind == Kind::BellKeeper)
         {

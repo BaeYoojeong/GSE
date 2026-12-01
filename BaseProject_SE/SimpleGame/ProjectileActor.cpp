@@ -45,12 +45,25 @@ namespace Ashen
             {
                 auto* enemy = dynamic_cast<WorldActor*>(base);
 
-                if (!enemy || !game.CombatTarget(*enemy) ||
-                    DistanceSquared(projectile.position, enemy->WorldPosition()) > 20 * 20)
+                if (!enemy || !game.CombatTarget(*enemy))
+                {
+                    continue;
+                }
+                const float hitRadius =
+                    enemy->kind == Kind::TownBoss
+                        ? TownBossWorld::Regions()[static_cast<unsigned>(enemy->slot)].hitRadius
+                        : 20.f;
+                if (DistanceSquared(projectile.position, enemy->WorldPosition()) > hitRadius * hitRadius)
                 {
                     continue;
                 }
 
+                if (enemy->kind == Kind::TownBoss)
+                {
+                    game.bosses.Damage(game, *enemy, projectile.damage);
+                    game.scene.Destroy(projectile.Id());
+                    return;
+                }
                 if (enemy->kind == Kind::BellKeeper)
                 {
                     game.chapter.DamageBoss(game, *enemy, projectile.damage);

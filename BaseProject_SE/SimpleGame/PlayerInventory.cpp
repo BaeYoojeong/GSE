@@ -145,7 +145,7 @@ namespace Ashen
         }
         else
         {
-            Notify(L"물자는 별빛 분수 복구·봉헌·나눔에 사용하거나 상점에서 N으로 판매합니다.");
+            Notify(L"물자는 종탑 봉헌·나눔에 사용하거나 상점에서 N으로 판매합니다.");
             return false;
         }
         dirty = true;

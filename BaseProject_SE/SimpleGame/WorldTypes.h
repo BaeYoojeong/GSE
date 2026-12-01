@@ -39,7 +39,7 @@ namespace Ashen
         Tree,
         Rubble,
         Grave,
-        Fire,
+        LegacyCamp, // Reserved ordinal; camp activation no longer exists.
         Herb,
         Player,
         Enemy,
@@ -56,7 +56,10 @@ namespace Ashen
         Waypoint,
         Exploration,
         MonsterProjectile,
-        FixedMerchant
+        FixedMerchant,
+        Scenery,
+        TownBossGate,
+        TownBoss
     };
 
     enum class Nature
@@ -67,23 +70,12 @@ namespace Ashen
         Cautious
     };
 
-    enum class Emotion
-    {
-        Hope,
-        Fear,
-        Anger
-    };
-
     struct LifeRecord
     {
         std::uint64_t id = 1;
         float distance = 0;
         int kills = 0;
         int gifts = 0;
-        int rests = 0;
-        int hope = 0;
-        int fear = 0;
-        int anger = 0;
     };
 
     struct Memory
@@ -91,7 +83,6 @@ namespace Ashen
         LifeRecord life;
         Location home;
         Nature nature = Nature::Wanderer;
-        Emotion emotion = Emotion::Hope;
         int bond = 0;
         std::uint64_t lastGiftLife = 0;
         std::uint64_t lastTalkLife = 0;
@@ -99,7 +90,6 @@ namespace Ashen
 
     struct Region
     {
-        bool lit = false;
         unsigned harvested = 0;
         unsigned defeated = 0;
         float enemyRespawn[2] = {};

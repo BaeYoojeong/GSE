@@ -70,15 +70,16 @@ namespace Ashen
         {
             flags |= 1u;
             game.dirty = true;
-            game.Notify(L"레벨 2 시작 · 잠든 별의 종탑. 북쪽 순례길의 별빛 분수를 복구하세요. Q 원정 기록");
+            game.Notify(L"레벨 2 시작 · 잠든 별의 종탑. 북쪽 순례길의 꽃 아치로 이동하세요. Q 원정 기록");
             RenderProfiler::Event("chapter_unlocked", "chapter=2");
         }
-        if ((flags & 1u) && !(flags & 2u) && game.Lit(Road().chunk))
+        if ((flags & 1u) && !(flags & 2u) && game.PlayerLocation().chunk == Road().chunk &&
+            DistanceSquared(game.PlayerLocation().local, Road().local) <= 220 * 220)
         {
             flags |= 2u;
             game.dirty = true;
             game.Notify(L"순례길이 열렸습니다. 달빛 성소 종탑으로 이동하세요 · 물자 6개 준비");
-            RenderProfiler::Event("chapter_road_restored", "chapter=2 chunk=0,-2");
+            RenderProfiler::Event("chapter_road_reached", "chapter=2 chunk=0,-2");
         }
     }
 
@@ -134,7 +135,7 @@ namespace Ashen
             game.Notify(L"종탑의 글귀: 먼저 채집·전투·성장·도구의 네 가지 생존 학습을 마치세요.");
             return false;
         case Stage::PilgrimRoad:
-            game.Notify(L"꺼진 종: 돌아갈 길의 별빛 분수부터 밝혀야 합니다. 순례길 (0,-2), 물자 3개.");
+            game.Notify(L"먼저 북쪽 순례길 (0,-2)의 꽃 아치를 지나 종탑으로 오세요.");
             return false;
         case Stage::Offering:
             if (game.supplies < 6)
@@ -169,16 +170,11 @@ namespace Ashen
             }
             game.AddExperience(100);
             game.health = game.MaxHealth();
-            game.regions[Altar().chunk].lit = true;
-            game.checkpoint = {Altar().chunk, {384, 428}};
-            ++game.life.hope;
             game.Notify(L"종탑 복구 · 영구 최대 체력 +20, 동전 +50, 경험치 +100, 무기 +1(상한 적용)");
-            RenderProfiler::Event("chapter_completed", "chapter=2 reward=bell_blessing checkpoint=0,-4");
+            RenderProfiler::Event("chapter_completed", "chapter=2 reward=bell_blessing respawn=sanctuary");
             break;
         case Stage::Complete:
-            game.checkpoint = {Altar().chunk, {384, 428}};
-            game.Notify(
-                L"다시 울리는 종. 이 별빛 분수에서 다음 삶을 시작합니다. 복구와 가호는 계속 남습니다.");
+            game.Notify(L"다시 울리는 종. 종탑의 가호가 이어집니다. 새로운 마을로 여행해 보세요.");
             break;
         }
         game.dirty = true;
@@ -240,13 +236,13 @@ namespace Ashen
         case Stage::Tutorial:
             return L"레벨 1의 생존 학습을 마치면 잠든 별의 종탑 원정이 열립니다.";
         case Stage::PilgrimRoad:
-            return L"레벨 2 · 1/4 순례길 (0,-2) 별빛 분수 복구 · E / 물자 3 · Q 기록";
+            return L"레벨 2 · 1/4 북쪽 순례길 (0,-2)의 꽃 아치에 도착하기 · Q 기록";
         case Stage::Offering:
             return L"레벨 2 · 2/4 달빛 성소 (0,-4) 종탑 봉인 열기 · E / 물자 6";
         case Stage::BellKeeper:
             return L"레벨 2 · 3/4 그림자 종지기 격파 · 붉은 예고 회피 / Space 공격";
         case Stage::RingBell:
-            return L"레벨 2 · 4/4 종탑 앞에서 E · 별빛 분수와 종소리를 되살리세요";
+            return L"레벨 2 · 4/4 종탑 앞에서 E · 잠든 종소리를 되살리세요";
         default:
             return L"레벨 2 완료 · 종탑의 가호: 최대 체력 +20 · 자유 탐험 / Q 원정 기록";
         }
@@ -264,7 +260,7 @@ namespace Ashen
         const int sector = static_cast<int>(std::floor(std::atan2(y, x) / .785398163 + .5));
         const auto steps = static_cast<unsigned long long>((std::min)(1000000000.0, std::hypot(dx, dy) / 32));
         const std::wstring name =
-            CurrentStage() == Stage::PilgrimRoad ? L"순례길 별빛 분수" : L"달빛 성소 종탑";
+            CurrentStage() == Stage::PilgrimRoad ? L"순례길 꽃 아치" : L"달빛 성소 종탑";
         return name + L" " + arrows[(sector + 8) % 8] + L" · 약 " + std::to_wstring((steps / 5) * 5) +
                L"걸음 · 세계 좌표 (" + std::to_wstring(target.chunk.x) + L"," +
                std::to_wstring(target.chunk.y) + L") · Q 원정 기록";
@@ -276,11 +272,11 @@ namespace Ashen
         { return std::wstring((flags & bit) ? L"[완료] " : L"[  ] ") + text + L"\n"; };
         return std::wstring(L"잠든 별의 종탑 · 죽음 뒤에도 길을 잃지 않도록\n\n") +
                L"북쪽 달빛 성소의 종은 길을 잃은 이들을 불빛으로 인도했습니다.\n" +
-               L"사라진 종소리를 되찾아 다음 생명이 돌아올 자리를 만드세요.\n\n" +
-               line(1, L"레벨 1: 생존 학습 완료") + line(2, L"순례길 (0,-2): 별빛 분수 복구 · E / 물자 3") +
+               L"사라진 종소리를 되찾아 여행자들이 안전하게 돌아올 길을 밝히세요.\n\n" +
+               line(1, L"레벨 1: 생존 학습 완료") + line(2, L"순례길 (0,-2): 꽃 아치에 도착하기") +
                line(4, L"달빛 성소 (0,-4): 종탑에 물자 6개 바치기") +
                line(8, L"그림자 종지기: 예고를 피하고 Space로 격파") +
-               line(16, L"종 울리기: E / 가호와 새 부활 거점 획득") +
+               line(16, L"종 울리기: E / 종탑의 가호 획득") +
                L"\n보상: 영구 최대 체력 +20 · 동전 50 · 경험치 100 · 무기 +1(상한 적용)\n" +
                L"죽어도 복구·봉인 해제·보스 처치는 남습니다. 생명을 바칠 필요는 없습니다.\n" +
                L"전투 중 사망·멀리 이탈·재실행 시 보스 체력은 회복됩니다. 물자는 다시 내지 않습니다.";

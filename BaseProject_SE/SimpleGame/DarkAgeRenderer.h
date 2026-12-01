@@ -22,7 +22,8 @@ namespace AshenRenderer
                       Color color = {1.f, .94f, .85f, 1});
     void PlayerPreview(const Ashen::Game& game, float centerX, float baseline, float scale);
     void WeaponPreview(Ashen::ItemId item, float centerX, float baseline, float scale);
-    unsigned CreateImage(int width, int height, const std::vector<unsigned char>& rgba);
+    unsigned CreateImage(int width, int height, const std::vector<unsigned char>& rgba, bool smooth = false);
+    Ashen::Vec2 UiPixelScale();
     void DeleteImage(unsigned texture);
     void Image(float x, float y, float width, float height, unsigned texture);
     bool UiPoint(float framebufferX, float framebufferY, Ashen::Vec2& point);

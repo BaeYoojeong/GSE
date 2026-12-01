@@ -223,6 +223,11 @@ namespace Ashen
                 InventoryAndMarkets(game, require);
                 MapAndWaypoints(game, require);
                 OpenWorld(game, require);
+                AudioData(require);
+                BossMovement(require);
+                TownBoss(game, require);
+                BossPresentation(require);
+                RespawnRules(game, require);
                 HuntingCombat(require);
                 CombatStatus(require);
                 Equipment(require);
@@ -276,6 +281,7 @@ namespace Ashen
                 require(game.Save(), "atomic_world_commit");
                 const auto coins = game.society.Find(npcId)->coins;
                 const bool portal = game.waypoints.Active(0);
+                const auto playerDeathCountBeforeRestart = game.deathCount;
                 const auto equipment = game.inventory.Equipped();
                 const auto potions = game.inventory.Quantity(ItemId::HealingPotion);
                 game.Shutdown();
@@ -287,6 +293,8 @@ namespace Ashen
                             game.inventory.Quantity(ItemId::HealingPotion) == potions,
                         "inventory_and_equipment_persist_after_restart");
                 require(portal && game.waypoints.Active(0), "activated_waypoint_persists_after_restart");
+                require(game.deathCount == playerDeathCountBeforeRestart,
+                        "ordinary_respawn_death_counter_persists_after_restart");
                 report["letters_delivered"] = game.society.lettersDelivered;
                 report["migrations"] = game.society.migrationsCompleted;
                 report["stored_regions"] = game.StoredRegionCount();

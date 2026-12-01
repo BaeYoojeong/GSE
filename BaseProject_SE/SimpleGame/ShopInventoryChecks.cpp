@@ -196,7 +196,7 @@ namespace Ashen
         const auto gear = core.find("GEAR_ECONOMY_V1 ");
         require(gear != std::string::npos, "equipment_section_exists_before_legacy_fixture_conversion");
         core.erase(gear, core.find('\n', gear) + 1 - gear);
-        core.replace(0, std::string("ASHEN_WORLD_V8").size(), "ASHEN_WORLD_V6");
+        core.replace(0, core.find(' '), "ASHEN_WORLD_V6");
         const auto start = core.find("INVENTORY_V4 ");
         require(start != std::string::npos, "inventory_section_exists_in_v8");
         const auto end = core.find('\n', start);
@@ -204,6 +204,11 @@ namespace Ashen
         const auto portalStart = core.find("WAYPOINTS_V1 ");
         require(portalStart != std::string::npos, "waypoint_section_exists_in_v8");
         core.erase(portalStart, core.find('\n', portalStart) + 1 - portalStart);
+        // V6 ends after the old sections. New exploration rows and town-boss state are absent.
+        const auto explorationStart = core.find("MAP_EXPLORATION_V1 ");
+        require(explorationStart != std::string::npos, "exploration_section_exists_before_v6_conversion");
+        core.erase(explorationStart);
+        core += "END\n";
         require(legacy.Commit(core, {}, game.society.simulationSeconds), "legacy_v6_fixture_created");
         legacy.Close();
         wchar_t oldDirectory[32768] = {};

@@ -454,4 +454,141 @@
     <CustomBuild Include="Assets\Maps\FantasyAtlas.png"><Filter>리소스 파일</Filter></CustomBuild>
     <None Include="ATLAS_WORLD_KR.md" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="WorldScenery.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="WorldScenery.h"><Filter>헤더 파일</Filter></ClInclude>
+    <None Include="WORLD_GARDENS_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="RegionalMonsterGeometry.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="RegionalMonsterGeometry.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="Stamina.h"><Filter>헤더 파일</Filter></ClInclude>
+    <None Include="FIELD_COMBAT_KR.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBosses.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="TownBossActors.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="TownBossGeometry.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="TownBossChecks.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="TownBosses.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="TownBossActors.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="TownBossGeometry.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <None Include="SANCTUARY_BOSS_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="SANCTUARY_BOSS_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Assets\Concepts\LumielBoss.png">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossPatterns.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="TownBossPatterns.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <None Include="TOWN_BOSSES_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="TOWN_BOSSES_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossAnimation.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="TownBossAnimation.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClCompile Include="ActorNameplates.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="ActorNameplates.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClCompile Include="BossPresentationChecks.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <None Include="BOSS_ANIMATION_AND_NAMEPLATES_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="BOSS_PRESENTATION_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="RespawnChecks.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <None Include="RESPAWN_AND_MERCHANT_LABELS_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="RESPAWN_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TownBossSequence.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="TownBossSequence.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClCompile Include="BossMovementChecks.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <None Include="BOSS_COMBAT_VARIETY_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="BOSS_COMBAT_VARIETY_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="GameAudio.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="GameAudio.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClCompile Include="AudioWave.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClInclude Include="AudioWave.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClCompile Include="AudioChecks.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <None Include="Tools\generate_audio.py">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="AUDIO_SYSTEM_KR.md">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="AUDIO_SOURCE_CHECKS.json">
+      <Filter>리소스 파일</Filter>
+    </None>
+    <None Include="Assets\Audio\**\*">
+      <Filter>리소스 파일</Filter>
+    </None>
+  </ItemGroup>
 </Project>

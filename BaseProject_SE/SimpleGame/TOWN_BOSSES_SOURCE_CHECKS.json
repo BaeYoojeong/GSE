@@ -1,0 +1,841 @@
+{
+  "schema": "town_bosses_source_checks_1",
+  "date": "2026-11-29",
+  "passed": true,
+  "scope": "source consistency and static coordinate graph analysis only",
+  "checks": [
+    {
+      "name": "project_and_filter_TownBossPatterns.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_TownBossPatterns.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_TOWN_BOSSES_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "project_and_filter_TOWN_BOSSES_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossPatterns.cpp_TownBossPatterns.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossPatterns.h_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossActors.cpp_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossActors.cpp_DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossActors.cpp_RenderProfiler.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossGeometry.cpp_TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossGeometry.cpp_Facing.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "local_header_TownBossGeometry.cpp_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "twelve_contiguous_enabled_region_definitions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "twelve_unique_boss_names_forms_and_spell_sequences",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "twelve_unique_arena_positions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "regional_balances_and_rewards_are_bounded",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "sanctuary_location_spell_order_and_rewards_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "atlas_static_input_constants",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all_twelve_towns_remain_connected_for_npc_routes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "region_0_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        -7,
+        -4
+      ]
+    },
+    {
+      "name": "region_0_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        -7,
+        -4
+      ]
+    },
+    {
+      "name": "region_1_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        3,
+        -6
+      ]
+    },
+    {
+      "name": "region_1_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        3,
+        -6
+      ]
+    },
+    {
+      "name": "region_2_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        10,
+        -6
+      ]
+    },
+    {
+      "name": "region_2_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        10,
+        -6
+      ]
+    },
+    {
+      "name": "region_3_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        -9,
+        2
+      ]
+    },
+    {
+      "name": "region_3_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        -9,
+        2
+      ]
+    },
+    {
+      "name": "region_4_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "region_4_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "region_5_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        8,
+        2
+      ]
+    },
+    {
+      "name": "region_5_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        8,
+        2
+      ]
+    },
+    {
+      "name": "region_6_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        -3,
+        6
+      ]
+    },
+    {
+      "name": "region_6_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        -3,
+        6
+      ]
+    },
+    {
+      "name": "region_7_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        -14,
+        -6
+      ]
+    },
+    {
+      "name": "region_7_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        -14,
+        -6
+      ]
+    },
+    {
+      "name": "region_8_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        6,
+        -7
+      ]
+    },
+    {
+      "name": "region_8_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        6,
+        -7
+      ]
+    },
+    {
+      "name": "region_9_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        15,
+        2
+      ]
+    },
+    {
+      "name": "region_9_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        15,
+        2
+      ]
+    },
+    {
+      "name": "region_10_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        -15,
+        2
+      ]
+    },
+    {
+      "name": "region_10_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        -15,
+        2
+      ]
+    },
+    {
+      "name": "region_11_outside_homes_roads_and_other_portals",
+      "passed": true,
+      "detail": [
+        9,
+        7
+      ]
+    },
+    {
+      "name": "region_11_walkable_north_entrance_on_connected_natural_land",
+      "passed": true,
+      "detail": [
+        9,
+        7
+      ]
+    },
+    {
+      "name": "all_seventy_two_hunting_slots_have_wilderness_outside_boss_buffers",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "all_arena_chunks_reserved_in_shared_navigation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "resident_load_relocation_still_present",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new_shapes_preserve_original_circle_and_beam_order",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all_fourteen_used_spells_have_dispatch_branches",
+      "passed": true,
+      "detail": [
+        "CometLine",
+        "Cross",
+        "CrystalGrid",
+        "DawnFan",
+        "FrostGarden",
+        "LightningFork",
+        "MoonRing",
+        "ParallelWaves",
+        "PetalRing",
+        "Pulse",
+        "RootLine",
+        "SandBursts",
+        "Starfall",
+        "WindSpokes"
+      ]
+    },
+    {
+      "name": "all_twelve_forms_have_native_geometry_branches",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_geometry_keeps_face_depth_sorting",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "original_sanctuary_model_is_retained",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "regional_arena_and_gate_geometry_use_definition_palettes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "actor_uses_shared_snapshot_geometry_and_hit_test",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "attack_phase_does_not_change_during_warning",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "npc_menu_pause_guard_preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_start_and_rewards_use_regional_definition",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reward_and_clear_still_share_atomic_save",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "game_save_source_unchanged_from_existing_v11",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "twelve_bit_mask_and_old_clear_bit_kept",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "mesh_key_distinguishes_town_and_revision",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss_pose_key_excludes_time_and_position",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "floor_cache_revision_includes_region_identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "ring_preview_has_a_real_inner_hole",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "ring_collision_matches_hole",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "star_sprite_keys_separated_from_ring_keys",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "projectiles_use_regional_hit_radius",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "regional_map_and_hud_names_are_data_driven",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "map_reveal_rule_is_kept",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "camera_relative_boss_direction_hint",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "opt_in_acceptance_covers_all_regions_and_safe_holes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_fixed_lumiel_name_left_in_shared_ui",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_DarkAgeRenderer.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_ProjectileActor.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossActors.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBosses.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBosses.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossGeometry.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossGeometry.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossPatterns.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_TownBossPatterns.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_WorldMap.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no_trailing_whitespace_WorldScene.cpp",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "active_regions": [
+    {
+      "town": 0,
+      "arena": [
+        -7,
+        -4
+      ],
+      "region": "밤별 봉인원",
+      "boss": "밤하늘의 사자 아스테르",
+      "enabled": true,
+      "map_name": "밤별 봉인원",
+      "phase": "별갈기 각성",
+      "form": "StarLion",
+      "patterns": [
+        "CometLine",
+        "Starfall",
+        "WindSpokes"
+      ],
+      "strength": 1.05,
+      "coins": 170,
+      "experience": 160,
+      "decoration": [
+        3,
+        1
+      ],
+      "hit_radius": 70.0
+    },
+    {
+      "town": 1,
+      "arena": [
+        3,
+        -6
+      ],
+      "region": "가시 왕좌",
+      "boss": "장미가시 여왕 로잘린",
+      "enabled": true,
+      "map_name": "가시 왕좌",
+      "phase": "만개하는 가시 왕관",
+      "form": "RoseQueen",
+      "patterns": [
+        "PetalRing",
+        "RootLine",
+        "CrystalGrid"
+      ],
+      "strength": 1.12,
+      "coins": 180,
+      "experience": 170,
+      "decoration": [
+        0,
+        7
+      ],
+      "hit_radius": 52.0
+    },
+    {
+      "town": 2,
+      "arena": [
+        10,
+        -6
+      ],
+      "region": "월류 수문",
+      "boss": "달물결의 이무기 세이렌",
+      "enabled": true,
+      "map_name": "월류 수문",
+      "phase": "해일의 비늘",
+      "form": "TideSerpent",
+      "patterns": [
+        "ParallelWaves",
+        "MoonRing",
+        "DawnFan"
+      ],
+      "strength": 1.18,
+      "coins": 200,
+      "experience": 180,
+      "decoration": [
+        5,
+        3
+      ],
+      "hit_radius": 80.0
+    },
+    {
+      "town": 3,
+      "arena": [
+        -9,
+        2
+      ],
+      "region": "고목 회랑",
+      "boss": "고목의 수호령 엘드란",
+      "enabled": true,
+      "map_name": "고목 회랑",
+      "phase": "깨어나는 녹색 뿔",
+      "form": "ForestStag",
+      "patterns": [
+        "RootLine",
+        "PetalRing",
+        "Pulse"
+      ],
+      "strength": 1.1,
+      "coins": 180,
+      "experience": 170,
+      "decoration": [
+        4,
+        0
+      ],
+      "hit_radius": 66.0
+    },
+    {
+      "town": 4,
+      "arena": [
+        2,
+        2
+      ],
+      "region": "별빛 성소 · 달무리 정원",
+      "boss": "성휘의 파수꾼 루미엘",
+      "enabled": true,
+      "map_name": "달무리 정원",
+      "phase": "왕관의 균열",
+      "form": "SanctuaryGuardian",
+      "patterns": [
+        "Pulse",
+        "Starfall",
+        "Cross"
+      ],
+      "strength": 1.0,
+      "coins": 150,
+      "experience": 150,
+      "decoration": [
+        0,
+        3
+      ],
+      "hit_radius": 48.0
+    },
+    {
+      "town": 5,
+      "arena": [
+        8,
+        2
+      ],
+      "region": "수정 심장",
+      "boss": "자수정 거인 아메티스",
+      "enabled": true,
+      "map_name": "수정 심장",
+      "phase": "깨어진 수정 심장",
+      "form": "AmethystGolem",
+      "patterns": [
+        "CrystalGrid",
+        "CometLine",
+        "Pulse"
+      ],
+      "strength": 1.25,
+      "coins": 230,
+      "experience": 210,
+      "decoration": [
+        3,
+        1
+      ],
+      "hit_radius": 68.0
+    },
+    {
+      "town": 6,
+      "arena": [
+        -3,
+        6
+      ],
+      "region": "천둥바람 언덕",
+      "boss": "초원의 천둥날개 그리온",
+      "enabled": true,
+      "map_name": "천둥바람 언덕",
+      "phase": "번개 깃의 비상",
+      "form": "MeadowGryphon",
+      "patterns": [
+        "LightningFork",
+        "Starfall",
+        "WindSpokes"
+      ],
+      "strength": 1.12,
+      "coins": 190,
+      "experience": 180,
+      "decoration": [
+        0,
+        1
+      ],
+      "hit_radius": 74.0
+    },
+    {
+      "town": 7,
+      "arena": [
+        -14,
+        -6
+      ],
+      "region": "서리꽃 빙정",
+      "boss": "서리꽃 여제 니베아",
+      "enabled": true,
+      "map_name": "서리꽃 빙정",
+      "phase": "눈보라의 날개",
+      "form": "FrostMoth",
+      "patterns": [
+        "FrostGarden",
+        "ParallelWaves",
+        "MoonRing"
+      ],
+      "strength": 1.2,
+      "coins": 220,
+      "experience": 200,
+      "decoration": [
+        4,
+        3
+      ],
+      "hit_radius": 55.0
+    },
+    {
+      "town": 8,
+      "arena": [
+        6,
+        -7
+      ],
+      "region": "월경 수면",
+      "boss": "호수의 달등껍질 셀레네",
+      "enabled": true,
+      "map_name": "월경 수면",
+      "phase": "보름달의 공명",
+      "form": "LunarTurtle",
+      "patterns": [
+        "MoonRing",
+        "Starfall",
+        "ParallelWaves"
+      ],
+      "strength": 1.18,
+      "coins": 210,
+      "experience": 195,
+      "decoration": [
+        5,
+        3
+      ],
+      "hit_radius": 78.0
+    },
+    {
+      "town": 9,
+      "arena": [
+        15,
+        2
+      ],
+      "region": "태양의 모래제단",
+      "boss": "모래왕 스카라",
+      "enabled": true,
+      "map_name": "태양의 모래제단",
+      "phase": "타오르는 꼬리 수정",
+      "form": "SunScorpion",
+      "patterns": [
+        "SandBursts",
+        "RootLine",
+        "DawnFan"
+      ],
+      "strength": 1.3,
+      "coins": 260,
+      "experience": 230,
+      "decoration": [
+        6,
+        3
+      ],
+      "hit_radius": 78.0
+    },
+    {
+      "town": 10,
+      "arena": [
+        -15,
+        2
+      ],
+      "region": "회오리 둥지",
+      "boss": "회오리 현자 제피르",
+      "enabled": true,
+      "map_name": "회오리 둥지",
+      "phase": "폭풍 깃의 전개",
+      "form": "WindOwl",
+      "patterns": [
+        "WindSpokes",
+        "PetalRing",
+        "LightningFork"
+      ],
+      "strength": 1.22,
+      "coins": 230,
+      "experience": 210,
+      "decoration": [
+        4,
+        7
+      ],
+      "hit_radius": 60.0
+    },
+    {
+      "town": 11,
+      "arena": [
+        9,
+        7
+      ],
+      "region": "새벽 등대터",
+      "boss": "해오름의 등대룡 아우렐",
+      "enabled": true,
+      "map_name": "새벽 등대터",
+      "phase": "금빛 해류의 해방",
+      "form": "DawnDragon",
+      "patterns": [
+        "DawnFan",
+        "ParallelWaves",
+        "CometLine"
+      ],
+      "strength": 1.35,
+      "coins": 300,
+      "experience": 260,
+      "decoration": [
+        5,
+        1
+      ],
+      "hit_radius": 88.0
+    }
+  ],
+  "save_schema": "unchanged ASHEN_WORLD_V11 / TOWN_BOSSES_V1 12-bit mask",
+  "static_map_analysis": {
+    "connected_npc_nodes": 495,
+    "all_towns_connected": true,
+    "all_north_entries_accessible": true
+  },
+  "native_acceptance": "added but not executed",
+  "build": "not_run_by_user_preference",
+  "shader_compilation": "not_run",
+  "game_execution": "not_run",
+  "visual_validation": "not_run",
+  "performance_measurements": "not_run"
+}

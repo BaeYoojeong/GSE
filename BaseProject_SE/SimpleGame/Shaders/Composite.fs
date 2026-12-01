@@ -23,10 +23,8 @@ vec3 linearToSRGB(vec3 x)
 }
 void main()
 {
-    // Preserve pixel-art edges; blur and bloom are sampled smoothly and independently.
-    ivec2 dimensions=textureSize(sceneImage,0);
-    ivec2 pixel=clamp(ivec2(uv*vec2(dimensions)),ivec2(0),dimensions-ivec2(1));
-    vec3 c = texelFetch(sceneImage,pixel,0).rgb;
+    // Native scene pixels map 1:1. Linear sampling also avoids uneven pixel blocks above the size cap.
+    vec3 c = texture(sceneImage,uv).rgb;
     float radial = length(uv*2.0-1.0);
     if(enabled!=0)
     {

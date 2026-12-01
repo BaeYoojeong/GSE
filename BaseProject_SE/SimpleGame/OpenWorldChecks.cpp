@@ -92,5 +92,23 @@ namespace Ashen
         require(accessible, "exploration_sites_preserve_the_open_movement_corridors");
         relocate(previous);
         game.camera = camera;
+        unsigned scenery = 0;
+        bool legacyCamp = false, sceneryIsDecoration = true;
+        for (Actor* base : game.scene.Snapshot())
+        {
+            const auto* actor = dynamic_cast<const WorldActor*>(base);
+            if (!actor)
+            {
+                continue;
+            }
+            legacyCamp |= actor->kind == Kind::LegacyCamp;
+            if (actor->kind == Kind::Scenery)
+            {
+                ++scenery;
+                sceneryIsDecoration &= !actor->solid && !actor->CanInteract();
+            }
+        }
+        require(!legacyCamp && scenery > 0 && scenery <= game.chunks.size() * 12 && sceneryIsDecoration,
+                "regional_scenery_is_bounded_noninteractive_and_has_no_legacy_camps");
     }
 } // namespace Ashen

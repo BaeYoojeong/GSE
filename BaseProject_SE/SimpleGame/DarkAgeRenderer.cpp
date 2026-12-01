@@ -20,6 +20,11 @@
 #include "ShaderProgram.h"
 #include "WorldLayout.h"
 #include "WorldAtlas.h"
+#include "WorldScenery.h"
+#include "RegionalMonsterGeometry.h"
+#include "TownBossActors.h"
+#include "TownBossGeometry.h"
+#include "ActorNameplates.h"
 #include "MonsterArchetypes.h"
 #include "WandPose.h"
 #include "Facing.h"
@@ -42,6 +47,8 @@ namespace
     GLint modeLocation = -1, cameraLocation = -1, pixelLocation = -1, anchorLocation = -1;
     GLint meshLocation = -1, textureLocation = -1, linearLocation = -1;
     GLint emissionScaleLocation = -1;
+    GLint bossMotionLocation = -1, bossRigLocation = -1;
+    GLint worldSpaceLocation = -1;
     GLint opacityLocation = -1;
     GLint scaleLocation = -1;
     GLint tintLocation = -1;
@@ -118,6 +125,10 @@ namespace
         glUniform2f(anchorLocation, current.x, current.y);
         glUniform2f(scaleLocation, current.sx, current.sy);
         glUniform2f(localLocation, current.localX, current.localY);
+        glUniform4f(bossMotionLocation, current.bossTime, current.bossCharge, current.bossStrike,
+                    current.bossPhase);
+        glUniform4f(bossRigLocation, current.bossForwardX, current.bossForwardY, current.bossYaw,
+                    current.bossFamily);
         glUniform4f(tintLocation, current.r, current.g, current.b, current.a);
         glUniform1i(modeLocation, static_cast<int>(current.projection));
         glUniform1f(opacityLocation, current.opacity);
@@ -288,6 +299,11 @@ namespace
 
     void Ground(const Game& game, const WorldActor& actor)
     {
+        if (const auto* region = TownBossWorld::At(actor.chunk))
+        {
+            TownBossGeometry::Arena(vertices, region->town);
+            return;
+        }
         unsigned biome = game.Biome(actor.chunk);
         const bool authored = WorldAtlas::Contains(actor.chunk);
         const auto terrain = authored ? WorldAtlas::Surface(actor.chunk) : WorldAtlas::Terrain::Forest;
@@ -298,7 +314,7 @@ namespace
             for (int col = 0; col < 24; ++col)
             {
                 auto h = game.Hash(actor.chunk, row * 24 + col + 9000);
-                float variation = static_cast<float>(h % 5) * .009f;
+                float variation = (static_cast<float>(h % 5) - 2) * .003f;
                 bool road = WorldLayout::Road(actor.chunk, col, row);
                 Color color = road ? (village ? Color{.43f, .38f, .55f, 1} : Color{.30f, .30f, .43f, 1})
                               : biome == 1 ? Color{.15f, .25f, .32f, 1}
@@ -312,15 +328,15 @@ namespace
                     }
                     else if (!road)
                     {
-                        color = terrain == WorldAtlas::Terrain::Snow      ? Color{.70f, .80f, .87f, 1}
-                                : terrain == WorldAtlas::Terrain::Sand    ? Color{.65f, .43f, .24f, 1}
-                                : terrain == WorldAtlas::Terrain::Crystal ? Color{.37f, .30f, .51f, 1}
-                                : terrain == WorldAtlas::Terrain::Meadow  ? Color{.37f, .45f, .28f, 1}
-                                                                          : Color{.23f, .37f, .29f, 1};
+                        color = terrain == WorldAtlas::Terrain::Snow      ? Color{.78f, .86f, .93f, 1}
+                                : terrain == WorldAtlas::Terrain::Sand    ? Color{.72f, .51f, .30f, 1}
+                                : terrain == WorldAtlas::Terrain::Crystal ? Color{.44f, .34f, .59f, 1}
+                                : terrain == WorldAtlas::Terrain::Meadow  ? Color{.43f, .52f, .33f, 1}
+                                                                          : Color{.27f, .43f, .34f, 1};
                     }
                     else
                     {
-                        color = {.65f, .56f, .41f, 1};
+                        color = {.70f, .63f, .51f, 1};
                     }
                 }
                 color.r += variation;
@@ -364,18 +380,17 @@ namespace
 
         if (TownWorld::Index(actor.chunk) >= 0)
         {
-            Disc(384, 384, 90, 54, {.47f, .41f, .59f, 1});
-            Disc(384, 384, 78, 45, {.39f, .34f, .52f, 1});
-            for (int i = 0; i < 6; ++i)
+            Disc(384, 384, 112, 112, {.73f, .68f, .65f, 1});
+            Disc(384, 384, 101, 101, {.45f, .44f, .56f, 1});
+            Disc(384, 384, 86, 86, {.66f, .62f, .69f, 1});
+            for (int i = 0; i < 8; ++i)
             {
-                Rect(305 + i * 30.0f, 326, 18, 6, Stone);
-                Rect(305 + i * 30.0f, 434, 18, 6, Stone);
+                const float a = i * .785398163f, b = a + .392699082f, c = a - .392699082f;
+                Tri(384 + std::cos(a) * 74, 384 + std::sin(a) * 74, 384 + std::cos(b) * 24,
+                    384 + std::sin(b) * 24, 384 + std::cos(c) * 24, 384 + std::sin(c) * 24,
+                    {.96f, .82f, .55f, 1});
             }
-        }
-        else if (WorldLayout::Camp(game, actor.chunk) || game.Lit(actor.chunk))
-        {
-            // Camps are landmarks, rather than a clearing repeated in every chunk.
-            Disc(384, 384, 28, 18, {.37f, .31f, .45f, 1});
+            Disc(384, 384, 13, 13, {.88f, .93f, .96f, 1});
         }
     }
 
@@ -432,12 +447,26 @@ namespace
 
     void Model(const Game& game, const WorldActor& actor, unsigned frame)
     {
-        bool lit = game.Lit(actor.chunk);
+        const bool lit = TownWorld::At(actor.chunk) >= 0; // Cosmetic window lights only.
 
         switch (actor.kind)
         {
         case Kind::Ground:
             Ground(game, actor);
+            break;
+        case Kind::TownBossGate:
+            TownBossGeometry::Gate(vertices, static_cast<unsigned>(actor.slot));
+            break;
+        case Kind::TownBoss:
+        {
+            const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+            const int facing = boss ? boss->Animation().MeshFacing() : actor.facing;
+            TownBossGeometry::Append(vertices, static_cast<unsigned>(actor.slot), facing, false, false);
+            break;
+        }
+        case Kind::Scenery:
+            WorldScenery::Append(vertices, static_cast<WorldScenery::Style>(actor.variant),
+                                 static_cast<unsigned>(actor.slot));
             break;
         case Kind::Residence:
             ChapterGeometry::Residence(vertices, actor.variant);
@@ -529,6 +558,12 @@ namespace
         case Kind::Quarry:
         case Kind::Enemy:
         {
+            if (actor.variant >= 3)
+            {
+                RegionalMonsterGeometry::Append(vertices, actor.variant, frame, actor.facing,
+                                                actor.windup > 0);
+                break;
+            }
             const auto type = Monsters::Get(actor.variant).type;
             const auto role = type == Monsters::Type::Archer  ? AshenGeometry::CharacterRole::EnemyArcher
                               : type == Monsters::Type::Hexer ? AshenGeometry::CharacterRole::EnemyHexer
@@ -567,27 +602,6 @@ namespace
         case Kind::Rubble:
             AshenGeometry::Rubble(vertices);
             break;
-        case Kind::Fire:
-            // The checkpoint becomes a star fountain; all healing/checkpoint rules keep their identities.
-            Disc(0, 4, 34, 15, Ink);
-            Disc(0, 0, 31, 13, StoneLight);
-            Rect(-28, -6, 56, 9, Stone);
-            Disc(0, -6, 27, 10, lit ? Color{.32f, .52f, .77f, 1} : Color{.25f, .27f, .43f, 1},
-                 lit ? 1.4f : 1);
-            Rect(-5, -34, 10, 28, StoneLight);
-            Disc(0, -32, 18, 7, StoneLight);
-            Disc(0, -34, 14, 5, {.44f, .62f, .90f, 1}, lit ? 1.7f : 1);
-            if (lit)
-            {
-                Rect(-11, -23, 3, 15, {.58f, .76f, .96f, 1}, 1.6f);
-                Rect(9, -23, 3, 15, {.58f, .76f, .96f, 1}, 1.6f);
-                Rect(-2, -60, 4, 22, MagicalTheme::Rose, 2.2f);
-                Rect(-10, -52, 20, 4, MagicalTheme::Rose, 2.2f);
-                Rect(-5, -55, 10, 10, MagicalTheme::Paper, 2.7f);
-                Rect(-18, -43, 2, 2, MagicalTheme::Paper, 1.8f);
-                Rect(16, -58, 2, 2, MagicalTheme::Rose, 1.8f);
-            }
-            break;
         case Kind::MonsterProjectile:
             if (Monsters::Get(actor.variant).type == Monsters::Type::Archer)
             {
@@ -609,9 +623,11 @@ namespace
             }
             else
             {
-                Rect(-7, -39, 14, 14, {.48f, .19f, .78f, 1}, 2.f);
-                Rect(-3, -43, 6, 22, {.83f, .51f, 1, 1}, 2.6f);
-                Rect(-10, -35, 20, 6, {.72f, .34f, .94f, 1}, 2.1f);
+                const auto tint = Monsters::Palette(actor.variant);
+                const Color magic = {tint[0], tint[1], tint[2], 1};
+                Rect(-7, -39, 14, 14, magic, 2.f);
+                Rect(-3, -43, 6, 22, MagicalTheme::Paper, 2.6f);
+                Rect(-10, -35, 20, 6, magic, 2.1f);
             }
             break;
         case Kind::Projectile:
@@ -711,7 +727,7 @@ namespace
 
     void Shadow(const Game& game, const WorldActor& actor)
     {
-        if (actor.kind == Kind::Ground || actor.kind == Kind::Fire)
+        if (actor.kind == Kind::Ground || actor.kind == Kind::Scenery)
         {
             return;
         }
@@ -725,6 +741,12 @@ namespace
             break;
         case Kind::BellAltar:
             radius = 40;
+            break;
+        case Kind::TownBoss:
+            radius = TownBossWorld::Regions()[static_cast<unsigned>(actor.slot)].hitRadius * .85f;
+            break;
+        case Kind::TownBossGate:
+            radius = 52;
             break;
         case Kind::BellKeeper:
             radius = 24;
@@ -761,6 +783,12 @@ namespace
         Transform(actor.WorldPosition(), 0);
         current.emissionScale = 1;
         current.opacity = 1;
+        if (const auto* boss = dynamic_cast<const TownBossActor*>(&actor))
+        {
+            const float height = (std::max)(0.f, boss->VisualHeight());
+            current.sx = current.sy = 1 - height / 500;
+            current.opacity = (1 - height / 600) * (1 - boss->Animation().Pose().defeat);
+        }
 
         MeshCache::Key key = {};
         key[0] = 0x53484145;
@@ -777,7 +805,7 @@ namespace
     {
         if (game.Dead() ||
             (actor.kind != Kind::House && actor.kind != Kind::Chapel && actor.kind != Kind::Tree &&
-             actor.kind != Kind::Residence && actor.kind != Kind::BellAltar))
+             actor.kind != Kind::Residence && actor.kind != Kind::BellAltar && actor.kind != Kind::Scenery))
         {
             return 1;
         }
@@ -805,6 +833,18 @@ namespace
         // Include only inputs read by Model/Character. Position, time and opacity remain uniforms.
         switch (actor.kind)
         {
+        case Kind::TownBossGate:
+            key[2] = static_cast<unsigned>(actor.slot) + 1;
+            key[9] = 2;
+            break;
+        case Kind::TownBoss:
+        {
+            const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+            key[3] = static_cast<unsigned>(boss ? boss->Animation().MeshFacing() : actor.facing);
+            key[5] = static_cast<unsigned>(actor.slot);
+            key[9] = 3; // Immutable rigged rest pose; animation time is exclusively instance data.
+            break;
+        }
         case Kind::Waypoint:
             key[2] = game.waypoints.Active(static_cast<unsigned>(actor.slot)) ? 1 : 0;
             break;
@@ -827,14 +867,18 @@ namespace
             key[6] = static_cast<unsigned>(hash >> 32);
             key[7] = game.Biome(actor.chunk);
             key[8] = TownWorld::Index(actor.chunk) >= 0 ? 2 : game.society.IsVillage(actor.chunk) ? 1 : 0;
-            key[9] = 6; // Authored atlas geography, twelve towns and coastlines.
+            key[9] = 10; // Regional boss floors; definition identity is stable, time stays in uniforms.
+            if (const auto* region = TownBossWorld::At(actor.chunk))
+            {
+                key[2] = region->town + 1;
+            }
+            key[8] |= TownBossWorld::Reserved(actor.chunk) ? 256u : 0u;
             if (WorldAtlas::Contains(actor.chunk))
             {
                 key[7] |= (static_cast<unsigned>(WorldAtlas::Surface(actor.chunk)) + 1) << 8;
             }
             key[8] |= 4u * ((WorldLayout::Road(actor.chunk, 11, 0) ? 1u : 0u) |
-                            (WorldLayout::Road(actor.chunk, 0, 11) ? 2u : 0u) |
-                            (WorldLayout::Camp(game, actor.chunk) || game.Lit(actor.chunk) ? 4u : 0u));
+                            (WorldLayout::Road(actor.chunk, 0, 11) ? 2u : 0u));
             break;
         }
         case Kind::Exploration:
@@ -843,10 +887,12 @@ namespace
         case Kind::House:
         case Kind::Chapel:
             key[2] = actor.variant;
-            key[3] = game.Lit(actor.chunk) ? 1 : 0;
+            key[3] = TownWorld::At(actor.chunk) >= 0 ? 1 : 0;
             break;
-        case Kind::Fire:
-            key[3] = game.Lit(actor.chunk) ? 1 : 0;
+        case Kind::Scenery:
+            key[2] = actor.variant;
+            key[3] = static_cast<unsigned>(actor.slot);
+            key[9] = 1;
             break;
         case Kind::Tree:
             key[2] = actor.variant % 2;
@@ -945,12 +991,13 @@ namespace
         }
         const Vec2 aim = game.ScenePosition(actor.attackAim);
         Transform(aim, 0);
-        const Color color = actor.variant == 1 ? Color{1, .63f, .2f, .75f} : Color{.79f, .38f, 1, .75f};
+        const auto palette = Monsters::Palette(actor.variant);
+        const Color color = {palette[0], palette[1], palette[2], .75f};
         Quad(-13, -2, 26, 4, color, 1.3f);
         Quad(-2, -13, 4, 26, color, 1.3f);
         Transform(actor.WorldPosition(), 1);
         const float progress = (std::clamp)(1 - actor.windup / Monsters::Get(actor.variant).windup, 0.f, 1.f);
-        const float chargeY = actor.variant == static_cast<unsigned>(Monsters::Type::Hexer) ? -124.f : -104.f;
+        const float chargeY = Monsters::Get(actor.variant).type == Monsters::Type::Hexer ? -124.f : -104.f;
         Quad(-21, chargeY, 42, 3, Ink);
         Quad(-21, chargeY, 42 * progress, 3, color, 1.4f);
     }
@@ -1084,6 +1131,10 @@ namespace
         case Kind::Enemy:
         case Kind::Quarry:
         {
+            if (actor.variant >= 3)
+            {
+                return {}; // Regional creatures use their cached native 2.5D volume meshes.
+            }
             const auto type = Monsters::Get(actor.variant).type;
             const char* role = type == Monsters::Type::Archer  ? "enemy_archer"
                                : type == Monsters::Type::Hexer ? "enemy_hexer"
@@ -1149,14 +1200,6 @@ namespace
             }
             request.asset = "MG_MOB_StarKeeper";
             break;
-        case Kind::Fire:
-            if (!gemdoka)
-            {
-                return {};
-            }
-            request.asset = "MG_ENV_StarFountain";
-            request.yawRadians = 0;
-            break;
         case Kind::Waypoint:
             if (!gemdoka)
             {
@@ -1196,7 +1239,7 @@ namespace
             request.yawRadians = 0;
             break;
         case Kind::MonsterProjectile:
-            if (!gemdoka || Monsters::Get(actor.variant).type == Monsters::Type::Archer)
+            if (!gemdoka || actor.variant >= 3 || Monsters::Get(actor.variant).type == Monsters::Type::Archer)
             {
                 return {};
             }
@@ -1299,6 +1342,298 @@ namespace
         return false;
     }
 
+    void TownBossAura(const Game& game, const WorldActor& actor)
+    {
+        const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+        if (!boss)
+        {
+            return;
+        }
+        const auto& pose = boss->Animation().Pose();
+        const auto& magic = TownBossWorld::Regions()[static_cast<unsigned>(actor.slot)].magic;
+        Transform(actor.WorldPosition(), 0);
+        const float radius = 54 + pose.charge * 26 + pose.strike * 45 + pose.phase * 8;
+        current.sx = current.sy = radius;
+        current.r = magic[0];
+        current.g = magic[1];
+        current.b = magic[2];
+        current.opacity = (.11f + pose.charge * .18f + pose.transition * .20f) * (1 - pose.defeat);
+        MeshCache::Key ring = {};
+        ring[0] = 0x42414e49;
+        ring[9] = 1;
+        const auto drawRing = [&]
+        {
+            DrawCachedMesh(ring,
+                           [&]
+                           {
+                               for (int i = 0; i < 64; ++i)
+                               {
+                                   const float a = i * .098174770f, b = (i + 1) * .098174770f;
+                                   Tri(std::cos(a), std::sin(a), std::cos(b), std::sin(b), std::cos(a) * .96f,
+                                       std::sin(a) * .96f, {1, 1, 1, 1}, 1.65f);
+                                   Tri(std::cos(b), std::sin(b), std::cos(b) * .96f, std::sin(b) * .96f,
+                                       std::cos(a) * .96f, std::sin(a) * .96f, {1, 1, 1, 1}, 1.65f);
+                               }
+                           });
+        };
+        drawRing();
+        if (pose.transition > .03f || pose.strike > .03f)
+        {
+            const float wave = pose.transition > .03f ? pose.phase : 1 - pose.strike;
+            current.sx = current.sy = 65 + wave * 195;
+            current.opacity =
+                (pose.transition > .03f ? pose.transition * .28f : pose.strike * .24f) * (1 - pose.defeat);
+            drawRing();
+        }
+    }
+
+    void TownBossMotes(const Game& game, const WorldActor& actor)
+    {
+        const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+        if (!boss)
+        {
+            return;
+        }
+        const auto& pose = boss->Animation().Pose();
+        const auto& magic = TownBossWorld::Regions()[static_cast<unsigned>(actor.slot)].magic;
+        MeshCache::Key star = {};
+        star[0] = 0x42414e49;
+        star[1] = 1;
+        star[9] = 1;
+        for (int i = 0; i < 4; ++i)
+        {
+            const float angle = pose.time + i * 1.570796327f;
+            const float radius = 56 + pose.phase * 16 + pose.defeat * 45;
+            const Vec2 anchor = actor.WorldPosition();
+            Transform({anchor.x + std::cos(angle) * radius, anchor.y + std::sin(angle) * radius}, 1);
+            current.localY = -65 - std::sin(pose.time * 2 + i) * 12 - pose.charge * 12 - pose.defeat * 55;
+            current.sx = current.sy = .6f + pose.charge * .3f + pose.transition * .35f;
+            current.r = magic[0];
+            current.g = magic[1];
+            current.b = magic[2];
+            current.opacity = (.30f + pose.charge * .15f + pose.transition * .15f) * (1 - pose.defeat);
+            DrawCachedMesh(star,
+                           [&]
+                           {
+                               Tri(0, -6, -2, 0, 2, 0, {1, 1, 1, 1}, 1.85f);
+                               Tri(0, 6, -2, 0, 2, 0, {1, 1, 1, 1}, 1.85f);
+                               Tri(-5, 0, 0, -2, 0, 2, {1, 1, 1, 1}, 1.85f);
+                               Tri(5, 0, 0, -2, 0, 2, {1, 1, 1, 1}, 1.85f);
+                           });
+        }
+    }
+
+    void BossMotionArea(const Game& game, const WorldActor& boss, const TownBossStrike& strike)
+    {
+        const auto prepare = [&](Vec2 point)
+        {
+            Transform(game.ScenePosition({boss.chunk, point}), 0);
+            current.r = 1;
+            current.g = strike.impact ? .75f : .39f;
+            current.b = strike.impact ? .86f : .57f;
+            current.opacity = strike.impact ? .57f : .23f + strike.progress * .23f;
+        };
+        MeshCache::Key key = {};
+        key[0] = 0x42534d56;
+        key[9] = 1;
+        if (strike.shape == TownBossStrike::Shape::Sector)
+        {
+            prepare(strike.center);
+            current.sx = current.sy = strike.radius;
+            current.bossFamily = -1;
+            current.bossYaw = strike.angle;
+            key[1] = 2;
+            key[2] = static_cast<unsigned>(std::lround(strike.halfAngle * 10000));
+            DrawCachedMesh(key,
+                           [&]
+                           {
+                               for (int i = 0; i < 40; ++i)
+                               {
+                                   const float a = -strike.halfAngle + 2 * strike.halfAngle * i / 40;
+                                   const float b = -strike.halfAngle + 2 * strike.halfAngle * (i + 1) / 40;
+                                   Tri(0, 0, std::cos(a), std::sin(a), std::cos(b), std::sin(b),
+                                       {1, 1, 1, .6f}, 1.25f);
+                                   Tri(std::cos(a), std::sin(a), std::cos(b), std::sin(b), std::cos(a) * .97f,
+                                       std::sin(a) * .97f, {1, 1, 1, 1}, 1.5f);
+                                   Tri(std::cos(b), std::sin(b), std::cos(b) * .97f, std::sin(b) * .97f,
+                                       std::cos(a) * .97f, std::sin(a) * .97f, {1, 1, 1, 1}, 1.5f);
+                               }
+                           });
+            return;
+        }
+        const Vec2 delta = {strike.end.x - strike.center.x, strike.end.y - strike.center.y};
+        const float length = std::hypot(delta.x, delta.y), angle = std::atan2(delta.y, delta.x);
+        prepare({(strike.center.x + strike.end.x) * .5f, (strike.center.y + strike.end.y) * .5f});
+        current.sx = length;
+        current.sy = strike.radius * 2;
+        current.bossYaw = angle;
+        current.bossFamily = -1;
+        key[1] = 1;
+        DrawCachedMesh(key, [&] { Rect(-.5f, -.5f, 1, 1, {1, 1, 1, .6f}, 1.3f); });
+        key[1] = 0;
+        for (const auto point : {strike.center, strike.end})
+        {
+            prepare(point);
+            current.sx = current.sy = strike.radius;
+            DrawCachedMesh(key,
+                           [&]
+                           {
+                               for (int i = 0; i < 64; ++i)
+                               {
+                                   const float a = i * .098174770f, b = (i + 1) * .098174770f;
+                                   Tri(0, 0, std::cos(a), std::sin(a), std::cos(b), std::sin(b),
+                                       {1, 1, 1, .6f}, 1.3f);
+                               }
+                           });
+        }
+        prepare(strike.end);
+        current.sx = 16;
+        current.sy = 14;
+        current.bossYaw = angle;
+        current.bossFamily = -1;
+        key[1] = 3;
+        DrawCachedMesh(key, [&] { Tri(.8f, 0, -.6f, -.7f, -.6f, .7f, {1, 1, 1, 1}, 1.5f); });
+    }
+
+    void TownBossTelegraphs(const Game& game, const WorldActor& actor)
+    {
+        const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+        if (!boss || boss->Strikes().empty())
+        {
+            return;
+        }
+        for (const auto& strike : boss->Strikes())
+        {
+            if (strike.shape == TownBossStrike::Shape::Capsule ||
+                strike.shape == TownBossStrike::Shape::Sector)
+            {
+                BossMotionArea(game, actor, strike);
+                continue;
+            }
+            const bool impact = strike.impact;
+            const float progress = strike.progress;
+            Transform(game.ScenePosition({boss->chunk, strike.center}), 0);
+            current.r = impact ? 1.f : .98f;
+            current.g = impact ? .86f : .57f;
+            current.b = impact ? 1.f : .72f;
+            current.opacity = impact ? .65f : .23f + progress * .23f;
+            MeshCache::Key key = {};
+            key[0] = 0x54424f53;
+            key[1] = static_cast<unsigned>(strike.shape);
+            key[2] = strike.heading;
+            key[3] = static_cast<unsigned>(strike.width);
+            key[4] = static_cast<unsigned>(strike.length);
+            key[9] = 1;
+            if (strike.shape == TownBossStrike::Shape::Circle)
+            {
+                current.sx = current.sy = strike.radius;
+                // A unit disc and ring are shared by every radius and animated through instance scale.
+                key[2] = key[3] = key[4] = 0;
+                DrawCachedMesh(key,
+                               [&]
+                               {
+                                   for (int i = 0; i < 64; ++i)
+                                   {
+                                       const float a = i * .098174770f, b = (i + 1) * .098174770f;
+                                       Tri(0, 0, std::cos(a), std::sin(a), std::cos(b), std::sin(b),
+                                           {1, 1, 1, .46f}, 1.2f);
+                                       Tri(std::cos(a), std::sin(a), std::cos(b), std::sin(b),
+                                           std::cos(a) * .95f, std::sin(a) * .95f, {1, 1, 1, 1}, 1.45f);
+                                       Tri(std::cos(b), std::sin(b), std::cos(b) * .95f, std::sin(b) * .95f,
+                                           std::cos(a) * .95f, std::sin(a) * .95f, {1, 1, 1, 1}, 1.45f);
+                                   }
+                               });
+            }
+            else if (strike.shape == TownBossStrike::Shape::Ring)
+            {
+                current.sx = current.sy = strike.radius;
+                key[2] = 0;
+                key[3] = static_cast<unsigned>(strike.innerRadius);
+                key[4] = static_cast<unsigned>(strike.radius);
+                DrawCachedMesh(
+                    key,
+                    [&]
+                    {
+                        const float inner = strike.innerRadius / strike.radius;
+                        for (int i = 0; i < 64; ++i)
+                        {
+                            const float a = i * .098174770f, b = (i + 1) * .098174770f;
+                            const Vec2 p = {std::cos(a), std::sin(a)}, q = {std::cos(b), std::sin(b)};
+                            Tri(p.x * inner, p.y * inner, p.x, p.y, q.x, q.y, {1, 1, 1, .68f}, 1.3f);
+                            Tri(p.x * inner, p.y * inner, q.x, q.y, q.x * inner, q.y * inner, {1, 1, 1, .68f},
+                                1.3f);
+                            Tri(p.x * .97f, p.y * .97f, p.x, p.y, q.x, q.y, {1, 1, 1, 1}, 1.45f);
+                            Tri(p.x * .97f, p.y * .97f, q.x, q.y, q.x * .97f, q.y * .97f, {1, 1, 1, 1},
+                                1.45f);
+                            Tri(p.x * inner, p.y * inner, q.x * inner, q.y * inner, q.x * (inner + .025f),
+                                q.y * (inner + .025f), {1, 1, 1, 1}, 1.45f);
+                            Tri(p.x * inner, p.y * inner, q.x * (inner + .025f), q.y * (inner + .025f),
+                                p.x * (inner + .025f), p.y * (inner + .025f), {1, 1, 1, 1}, 1.45f);
+                        }
+                    });
+            }
+            else
+            {
+                DrawCachedMesh(
+                    key,
+                    [&]
+                    {
+                        const float a = strike.heading * .785398163f;
+                        const Vec2 along = {std::cos(a) * strike.length / 2, std::sin(a) * strike.length / 2};
+                        const Vec2 across = {-std::sin(a) * strike.width / 2, std::cos(a) * strike.width / 2};
+                        const Vec2 points[] = {{-along.x - across.x, -along.y - across.y},
+                                               {along.x - across.x, along.y - across.y},
+                                               {along.x + across.x, along.y + across.y},
+                                               {-along.x + across.x, -along.y + across.y}};
+                        Tri(points[0].x, points[0].y, points[1].x, points[1].y, points[2].x, points[2].y,
+                            {1, 1, 1, .64f}, 1.4f);
+                        Tri(points[0].x, points[0].y, points[2].x, points[2].y, points[3].x, points[3].y,
+                            {1, 1, 1, .64f}, 1.4f);
+                    });
+            }
+        }
+    }
+
+    void TownBossStars(const Game& game, const WorldActor& actor)
+    {
+        const auto* boss = dynamic_cast<const TownBossActor*>(&actor);
+        if (!boss ||
+            (boss->Pattern() != BossPattern::Starfall && boss->Pattern() != BossPattern::CometLine) ||
+            boss->Strikes().empty())
+        {
+            return;
+        }
+        MeshCache::Key key = {};
+        key[0] = 0x54424f53;
+        key[1] = 100;
+        key[9] = 1;
+        const auto& magic = TownBossWorld::Regions()[static_cast<unsigned>(boss->slot)].magic;
+        for (const auto& strike : boss->Strikes())
+        {
+            const bool impact = strike.impact;
+            const float progress = strike.progress;
+            if (strike.shape != TownBossStrike::Shape::Circle || (!impact && progress < .5f))
+            {
+                continue;
+            }
+            Transform(game.ScenePosition({boss->chunk, strike.center}), 1);
+            current.r = magic[0];
+            current.g = magic[1];
+            current.b = magic[2];
+            current.localY = impact ? 0.f : -(1 - progress) * 200;
+            current.opacity = impact ? .65f : .85f;
+            DrawCachedMesh(key,
+                           [&]
+                           {
+                               Rect(-2, -86, 4, 80, {.61f, .86f, 1, .46f}, 1.8f);
+                               Tri(0, -34, -8, -12, 8, -12, {1, .91f, .73f, 1}, 2.1f);
+                               Tri(0, 8, -8, -12, 8, -12, {1, .91f, .73f, 1}, 2.1f);
+                               Tri(-20, -12, 0, -18, 0, -6, {1, .91f, .73f, 1}, 2.1f);
+                               Tri(20, -12, 0, -18, 0, -6, {1, .91f, .73f, 1}, 2.1f);
+                           });
+        }
+    }
+
     void AttackRange(const Game& game)
     {
         if (!game.showAttackRange || game.Dead() || game.Paused() || game.inputBlocked ||
@@ -1364,16 +1699,48 @@ namespace
             current.b = 1 - poison * .25f - hurt * .25f;
         }
         float emissionScale = 1;
+        if (const auto* boss = dynamic_cast<const TownBossActor*>(&actor))
+        {
+            const auto& pose = boss->Animation().Pose();
+            const auto form = TownBossWorld::Regions()[static_cast<unsigned>(actor.slot)].form;
+            const auto forward = Facing::Forward(boss->Animation().MeshFacing());
+            current.bossTime = pose.time;
+            current.bossCharge = boss->Traveling() ? -1.f : pose.charge;
+            current.bossStrike = pose.strike;
+            current.bossPhase = pose.phase;
+            current.bossForwardX = forward.x;
+            current.bossForwardY = forward.y;
+            current.bossYaw = boss->Animation().YawOffset();
+            current.bossFamily = static_cast<unsigned>(form) + 1.f;
+            const bool floating = form == BossForm::SanctuaryGuardian || form == BossForm::FrostMoth ||
+                                  form == BossForm::WindOwl;
+            current.localY = -(floating ? 4.f : 0.f) - std::sin(pose.time * 2) * (floating ? 3.f : .65f) -
+                             pose.charge * 3 + pose.defeat * 30;
+            current.sx = 1 + pose.strike * .035f - pose.defeat * .16f;
+            current.sy = 1 - pose.strike * .025f - pose.defeat * .22f;
+            current.localY -= boss->VisualHeight();
+            current.opacity *= (1 - pose.defeat) * boss->VisualOpacity();
+            if (boss->Rolling())
+            {
+                current.sx *= 1.12f;
+                current.sy *= .76f;
+            }
+            emissionScale = 1 + pose.charge * .16f + pose.strike * .18f + pose.transition * .22f;
+            if (actor.flash > 0)
+            {
+                current.g = current.b = .82f;
+            }
+        }
 
-        if (actor.kind == Kind::Fire || actor.kind == Kind::Player)
+        if (actor.kind == Kind::Player)
         {
             const float phase = static_cast<float>(game.Hash(actor.chunk, 190 + actor.slot) % 97);
             const float flicker = std::sin(game.elapsed * 4.3f + phase) * .08f +
                                   std::sin(game.elapsed * 9.7f + phase * 1.7f) * .035f;
-            emissionScale += actor.kind == Kind::Fire ? flicker : flicker * .4f;
+            emissionScale += flicker * .4f;
         }
 
-        // Animate only emission. Cached geometry and the non-emissive surfaces stay stable.
+        // Boss articulation is instance-driven; other actors retain the existing emission path.
         current.emissionScale = emissionScale;
         const bool npc = actor.kind == Kind::Enemy || actor.kind == Kind::Quarry ||
                          actor.kind == Kind::Settler || actor.kind == Kind::Heir ||
@@ -1411,12 +1778,13 @@ namespace
                                                               : HuntingGround::MaximumHealth;
             const Color jobColors[] = {
                 {.35f, .72f, .46f, 1}, {.9f, .28f, .24f, 1}, {.95f, .76f, .28f, 1}, {.48f, .60f, .94f, 1}};
-            const Color tint = citizen              ? jobColors[static_cast<unsigned>(citizen->profession)]
-                               : actor.variant == 1 ? Color{.94f, .66f, .27f, 1}
-                               : actor.variant == 2 ? Color{.72f, .42f, .95f, 1}
-                                                    : Color{.7f, .3f, .3f, 1};
+            const auto palette = Monsters::Palette(actor.variant);
+            const Color tint = citizen ? jobColors[static_cast<unsigned>(citizen->profession)]
+                                       : Color{palette[0], palette[1], palette[2], 1};
             const float healthY =
-                !citizen && actor.variant == static_cast<unsigned>(Monsters::Type::Hexer) ? -114.f : -94.f;
+                !citizen && (actor.variant >= 3 || Monsters::Get(actor.variant).type == Monsters::Type::Hexer)
+                    ? -114.f
+                    : -94.f;
             Quad(-21, healthY, 42, 4, Ink);
             Quad(-21, healthY, 42 * (std::max)(0.0f, actor.health) / maximum, 4, tint);
             if (citizen)
@@ -1517,6 +1885,7 @@ bool AshenRenderer::Initialize()
     modeLocation = glGetUniformLocation(program, "objectProjection");
     cameraLocation = glGetUniformLocation(program, "cameraOffset");
     pixelLocation = glGetUniformLocation(program, "pixelSize");
+    worldSpaceLocation = glGetUniformLocation(program, "worldSpace");
     anchorLocation = glGetUniformLocation(program, "objectAnchor");
     meshLocation = glGetUniformLocation(program, "meshOffset");
     textureLocation = glGetUniformLocation(program, "useTexture");
@@ -1528,6 +1897,8 @@ bool AshenRenderer::Initialize()
     instancingLocation = glGetUniformLocation(program, "useInstancing");
     radianceLocation = glGetUniformLocation(program, "meshRadiance");
     localLocation = glGetUniformLocation(program, "meshLocalOffset");
+    bossMotionLocation = glGetUniformLocation(program, "bossMotion");
+    bossRigLocation = glGetUniformLocation(program, "bossRig");
     glUseProgram(program);
     glUniform2f(glGetUniformLocation(program, "canvasSize"), MagicalTheme::Width, MagicalTheme::Height);
     glUniform3f(glGetUniformLocation(program, "cameraBasis"), CameraCos, CameraSin, CameraDepth);
@@ -1548,17 +1919,88 @@ void AshenRenderer::Resize(int width, int height)
     const float scale = (std::min)(width / MagicalTheme::Width, height / MagicalTheme::Height);
     viewportWidth = (std::max)(1, static_cast<int>(MagicalTheme::Width * scale));
     viewportHeight = (std::max)(1, static_cast<int>(MagicalTheme::Height * scale));
-    if (width >= 640 && height >= 360)
-    {
-        const int pixels = (std::min)(width / 640, height / 360);
-        viewportWidth = pixels * 640;
-        viewportHeight = pixels * 360;
-    }
-
     viewportX = (width - viewportWidth) / 2;
     viewportY = (height - viewportHeight) / 2;
-    PostProcessing::Resize(640, 360);
+    PostProcessing::Resize(viewportWidth, viewportHeight);
+    RenderProfiler::Event("display_viewport", "framebuffer=" + std::to_string(width) + "x" +
+                                                  std::to_string(height) +
+                                                  " viewport=" + std::to_string(viewportWidth) + "x" +
+                                                  std::to_string(viewportHeight));
 }
+
+namespace
+{
+    void DrawNpcNameplates(const Game& game, const std::vector<const WorldActor*>& actors)
+    {
+        struct Label
+        {
+            std::wstring text;
+            Vec2 position, size;
+            Color color;
+        };
+
+        std::vector<Label> labels;
+        labels.reserve(32);
+        const Vec2 camera = game.Camera();
+        constexpr int fontSize = 14;
+        constexpr float left = MagicalTheme::UiLeft + 6, top = MagicalTheme::UiTop + 6;
+        constexpr float right = MagicalTheme::UiLeft + MagicalTheme::Width - 6;
+        constexpr float bottom = MagicalTheme::UiTop + MagicalTheme::Height - 6;
+        for (const WorldActor* actor : actors)
+        {
+            ActorNameplate description;
+            if (!DescribeNameplate(game, *actor, description))
+            {
+                continue;
+            }
+            const Vec2 position = actor->WorldPosition();
+            const float dx = position.x - camera.x, dy = position.y - camera.y;
+            Vec2 head = {CameraCos * dx - CameraSin * dy + MagicalTheme::Width / 2 + MagicalTheme::UiLeft,
+                         CameraDepth * (CameraSin * dx + CameraCos * dy) + MagicalTheme::Height / 2 +
+                             MagicalTheme::UiTop - description.height};
+            if (const auto* boss = dynamic_cast<const TownBossActor*>(actor))
+            {
+                head.y -= boss->VisualHeight();
+            }
+            if (head.x < left || head.x > right || head.y < top || head.y > bottom - 24)
+            {
+                continue;
+            }
+            std::wstring name = std::move(description.text);
+            const Color color = {description.color[0], description.color[1], description.color[2], 1};
+            const Vec2 size = AshenRenderer::TextSize(name, fontSize);
+            Vec2 anchor = {(std::clamp)(head.x - size.x / 2, left, right - size.x), head.y};
+            // Stagger a few tightly packed names above the crowd instead of covering another name.
+            for (unsigned row = 0; row < 3; ++row)
+            {
+                bool overlaps = false;
+                for (const auto& label : labels)
+                {
+                    overlaps |= anchor.x < label.position.x + label.size.x + 4 &&
+                                anchor.x + size.x + 4 > label.position.x &&
+                                anchor.y < label.position.y + label.size.y + 3 &&
+                                anchor.y + size.y + 3 > label.position.y;
+                }
+                if (!overlaps || anchor.y - size.y - 4 < top)
+                {
+                    break;
+                }
+                anchor.y -= size.y + 4;
+            }
+            labels.push_back({std::move(name), anchor, size, color});
+        }
+        // Separate backgrounds from glyphs so the existing renderer can batch equal materials.
+        for (const auto& label : labels)
+        {
+            AshenRenderer::Panel(label.position.x - 4, label.position.y - 2, label.size.x + 8,
+                                 label.size.y + 3, {.035f, .025f, .075f, .68f});
+        }
+        for (const auto& label : labels)
+        {
+            AshenRenderer::Text(label.position.x, label.position.y, label.text, fontSize, label.color);
+        }
+    }
+} // namespace
 
 void AshenRenderer::World(const Game& game)
 {
@@ -1579,7 +2021,9 @@ void AshenRenderer::World(const Game& game)
     glUseProgram(program);
     Vec2 camera = game.Camera();
     glUniform2f(cameraLocation, camera.x, camera.y);
-    glUniform1f(pixelLocation, 2);
+    // Projection and pixel quantization are independent. Keep the 2.5D camera at native detail.
+    glUniform1i(worldSpaceLocation, 1);
+    glUniform1f(pixelLocation, 0);
     glUniform1i(linearLocation, hdr ? 1 : 0);
     const auto selectionStarted = std::chrono::steady_clock::now();
     const auto visibleActors = game.Scene().RenderSnapshot({CameraSin, CameraCos},
@@ -1625,6 +2069,14 @@ void AshenRenderer::World(const Game& game)
         if (pass == 0)
         {
             AttackRange(game);
+            for (const WorldActor* actor : actors)
+            {
+                if (actor->kind == Kind::TownBoss)
+                {
+                    TownBossAura(game, *actor);
+                    TownBossTelegraphs(game, *actor);
+                }
+            }
         }
         RenderBatch::Flush("pass_end");
     }
@@ -1634,6 +2086,11 @@ void AshenRenderer::World(const Game& game)
     {
         CitizenAttackEffect(*actor);
         BossAttackEffect(*actor);
+        if (actor->kind == Kind::TownBoss)
+        {
+            TownBossStars(game, *actor);
+            TownBossMotes(game, *actor);
+        }
         MonsterAimEffect(game, *actor);
     }
     current.opacity = 1;
@@ -1677,6 +2134,7 @@ void AshenRenderer::World(const Game& game)
     glUniform1i(linearLocation, 0);
     current.opacity = 1;
     current.emissionScale = 1;
+    glUniform1i(worldSpaceLocation, 0);
     glUniform1f(pixelLocation, 0);
     Transform({}, 0);
     glActiveTexture(GL_TEXTURE0);
@@ -1687,6 +2145,8 @@ void AshenRenderer::World(const Game& game)
         float y = std::fmod(i * 127.0f + game.elapsed * 9, 700.0f);
         Quad(x, y, 2, 2, {.94f, .68f, .91f, .28f});
     }
+    // Draw at framebuffer text density after HDR/Bloom, above the NPC's health bar.
+    DrawNpcNameplates(game, actors);
 }
 
 void AshenRenderer::BeginUiFrame()
@@ -1704,6 +2164,7 @@ void AshenRenderer::BeginUiFrame()
     glDisable(GL_FRAMEBUFFER_SRGB);
     glUseProgram(program);
     glUniform1i(linearLocation, 0);
+    glUniform1i(worldSpaceLocation, 0);
     glUniform1f(pixelLocation, 0);
     glUniform2f(cameraLocation, 0, 0);
     RenderProfiler::SetPass(RenderProfiler::Pass::UI);
@@ -1726,7 +2187,8 @@ void AshenRenderer::Panel(float x, float y, float width, float height, Color col
     UiQuad(x, y, width, height, color);
 }
 
-unsigned AshenRenderer::CreateImage(int width, int height, const std::vector<unsigned char>& rgba)
+unsigned AshenRenderer::CreateImage(int width, int height, const std::vector<unsigned char>& rgba,
+                                    bool smooth)
 {
     if (width <= 0 || height <= 0 || width > 2048 || height > 2048 ||
         rgba.size() != static_cast<std::size_t>(width) * height * 4)
@@ -1738,8 +2200,8 @@ unsigned AshenRenderer::CreateImage(int width, int height, const std::vector<uns
     glGenTextures(1, &image);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, image);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
@@ -1792,6 +2254,11 @@ void AshenRenderer::EndClip()
 {
     RenderBatch::Flush("ui_clip_end");
     glDisable(GL_SCISSOR_TEST);
+}
+
+Ashen::Vec2 AshenRenderer::UiPixelScale()
+{
+    return {viewportWidth / MagicalTheme::Width, viewportHeight / MagicalTheme::Height};
 }
 
 bool AshenRenderer::UiPoint(float x, float y, Ashen::Vec2& point)

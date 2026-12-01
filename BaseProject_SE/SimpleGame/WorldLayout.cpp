@@ -1,3 +1,4 @@
+#include "TownBosses.h"
 #include "WorldLayout.h"
 #include "WorldAtlas.h"
 #include "DarkAgeGame.h"
@@ -58,7 +59,7 @@ namespace Ashen::WorldLayout
 
     Site Feature(const Game& game, ChunkKey chunk)
     {
-        if (!WorldAtlas::Traversable(chunk) || TownWorld::At(chunk) >= 0 ||
+        if (!WorldAtlas::Traversable(chunk) || TownBossWorld::Reserved(chunk) || TownWorld::At(chunk) >= 0 ||
             chunk == ChapterTwo::Road().chunk || chunk == ChapterTwo::Altar().chunk)
         {
             return Site::None;
@@ -79,14 +80,6 @@ namespace Ashen::WorldLayout
         return Site::None;
     }
 
-    bool Camp(const Game& game, ChunkKey chunk)
-    {
-        return WorldAtlas::Traversable(chunk) &&
-               (TownWorld::At(chunk) >= 0 || chunk == ChapterTwo::Road().chunk ||
-                chunk == ChapterTwo::Altar().chunk || Feature(game, chunk) == Site::Camp ||
-                game.Hash(chunk, 74020) % 17 == 0);
-    }
-
     const wchar_t* BiomeName(unsigned biome)
     {
         return biome == 1 ? L"달빛 습지" : biome == 2 ? L"별가루 평원" : L"푸른별 숲";
@@ -97,7 +90,7 @@ namespace Ashen::WorldLayout
         switch (site)
         {
         case Site::Camp:
-            return L"별빛 야영지";
+            return L"여행자의 쉼터";
         case Site::Ruins:
             return L"잊힌 폐허";
         case Site::Grove:

@@ -1,3 +1,4 @@
+#include "TownBosses.h"
 #include "WorldAtlas.h"
 #include "TownWorld.h"
 #include <algorithm>
@@ -120,8 +121,9 @@ namespace Ashen::WorldAtlas
                 for (int x = -17; x <= 18; ++x)
                 {
                     const ChunkKey key = {x, y};
-                    result[(y + 10) * 36 + x + 17] =
-                        TownWorld::At(key) >= 0 || RoadChunk(key) || Land(ArtPoint({key, {384, 384}}));
+                    result[(y + 10) * 36 + x + 17] = TownBossWorld::Reserved(key) ||
+                                                     TownWorld::At(key) >= 0 || RoadChunk(key) ||
+                                                     Land(ArtPoint({key, {384, 384}}));
                 }
             }
             return result;
@@ -131,7 +133,12 @@ namespace Ashen::WorldAtlas
 
     ChunkKey NearbyLand(ChunkKey chunk, bool wilderness)
     {
-        if (!Contains(chunk) || (Traversable(chunk) && (!wilderness || TownWorld::At(chunk) < 0)))
+        const auto suitable = [wilderness](ChunkKey key)
+        {
+            return Traversable(key) && !TownBossWorld::Reserved(key) &&
+                   (!wilderness || (TownWorld::At(key) < 0 && !TownBossWorld::MonsterExclusion(key)));
+        };
+        if (!Contains(chunk) || suitable(chunk))
         {
             return chunk;
         }
@@ -146,7 +153,7 @@ namespace Ashen::WorldAtlas
                         continue;
                     }
                     const ChunkKey next = {chunk.x + x, chunk.y + y};
-                    if (Contains(next) && Traversable(next) && (!wilderness || TownWorld::At(next) < 0))
+                    if (Contains(next) && suitable(next))
                     {
                         return next;
                     }
@@ -215,7 +222,8 @@ namespace Ashen::WorldAtlas
                 {here.x + 1, here.y}, {here.x - 1, here.y}, {here.x, here.y + 1}, {here.x, here.y - 1}};
             for (const auto candidate : adjacent)
             {
-                if (Contains(candidate) && Traversable(candidate) && !previous.count(candidate))
+                if (Contains(candidate) && Traversable(candidate) && !TownBossWorld::Reserved(candidate) &&
+                    !previous.count(candidate))
                 {
                     previous.emplace(candidate, here);
                     open.push(candidate);

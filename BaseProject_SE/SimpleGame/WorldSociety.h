@@ -83,7 +83,7 @@ namespace Ashen
     struct CitizenRecord
     {
         std::uint64_t id = 0;
-        std::uint64_t originLife = 0;
+        std::uint64_t originLife = 0; // Legacy ID provenance only; grants no inheritance behavior.
         ChunkKey village;
         Vec2 position = {384, 420};
         Profession profession = Profession::Hunter;
@@ -218,7 +218,7 @@ namespace Ashen
         std::uint64_t lettersDelivered = 0;
         std::uint64_t migrationsCompleted = 0;
         void Initialize(const std::map<std::uint64_t, Memory>& memories);
-        void AddHeir(const Memory& memory);
+
         void Update(Game& game, float seconds);
         void SpawnVillage(Game& game, ChunkKey village, ActorId parent);
         void SyncActor(WorldActor& actor) const;
@@ -244,6 +244,8 @@ namespace Ashen
         bool IsHostile(std::uint64_t id) const;
         const CitizenRecord* Find(std::uint64_t id) const;
         const HuntingGround* Quarry(ChunkKey village, int slot) const;
+        // ID-derived names remain stable across migration, revival and save reloads.
+        static std::wstring DisplayName(std::uint64_t id);
         std::wstring Describe(std::uint64_t id) const;
         std::wstring Ledger(unsigned page) const;
         std::wstring Summary() const;

@@ -2,6 +2,7 @@
 #include "DarkAgeRenderer.h"
 #include "MagicalTheme.h"
 #include "UiImage.h"
+#include "GameAudio.h"
 #include <algorithm>
 #include <cmath>
 
@@ -48,6 +49,7 @@ namespace TitleScreen
                 return;
             }
             pending = index == 0 ? Action::Continue : index == 1 ? Action::NewGame : Action::Exit;
+            GameAudio::Play(GameAudio::Cue::Confirm);
         }
 
         void Move(int direction)
@@ -56,6 +58,7 @@ namespace TitleScreen
             {
                 selected = (selected + direction + 3) % 3;
             } while (!selected && !canContinue);
+            GameAudio::Play(GameAudio::Cue::Click);
         }
     } // namespace
 
@@ -134,6 +137,9 @@ namespace TitleScreen
             Text(388, 600, error, 16, Rose);
             Text(388, 626, L"저장 폴더와 실행 중인 다른 게임을 확인해 주세요.", 14, Paper);
         }
+        Panel(UiLeft, UiTop + Height - 32, Width, 32, Deep);
+        Text(UiLeft + 18, UiTop + Height - 24, L"F11 소리 켜기/끄기 · -/+ 배경음 · ,/. 효과음", 13, Paper);
+        Text(UiLeft + 650, UiTop + Height - 24, GameAudio::Status(), 13, Paper);
         EndFrame();
     }
 

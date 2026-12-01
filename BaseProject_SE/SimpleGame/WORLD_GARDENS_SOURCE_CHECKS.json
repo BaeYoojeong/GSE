@@ -1,0 +1,218 @@
+{
+  "scope": "source consistency only; no builds, game execution, native checks, screenshots or FPS measurement",
+  "checks": [
+    {
+      "name": "removed_emotion_and_camp_apis_have_no_remaining_callers",
+      "passed": true
+    },
+    {
+      "name": "dialogue_numeric_choices_are_removed",
+      "passed": true
+    },
+    {
+      "name": "emotion_and_lit_state_are_not_runtime_fields",
+      "passed": true
+    },
+    {
+      "name": "legacy_life_fields_are_consumed_and_zeroed",
+      "passed": true
+    },
+    {
+      "name": "legacy_region_field_is_read_but_not_reapplied",
+      "passed": true
+    },
+    {
+      "name": "respawn_resets_to_sanctuary_on_load",
+      "passed": true
+    },
+    {
+      "name": "chapter_progress_uses_arrival",
+      "passed": true
+    },
+    {
+      "name": "fire_cannot_spawn",
+      "passed": true
+    },
+    {
+      "name": "decorations_use_actor_and_scenegraph",
+      "passed": true
+    },
+    {
+      "name": "decorations_are_bounded_and_nonblocking",
+      "passed": true
+    },
+    {
+      "name": "gameplay_footprints_are_reserved",
+      "passed": true
+    },
+    {
+      "name": "decorations_share_persistent_mesh_cache",
+      "passed": true
+    },
+    {
+      "name": "decoration_has_no_update_or_interact_loop",
+      "passed": true
+    },
+    {
+      "name": "region_styles_exist",
+      "passed": true
+    },
+    {
+      "name": "new_scenery_has_no_extra_shadow_pass",
+      "passed": true
+    },
+    {
+      "name": "native_detail_quality_changes_are_preserved",
+      "passed": true
+    },
+    {
+      "name": "project:WorldScenery.cpp",
+      "passed": true
+    },
+    {
+      "name": "project:WorldScenery.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:ChapterActors.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:ChapterTwo.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeGame.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeGame.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeInteractions.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeRenderer.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeSave.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:DarkAgeWorld.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:EnemyActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:ExplorationActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:HeirActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:HuntingCombatChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterCombat.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:MonsterProjectileActor.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:OpenWorldChecks.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:RegionDatabase.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:SceneryActors.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:SocietyActors.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldActors.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldLayout.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldLayout.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldMap.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldScene.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldScenery.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldScenery.h",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldSociety.cpp",
+      "passed": true
+    },
+    {
+      "name": "balanced_delimiters:WorldTypes.h",
+      "passed": true
+    }
+  ],
+  "changed_files": [
+    "ChapterActors.cpp",
+    "ChapterTwo.cpp",
+    "DarkAgeGame.cpp",
+    "DarkAgeGame.h",
+    "DarkAgeInteractions.cpp",
+    "DarkAgeRenderer.cpp",
+    "DarkAgeSave.cpp",
+    "DarkAgeWorld.cpp",
+    "EnemyActor.cpp",
+    "ExplorationActor.cpp",
+    "HeirActor.cpp",
+    "HuntingCombatChecks.cpp",
+    "MonsterCombat.cpp",
+    "MonsterProjectileActor.cpp",
+    "OpenWorldChecks.cpp",
+    "RegionDatabase.cpp",
+    "SceneryActors.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "SocietyActors.cpp",
+    "WORLD_GARDENS_KR.md",
+    "WorldActors.h",
+    "WorldLayout.cpp",
+    "WorldLayout.h",
+    "WorldMap.cpp",
+    "WorldScene.cpp",
+    "WorldScenery.cpp",
+    "WorldScenery.h",
+    "WorldSociety.cpp",
+    "WorldTypes.h"
+  ],
+  "all_passed": true
+}

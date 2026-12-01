@@ -148,7 +148,6 @@ namespace Ashen
         {
             std::unique_ptr<WorldSociety> before, after;
             std::vector<std::pair<std::uint64_t, float>> residents;
-            std::map<std::uint64_t, Memory> memories;
             ChunkKey origin;
             Vec2 player;
             LifeRecord life;
@@ -247,7 +246,6 @@ namespace Ashen
             return;
         }
         job->before = std::make_unique<WorldSociety>(game.society);
-        job->memories = game.memories;
         job->origin = game.origin;
         job->player = game.hero->position;
         job->life = game.life;
@@ -284,7 +282,6 @@ namespace Ashen
                 worker.seed = job->seed;
                 worker.origin = job->origin;
                 worker.life = job->life;
-                worker.memories = job->memories;
                 worker.health =
                     0; // Worker cannot perform interactions with the player's authoritative state.
                 worker.hero = &worker.scene.Create<PlayerActor>(0, worker);

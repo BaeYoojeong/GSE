@@ -21,6 +21,6 @@ namespace Ashen
 
     std::wstring FixedMerchantActor::InteractionPrompt() const
     {
-        return L"E 가판대 상인 · 마법봉·방어구·음식 거래";
+        return L"E 상인 · 마법봉·방어구·음식 거래";
     }
 } // namespace Ashen

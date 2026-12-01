@@ -1,0 +1,537 @@
+{
+  "schema": "regular_respawn_source_checks_1",
+  "date": "2026-11-30",
+  "passed": true,
+  "scope": "source consistency only; no native compilation or game execution",
+  "checks": [
+    {
+      "name": "death creates no memories heirs or graves",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "death counted once even with repeated callbacks",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "dead profile does not increment again on load",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "normal respawn keeps stable identity and cumulative stats",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "respawn preserves equipment gold and progression",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "respawn restores player effects and sanctuary state",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "respawn requires a dead initialized character",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "dead state saved before respawn restores health",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "respawn invalidates old background jobs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy life continuation API removed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "r key calls regular respawn",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "heir generation entry point removed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "society ignores legacy memory input",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "ancestor healing and bond updates removed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy citizens retain their serialized identity schema",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "old provenance is not exposed as inheritance in monitoring",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "worker no longer copies memory maps",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "death-site spawning entry point removed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world no longer loops over memories to create actors",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "retired actor factory paths remain inactive",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "retired classes cannot be activated through direct construction",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy memory lookup is inert",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world coordinate function unchanged     Vec2 Game::Relative(",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "world coordinate function unchanged     Location Game::Absolute(",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "npc identities and cached actor enum ordinals preserved",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "save version guard !candidateChapter.Read(in)",
+      "passed": true,
+      "detail": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "save version guard !candidateInventory.Read(in)",
+      "passed": true,
+      "detail": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "save version guard !candidateWaypoints.Read(in)",
+      "passed": true,
+      "detail": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "save version guard !loadedSociety.ReadEquipment(in)",
+      "passed": true,
+      "detail": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "save version guard !candidateExploration.Read(in)",
+      "passed": true,
+      "detail": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "save version guard !candidateBosses.Read(in)",
+      "passed": true,
+      "detail": [
+        11,
+        12
+      ]
+    },
+    {
+      "name": "header accepts v1 through v12 and rejects unknown versions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12 writes a regular respawn marker",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12 requires empty retired memory slot",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy memories validated but never committed to runtime",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12 existing residents validated independently from removed memories",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12 death counter bounded",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy death count derived without changing character identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "both sqlite and text legacy saves backed up before state commit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "counter belongs to the same atomic core commit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "old atlas spacing is not reapplied to v12",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "npc gifts never access retired memories",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "dialogue has no active heir conversation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "inheritance wording absent from active UI",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "death screen and journal show regular respawn",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "status window uses the actual death counter",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "both merchant kinds show exactly merchant",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "merchant profession restriction remains",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "monster and boss label code unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "species definitions unchanged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "fixed merchant interaction has no personal name",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "merchant descriptions and ledger use generic title",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "normal-respawn acceptance cases registered",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "legacy fixture includes both society and clothing data",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "merchant acceptance cases compare exact text",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "boss save checks follow v12 header",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "nonzero death count tested across normal profile restart",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rendering and boss animation implementation untouched",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers RespawnChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers RESPAWN_AND_MERCHANT_LABELS_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj registers RESPAWN_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers RespawnChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers RESPAWN_AND_MERCHANT_LABELS_KR.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "SimpleGame.vcxproj.filters registers RESPAWN_SOURCE_CHECKS.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new check include AcceptanceChecks.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new check include DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new check include WorldActors.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace AcceptanceChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace AcceptanceChecks.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace ActorNameplates.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace BossPresentationChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace ChapterTwo.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace CharacterStatus.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeGame.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeGame.h",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeInteractions.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeSave.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace DarkAgeWorld.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace FarSimulation.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace FixedMerchantActor.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace HeirActor.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace RespawnChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace SceneryActors.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBossChecks.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace TownBosses.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace WorldMonitor.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace WorldScene.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace WorldSociety.cpp",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "no trailing whitespace WorldSociety.h",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "save_version_matrix": {
+    "!candidateChapter.Read(in)": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "!candidateInventory.Read(in)": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "!candidateWaypoints.Read(in)": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "!loadedSociety.ReadEquipment(in)": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "!candidateExploration.Read(in)": [
+      10,
+      11,
+      12
+    ],
+    "!candidateBosses.Read(in)": [
+      11,
+      12
+    ]
+  },
+  "save_version": 12,
+  "legacy_residents": "preserved as ordinary residents; old ID provenance retained for compatibility only",
+  "merchant_label": "상인",
+  "monster_names": "unchanged",
+  "native_acceptance": "cases added or updated but not executed",
+  "build": "not_run_by_user_preference",
+  "game_execution": "not_run",
+  "visual_validation": "not_run"
+}

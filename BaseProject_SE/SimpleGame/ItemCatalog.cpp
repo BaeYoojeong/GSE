@@ -14,8 +14,7 @@ namespace Ashen
               19.5f, 1},
              {ItemId::HealingPotion, L"회복 물약", L"최대 체력의 35% 회복", ItemCategory::Consumable, 6, 0,
               99, ArmorSlot::None, 0, .35f},
-             {ItemId::Supplies, L"물자", L"별빛 분수 복구·봉헌·나눔에 사용", ItemCategory::Resource, 3, 0,
-              99},
+             {ItemId::Supplies, L"물자", L"종탑 봉헌·나눔·거래에 사용", ItemCategory::Resource, 3, 0, 99},
              {ItemId::SteelStaff, L"수정 마법봉", L"균형 잡힌 강달빛 마법봉", ItemCategory::Weapon, 38, 19,
               1},
              {ItemId::ClothHelmet, L"리본 머리장식", L"별 장식이 달린 견습 리본", ItemCategory::Armor, 8, 0,
@@ -56,12 +55,12 @@ namespace Ashen
               ItemCategory::Armor, 0, 0, 1, ArmorSlot::Head, 0, 0, 3},
              {ItemId::MadokaTop, L"마도카의 상의", L"흰 퍼프소매와 붉은 가슴 리본이 달린 분홍 상의",
               ItemCategory::Armor, 0, 0, 1, ArmorSlot::Chest, 0, 0, 3},
-             {ItemId::MadokaBottom, L"마도카의 하의", L"분홍 프릴 치마와 흰 스타킹",
-              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Legs, 0, 0, 3},
+             {ItemId::MadokaBottom, L"마도카의 하의", L"분홍 프릴 치마와 흰 스타킹", ItemCategory::Armor, 0,
+              0, 1, ArmorSlot::Legs, 0, 0, 3},
              {ItemId::MadokaShoes, L"마도카의 신발", L"붉은 발목 끈과 작은 리본이 달린 신발",
               ItemCategory::Armor, 0, 0, 1, ArmorSlot::Feet, 0, 0, 3},
-             {ItemId::MadokaGloves, L"마도카의 장갑", L"분홍 소매단을 두른 흰 장갑",
-              ItemCategory::Armor, 0, 0, 1, ArmorSlot::Hands, 0, 0, 3}}};
+             {ItemId::MadokaGloves, L"마도카의 장갑", L"분홍 소매단을 두른 흰 장갑", ItemCategory::Armor, 0,
+              0, 1, ArmorSlot::Hands, 0, 0, 3}}};
         return items;
     }
 

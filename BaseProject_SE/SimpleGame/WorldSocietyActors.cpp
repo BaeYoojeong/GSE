@@ -117,7 +117,8 @@ namespace Ashen
             actor.position = Locate(ground->village, ground->position).local;
             actor.health = ground->health;
             actor.visible = ground->health > 0 && !ground->placementPending;
-            actor.variant = static_cast<unsigned>(Monsters::QuarryType(ground->village, ground->slot));
+            actor.variant =
+                Monsters::RegionalVariant(Locate(ground->village, ground->position).chunk, ground->slot);
             if (!actor.visible)
             {
                 actor.windup = 0;

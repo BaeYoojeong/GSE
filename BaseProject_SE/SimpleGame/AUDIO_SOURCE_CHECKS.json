@@ -1,0 +1,701 @@
+{
+  "date": "2026-11-30",
+  "scope": "source_and_pcm_files_only",
+  "passed": true,
+  "checks": [
+    {
+      "name": "complete_authored_asset_catalog",
+      "passed": true,
+      "evidence": {
+        "music": 15,
+        "effects": 8,
+        "total_bytes": 46628268
+      }
+    },
+    {
+      "name": "wav_Music/title.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/title.wav",
+        "seconds": 46.82925,
+        "peak_integer": 23592,
+        "rms": 0.150447486460867,
+        "sha256": "2caffc7cba03dc68a86d89bab9e92b996adead61cecdb2e130580bebca92e096"
+      }
+    },
+    {
+      "name": "wav_Music/field.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/field.wav",
+        "seconds": 40.0,
+        "peak_integer": 23592,
+        "rms": 0.15632640119587704,
+        "sha256": "f7c4046a4457ef65752bfcc1466deeba71cf277700aebd4d240ebb91688894d4"
+      }
+    },
+    {
+      "name": "wav_Music/town.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/town.wav",
+        "seconds": 27.692291666666666,
+        "peak_integer": 23592,
+        "rms": 0.16505778730885662,
+        "sha256": "1e22b06f405269979ef447b2fe19c0b79f3fff805829ed585a68353acd4a5ae0"
+      }
+    },
+    {
+      "name": "wav_Music/boss_00_star_lion.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_00_star_lion.wav",
+        "seconds": 26.666666666666668,
+        "peak_integer": 23592,
+        "rms": 0.15098168050080077,
+        "sha256": "861ab8e5e96360fab781d61bf7ee323a4be1db2bb7ddd636fa72a2e2bf7a4132"
+      }
+    },
+    {
+      "name": "wav_Music/boss_01_rose_queen.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_01_rose_queen.wav",
+        "seconds": 21.818166666666666,
+        "peak_integer": 23592,
+        "rms": 0.1541442079855245,
+        "sha256": "a52c2236b72cc1702a4322adf8776d45fc7108b1eee0af2e9771e67cb13f795f"
+      }
+    },
+    {
+      "name": "wav_Music/boss_02_tide_serpent.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_02_tide_serpent.wav",
+        "seconds": 33.103458333333336,
+        "peak_integer": 23592,
+        "rms": 0.12896474847275732,
+        "sha256": "e9b20f91c59b25a76b4409debe6258be7a667cc3e75da4e2a051ca7c903fa1d1"
+      }
+    },
+    {
+      "name": "wav_Music/boss_03_forest_stag.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_03_forest_stag.wav",
+        "seconds": 35.55554166666667,
+        "peak_integer": 23592,
+        "rms": 0.1406020756470231,
+        "sha256": "3a1fd8ae330f8c6432ef57d48862607e3b9626b4baa71aa79680ec63c229e50b"
+      }
+    },
+    {
+      "name": "wav_Music/boss_04_sanctuary_guardian.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_04_sanctuary_guardian.wav",
+        "seconds": 32.0,
+        "peak_integer": 23592,
+        "rms": 0.16874516119515406,
+        "sha256": "ca207f43706835575043ce363f4007343bbb622a0771848b86d412824706ac5c"
+      }
+    },
+    {
+      "name": "wav_Music/boss_05_amethyst_golem.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_05_amethyst_golem.wav",
+        "seconds": 40.0,
+        "peak_integer": 23592,
+        "rms": 0.16502766705878338,
+        "sha256": "183216fed7b05f26a8fb47d48483004158acab14454d56726d2e791d7f14fb27"
+      }
+    },
+    {
+      "name": "wav_Music/boss_06_meadow_gryphon.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_06_meadow_gryphon.wav",
+        "seconds": 24.615375,
+        "peak_integer": 23592,
+        "rms": 0.18514836357959724,
+        "sha256": "a2a90ea3ee505a664553a54eaea0fdf2dff524615997e93849ce3ed885143b34"
+      }
+    },
+    {
+      "name": "wav_Music/boss_07_frost_moth.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_07_frost_moth.wav",
+        "seconds": 30.0,
+        "peak_integer": 23592,
+        "rms": 0.13852370518507584,
+        "sha256": "2c9e67993d1ccc641a11a6861b54bd914e7ab16cf8cbac77cb46b5b3852e7756"
+      }
+    },
+    {
+      "name": "wav_Music/boss_08_lunar_turtle.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_08_lunar_turtle.wav",
+        "seconds": 38.4,
+        "peak_integer": 23592,
+        "rms": 0.14104910193881073,
+        "sha256": "078339d93cdecf4d95610fcfcc000e921f8cb3db3a89de4374c3ff32a15e9ad3"
+      }
+    },
+    {
+      "name": "wav_Music/boss_09_sun_scorpion.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_09_sun_scorpion.wav",
+        "seconds": 27.428583333333332,
+        "peak_integer": 23592,
+        "rms": 0.16411136469658363,
+        "sha256": "bf72bb4778a7a94abc4777075b1382533fd17f13182dc63062cb61e88d4dc5d7"
+      }
+    },
+    {
+      "name": "wav_Music/boss_10_wind_owl.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_10_wind_owl.wav",
+        "seconds": 25.945958333333333,
+        "peak_integer": 23592,
+        "rms": 0.16309830994069507,
+        "sha256": "138eed1b61588b17f4400f22dde7f76c78d79412d04373817cb5b6bb728154d1"
+      }
+    },
+    {
+      "name": "wav_Music/boss_11_dawn_dragon.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Music/boss_11_dawn_dragon.wav",
+        "seconds": 28.235291666666665,
+        "peak_integer": 23592,
+        "rms": 0.15477986026287602,
+        "sha256": "428d7c22ebf5f17413bdc8334216ab0c45c8f5a6c61bae819dd9d814e7e6a00d"
+      }
+    },
+    {
+      "name": "wav_Sfx/click.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/click.wav",
+        "seconds": 0.19,
+        "peak_integer": 19660,
+        "rms": 0.18973100675153876,
+        "sha256": "4f4e0e52dc37baf875ed3d9aedcdb542191dfcb93cb26f5ce7d1f545d285afb3"
+      }
+    },
+    {
+      "name": "wav_Sfx/confirm.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/confirm.wav",
+        "seconds": 0.71,
+        "peak_integer": 19660,
+        "rms": 0.14268106650733467,
+        "sha256": "e9a0a5f00be1d7b995af7bf33ecb003b56d42218acb9f9b3aff8c62d2ae0e31d"
+      }
+    },
+    {
+      "name": "wav_Sfx/open.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/open.wav",
+        "seconds": 0.71,
+        "peak_integer": 19660,
+        "rms": 0.13847174219800015,
+        "sha256": "cc372d325ea9cdde5ff3c25ffdb06657b68e1d115ffb64d4a598005c45ba175e"
+      }
+    },
+    {
+      "name": "wav_Sfx/close.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/close.wav",
+        "seconds": 0.71,
+        "peak_integer": 19660,
+        "rms": 0.13909466113091165,
+        "sha256": "5fe17b6b0e59db8d1e6a8ad8a6aa5b7afd8cd950ca6c79bd0366497626660915"
+      }
+    },
+    {
+      "name": "wav_Sfx/purchase.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/purchase.wav",
+        "seconds": 0.83,
+        "peak_integer": 19660,
+        "rms": 0.1622660265271591,
+        "sha256": "2abbba79262d499b7a57709faec0c17259373f942e1bb6daf0d0aef04cce5690"
+      }
+    },
+    {
+      "name": "wav_Sfx/error.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/error.wav",
+        "seconds": 0.59,
+        "peak_integer": 19660,
+        "rms": 0.22051465214211585,
+        "sha256": "f676a6e4f2a353c86c55a43cfbf43816dbb1129b249783de2c2b0bc05af2ed1a"
+      }
+    },
+    {
+      "name": "wav_Sfx/victory.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/victory.wav",
+        "seconds": 2.44,
+        "peak_integer": 19660,
+        "rms": 0.14139407330887196,
+        "sha256": "70961e068f302c0ed615be73f973e695f819f39af1ea334436ae009279d80eb8"
+      }
+    },
+    {
+      "name": "wav_Sfx/defeat.wav",
+      "passed": true,
+      "evidence": {
+        "file": "Sfx/defeat.wav",
+        "seconds": 1.23,
+        "peak_integer": 19660,
+        "rms": 0.1644159020053404,
+        "sha256": "0dbe9d4fc29bb2da3f1e6930e078804e0aa4c6299b1c99efc3006eb1c0864b17"
+      }
+    },
+    {
+      "name": "twelve_unique_boss_tracks_and_musical_identities",
+      "passed": true,
+      "evidence": "All twelve town IDs have distinct PCM files and tempo/meter/instrument/rhythm descriptions."
+    },
+    {
+      "name": "music_loop_metadata_and_lengths",
+      "passed": true,
+      "evidence": "Fifteen 16-bar music loops and eight bounded one-shot cues; PCM endpoints checked numerically, not auditioned."
+    },
+    {
+      "name": "offline_reproducible_audio_authoring",
+      "passed": true,
+      "evidence": "Generator syntax checked; fixed-seed synthesized instruments and authored degree motifs; not run by game/build."
+    },
+    {
+      "name": "sdk_audio_and_separate_worker",
+      "passed": true,
+      "evidence": "Windows SDK XAudio2 graph lives on its own initialized COM worker."
+    },
+    {
+      "name": "frame_path_does_not_load_files_or_create_voices",
+      "passed": true,
+      "evidence": "Large WAV reads, voice graph changes and settings writes are all before the public API section in worker-only code."
+    },
+    {
+      "name": "bounded_riff_loader",
+      "passed": true,
+      "evidence": "Checks total/chunk bounds, PCM format, frame alignment, duplicate chunks, padding and stale-output clearing."
+    },
+    {
+      "name": "pcm_memory_ownership_until_voice_destroyed",
+      "passed": true,
+      "evidence": "A playing voice holds shared PCM until DestroyVoice returns; cache cannot free pinned PCM."
+    },
+    {
+      "name": "bounded_lru_cache_and_effect_voice_pool",
+      "passed": true,
+      "evidence": "Music has a 12 MiB LRU target with active-buffer pinning; eight compatible effect voices are reused only when empty."
+    },
+    {
+      "name": "crossfade_without_restarting_same_track",
+      "passed": true,
+      "evidence": "Two loop voices crossfade; a third rapid request waits for an inaudible slot rather than cutting a live waveform."
+    },
+    {
+      "name": "steady_volume_does_not_resubmit_device_commands",
+      "passed": true,
+      "evidence": "Voice and master volume values are cached; identical levels do not keep submitting XAudio2 commands."
+    },
+    {
+      "name": "bounded_effect_requests",
+      "passed": true,
+      "evidence": "Fixed bit-mask requests cannot grow without bound or allocate on a click."
+    },
+    {
+      "name": "real_time_callback_only_publishes_error",
+      "passed": true,
+      "evidence": "Device callback performs one atomic store; recovery work happens on the worker."
+    },
+    {
+      "name": "default_device_and_nonfatal_reconnect",
+      "passed": true,
+      "evidence": "Default endpoint, nonfatal creation failure/retries, and benchmark path skips audio initialization."
+    },
+    {
+      "name": "worker_diagnostics_drained_on_game_thread",
+      "passed": true,
+      "evidence": "Bounded diagnostic handoff avoids calling the non-thread-safe renderer profiler from audio/device workers."
+    },
+    {
+      "name": "shutdown_joins_before_renderer_teardown",
+      "passed": true,
+      "evidence": "Worker/device cleanup and final diagnostics finish before renderer/profiler shutdown."
+    },
+    {
+      "name": "boss_context_priority_and_saved_clear_baseline",
+      "passed": true,
+      "evidence": "All return paths synchronize audio after title/world updates; loaded clear bits do not emit victory."
+    },
+    {
+      "name": "town_field_title_and_death_contexts",
+      "passed": true,
+      "evidence": "Director chooses exploration/town/title/boss music, death cue, and overlay/death ducking."
+    },
+    {
+      "name": "focus_pause_and_mute_behavior",
+      "passed": true,
+      "evidence": "Focus/minimize/zero-size silences and suspends graph; foreground resumes; overlays reduce music."
+    },
+    {
+      "name": "independent_volume_keys_and_persisted_settings",
+      "passed": true,
+      "evidence": "Music/effects 5% steps, global mute, validated separate settings and debounced atomic replacement, including early input changes."
+    },
+    {
+      "name": "clicks_connected_to_real_ui_actions",
+      "passed": true,
+      "evidence": "Title decisions, inventory/shop/wardrobe actions and map actions emit cues; pointer hover does not."
+    },
+    {
+      "name": "registered_files_project",
+      "passed": true,
+      "evidence": [
+        [
+          "ClCompile",
+          "GameAudio.cpp"
+        ],
+        [
+          "ClInclude",
+          "GameAudio.h"
+        ],
+        [
+          "ClCompile",
+          "AudioWave.cpp"
+        ],
+        [
+          "ClInclude",
+          "AudioWave.h"
+        ],
+        [
+          "ClCompile",
+          "AudioChecks.cpp"
+        ],
+        [
+          "None",
+          "Tools\\generate_audio.py"
+        ],
+        [
+          "None",
+          "AUDIO_SYSTEM_KR.md"
+        ],
+        [
+          "None",
+          "AUDIO_SOURCE_CHECKS.json"
+        ],
+        [
+          "None",
+          "Assets\\Audio\\**\\*"
+        ]
+      ]
+    },
+    {
+      "name": "registered_files_filters",
+      "passed": true,
+      "evidence": [
+        [
+          "ClCompile",
+          "GameAudio.cpp"
+        ],
+        [
+          "ClInclude",
+          "GameAudio.h"
+        ],
+        [
+          "ClCompile",
+          "AudioWave.cpp"
+        ],
+        [
+          "ClInclude",
+          "AudioWave.h"
+        ],
+        [
+          "ClCompile",
+          "AudioChecks.cpp"
+        ],
+        [
+          "None",
+          "Tools\\generate_audio.py"
+        ],
+        [
+          "None",
+          "AUDIO_SYSTEM_KR.md"
+        ],
+        [
+          "None",
+          "AUDIO_SOURCE_CHECKS.json"
+        ],
+        [
+          "None",
+          "Assets\\Audio\\**\\*"
+        ]
+      ]
+    },
+    {
+      "name": "glfw_project_reference_metadata_preserved",
+      "passed": true,
+      "evidence": "Audio registrations are direct project items; nested GLFW project GUID metadata is unchanged."
+    },
+    {
+      "name": "all_windows_build_configurations_link_sdk_audio",
+      "passed": true,
+      "evidence": "Both architectures and Debug/Release link the Windows SDK import library."
+    },
+    {
+      "name": "relative_asset_deployment_without_generation_step",
+      "passed": true,
+      "evidence": "MSBuild copies authored assets; runtime finds them beside executable; neither build nor game runs Python."
+    },
+    {
+      "name": "sdk_headers_libraries_present_for_both_architectures",
+      "passed": true,
+      "evidence": "Read-only SDK presence check; no compilation/linking performed."
+    },
+    {
+      "name": "native_parser_cases_registered_but_not_executed",
+      "passed": true,
+      "evidence": "Malformed RIFF/padding/channels, buffer boundaries and boss mapping cases do not open an audio device."
+    },
+    {
+      "name": "existing_combat_save_pause_labels_and_renderer_preserved",
+      "passed": true,
+      "evidence": [
+        "DarkAgeSave.cpp",
+        "DarkAgeGame.cpp",
+        "TownBosses.cpp",
+        "TownBossSequence.cpp",
+        "TownBossActors.cpp",
+        "DarkAgeCombat.cpp",
+        "GamePause.cpp",
+        "ActorNameplates.cpp",
+        "DarkAgeRenderer.cpp",
+        "RenderBatch.h",
+        "RenderBatch.cpp"
+      ]
+    },
+    {
+      "name": "balanced_delimiters_AcceptanceChecks.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_AcceptanceChecks.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_AcceptanceChecks.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_AcceptanceChecks.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_AudioChecks.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_AudioChecks.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_AudioWave.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_AudioWave.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_AudioWave.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_AudioWave.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_CharacterStatus.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_CharacterStatus.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_GameAudio.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_GameAudio.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_GameAudio.h",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_GameAudio.h",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_InventoryInterface.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_InventoryInterface.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_SimpleGame.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_SimpleGame.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_TitleScreen.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_TitleScreen.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "balanced_delimiters_WorldScene.cpp",
+      "passed": true,
+      "evidence": "String/comment-aware lexical scan only."
+    },
+    {
+      "name": "local_includes_WorldScene.cpp",
+      "passed": true,
+      "evidence": {
+        "missing": []
+      }
+    },
+    {
+      "name": "changed_text_whitespace",
+      "passed": true,
+      "evidence": "No trailing whitespace in changed source, project or docs."
+    }
+  ],
+  "executed": {
+    "original_assets_generated": true,
+    "pcm_structure_and_numeric_checks": true,
+    "cpp_build": false,
+    "shader_compile": false,
+    "game": false,
+    "native_acceptance": false,
+    "device_playback_or_listening": false,
+    "visual_review": false,
+    "performance_measurement": false
+  },
+  "limitations": [
+    "Static source/XML/lexical and numeric PCM checks do not prove compilation, device playback, subjective quality or frame cost."
+  ],
+  "changed_files": [
+    "AcceptanceChecks.cpp",
+    "AcceptanceChecks.h",
+    "AudioChecks.cpp",
+    "AudioWave.cpp",
+    "AudioWave.h",
+    "AUDIO_SYSTEM_KR.md",
+    "CharacterStatus.cpp",
+    "GameAudio.cpp",
+    "GameAudio.h",
+    "InventoryInterface.cpp",
+    "SimpleGame.cpp",
+    "SimpleGame.vcxproj",
+    "SimpleGame.vcxproj.filters",
+    "TitleScreen.cpp",
+    "WorldScene.cpp",
+    "Tools/generate_audio.py",
+    "Assets/Audio/MANIFEST.json",
+    "Assets/Audio/README_KR.md",
+    "Assets/Audio/Music/boss_00_star_lion.wav",
+    "Assets/Audio/Music/boss_01_rose_queen.wav",
+    "Assets/Audio/Music/boss_02_tide_serpent.wav",
+    "Assets/Audio/Music/boss_03_forest_stag.wav",
+    "Assets/Audio/Music/boss_04_sanctuary_guardian.wav",
+    "Assets/Audio/Music/boss_05_amethyst_golem.wav",
+    "Assets/Audio/Music/boss_06_meadow_gryphon.wav",
+    "Assets/Audio/Music/boss_07_frost_moth.wav",
+    "Assets/Audio/Music/boss_08_lunar_turtle.wav",
+    "Assets/Audio/Music/boss_09_sun_scorpion.wav",
+    "Assets/Audio/Music/boss_10_wind_owl.wav",
+    "Assets/Audio/Music/boss_11_dawn_dragon.wav",
+    "Assets/Audio/Music/field.wav",
+    "Assets/Audio/Music/title.wav",
+    "Assets/Audio/Music/town.wav",
+    "Assets/Audio/Sfx/click.wav",
+    "Assets/Audio/Sfx/close.wav",
+    "Assets/Audio/Sfx/confirm.wav",
+    "Assets/Audio/Sfx/defeat.wav",
+    "Assets/Audio/Sfx/error.wav",
+    "Assets/Audio/Sfx/open.wav",
+    "Assets/Audio/Sfx/purchase.wav",
+    "Assets/Audio/Sfx/victory.wav"
+  ]
+}
