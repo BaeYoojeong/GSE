@@ -9,6 +9,7 @@
     const numberFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 });
     const decimalFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
     const labels = {
+        aid: "이웃 도움", mentoring: "지식 공유", market_supply: "상점 재고 공급", market_purchase: "생활 물자 구매", town_changed: "마을 상황 변화", npc_equipment_purchase: "주민 장비 구매",
         rest: "휴식", hunt: "사냥", raid: "약탈", trade: "거래", study: "학습", return: "이동", dead: "사망",
         hunter: "사냥꾼", raider: "약탈자", merchant: "상인", seeker: "구도자",
         vitality: "생존과 건강", wealth: "부의 축적", insight: "깨달음",
@@ -44,6 +45,7 @@
         sessionNoticeUntil: 0,
         fetchFailed: false
     };
+    const observation = window.WorldObservation?.create({ byId, selectNpc, selectVillage });
 
     function text(value, fallback = "—") {
         return value === null || value === undefined || value === "" ? fallback : String(value);
@@ -274,6 +276,9 @@
                 ["주민 상태", `생존 ${number(population.alive)} · 부상 ${number(population.injured)} · 보호 ${number(population.protected)}`],
                 ["주민 위치", `마을 내 ${number(population.present)} · 외출 ${number(population.away)} · 방문객 ${number(population.visitors)}`],
                 ["마을 자산", `재화 ${number(economy.coins)} · 물품 ${number(economy.goods)} · 깨달음 ${number(economy.insight)}`],
+                ["생활 환경", `${text(economy.condition)} · 물자 ${number(economy.supply_score)}/100 · 번영 ${number(economy.prosperity_score)}/100`],
+                ["NPC 물자 단가", `${number(economy.npc_supply_price)} 동전 · 장비 가격과 별도`],
+                ["서로 돕기", `응급 도움 ${number(recent.aid)} · 지식 공유 ${number(recent.mentoring)} · 사냥 ${number(recent.hunts)}`],
                 [`최근 ${number(state.snapshot.event_window?.recent_seconds ?? 120)}초`, `살인 ${number(recent.murders)} · 약탈 ${number(recent.raids)} · 거래 ${number(recent.trades)}`]
             ];
             for (const [name, value] of villageFields) {
@@ -344,6 +349,7 @@
         renderVillages();
         renderNpcs();
         renderEvents();
+        observation?.render(state.snapshot, state.village, state.selectedNpc);
     }
 
     function compareIds(a, b) {
@@ -384,6 +390,7 @@
     function selectNpc(id) {
         state.selectedNpc = id;
         renderNpcs();
+        observation?.render(state.snapshot, state.village, state.selectedNpc);
     }
 
     function renderNpcs() {
@@ -497,6 +504,7 @@
                 : "이번 실행 기록 없음"],
             ["행동 대상", text(npc.target, "0") === "0" ? "없음" : `NPC ${text(npc.target)}`], ["사냥터", numeric(npc.quarry_slot, -1) >= 0 ? `${numeric(npc.quarry_slot) + 1}번 구역` : "미배정"]
         ];
+        if (numeric(npc.social_seconds) > 0) fields.unshift(["이웃 상호작용", `${label(npc.social_action)} → NPC ${text(npc.social_target)}`]);
         for (const [name, value] of fields) {
             const field = element("div", "");
             field.append(element("dt", "", name), element("dd", "", value));
@@ -515,7 +523,7 @@
             row.append(element("span", "", labels[key]), track, element("span", "score-number", value <= -999 ? "불가" : decimal(value)));
             fragment.append(row);
         }
-        fragment.append(element("p", "score-caption", "마지막 행동 결정 시점의 점수입니다. 성향, 목표, 체력과 거래·사냥 조건에 따라 달라집니다."));
+        fragment.append(element("p", "score-caption", "마지막 행동 결정 시점의 점수입니다. 성향·목표·체력, 마을 치안과 물자 부족, 거래·사냥 조건에 따라 달라집니다."));
         if (numeric(npc.revive_protection) > 0) fragment.append(element("p", "score-caption", `부활 보호 ${decimal(npc.revive_protection)}초 남음`));
         container.replaceChildren(fragment);
     }
@@ -575,8 +583,8 @@
                 });
                 metadata.append(actor);
             }
-            if (text(event.target_id, "0") !== "0") metadata.append(element("span", "", `대상 NPC ${event.target_id}`));
-            if (event.source_event_id) metadata.append(element("span", "", `원본 사건 #${event.source_event_id}`));
+            if (text(event.target_id, "0") !== "0") metadata.append(element("span", "", `${compareIds(event.target_id, "9223372036854775808") >= 0 ? "상인" : "대상 NPC"} ${event.target_id}`));
+            if (event.source_event_id) metadata.append(element("span", "", `${event.town_change ? "최근 관련 사건" : "원본 사건"} #${event.source_event_id}`));
             metadata.append(element("span", "", `#${text(event.id)}`));
             content.append(metadata);
             row.append(time, icon, content, element("div", "event-village", villageName(event.village_id)));
@@ -646,6 +654,7 @@
         state.newEvents = new Set(hadSnapshot ? snapshot.events.filter((event) => !state.seenEvents.has(String(event.id))).map((event) => String(event.id)) : []);
         state.seenEvents = new Set(snapshot.events.map((event) => String(event.id)));
         state.snapshot = snapshot;
+        observation?.receive(snapshot);
         state.session = snapshot.session_id;
         state.sequence = snapshot.sequence;
         state.lastChanged = now;
@@ -656,6 +665,7 @@
         renderVillages();
         renderNpcs();
         renderEvents();
+        observation?.render(snapshot, state.village, state.selectedNpc);
         byId("download-json").disabled = false;
         updateConnection();
     }
@@ -732,7 +742,7 @@
             const url = URL.createObjectURL(blob);
             const anchor = element("a", "");
             anchor.href = url;
-            anchor.download = `ashen-world-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+            anchor.download = `gemdoka-world-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
             document.body.append(anchor);
             anchor.click();
             anchor.remove();

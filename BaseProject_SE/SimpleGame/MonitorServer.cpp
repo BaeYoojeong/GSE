@@ -104,12 +104,12 @@ namespace Ashen
             const auto executableRoot = ExecutableDirectory() / L"Monitor";
             std::error_code error;
             const auto workingRoot = std::filesystem::current_path(error) / L"Monitor";
-            const char* routes[] = {"/index.html", "/monitor.js", "/monitor.css"};
+            const char* routes[] = {"/index.html", "/monitor.js", "/monitor.css", "/observatory.js"};
             const char* types[] = {"text/html; charset=utf-8", "text/javascript; charset=utf-8",
-                                   "text/css; charset=utf-8"};
+                                   "text/css; charset=utf-8", "text/javascript; charset=utf-8"};
 
             assets.clear();
-            for (int index = 0; index < 3; ++index)
+            for (std::size_t index = 0; index < sizeof(routes) / sizeof(routes[0]); ++index)
             {
                 Asset asset = {types[index], {}};
                 const auto filename = std::filesystem::path(routes[index] + 1);
@@ -268,7 +268,8 @@ namespace Ashen
                 return;
             }
 
-            if (path == "/index.html" || path == "/monitor.js" || path == "/monitor.css")
+            if (path == "/index.html" || path == "/monitor.js" || path == "/monitor.css" ||
+                path == "/observatory.js")
             {
                 Respond(client, "503 Service Unavailable", "text/plain; charset=utf-8",
                         "Monitor assets are missing. Copy the Monitor folder beside the game executable.\n");

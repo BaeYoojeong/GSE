@@ -1,0 +1,224 @@
+{
+  "schema": "gemdoka_professor_requirements_validation_1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Seoul",
+  "base_dev": "4b99f63b85be1607df0fb3ea20632f1aff13fb35",
+  "builds": [
+    {
+      "platform": "x64",
+      "configuration": "Release",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "platform": "x86",
+      "configuration": "Release",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  ],
+  "native_acceptance": {
+    "x64": {
+      "passed": true,
+      "checks": 8337,
+      "world_seed": 20261201,
+      "letters_delivered": 71,
+      "migrations": 24
+    },
+    "x86": {
+      "passed": true,
+      "checks": 8337,
+      "world_seed": 20261201,
+      "letters_delivered": 71,
+      "migrations": 24
+    }
+  },
+  "new_interaction_checks": [
+    "nearby_residents_consume_real_supplies_to_heal_an_injured_neighbor",
+    "a_social_action_cannot_repeat_during_its_cooldown",
+    "aid_is_observable_as_an_actual_actor_target_interaction",
+    "knowledge_sharing_changes_the_recipient_insight_without_inventing_goods",
+    "social_interactions_require_physical_proximity",
+    "opening_inventory_also_pauses_social_interactions",
+    "being_robbed_changes_a_resident_disposition_and_requests_a_new_decision",
+    "residents_can_supply_either_fixed_market_stall",
+    "market_supply_transfers_inventory_and_gold_to_the_correct_stall_conservatively",
+    "residents_purchase_real_supplies_from_the_fixed_vendor_stock",
+    "fixed_vendor_trades_require_arrival_at_the_market",
+    "visiting_residents_use_the_host_town_stall_and_not_their_home_stall",
+    "actual_supply_shortages_change_town_conditions_and_npc_trade_prices",
+    "restored_supplies_recover_town_conditions_and_prices",
+    "town_change_events_include_before_after_state_and_a_recent_related_event",
+    "town_shortage_increases_hunting_priority_for_the_same_resident",
+    "repeated_actual_incidents_reduce_town_safety_and_create_conflict",
+    "old_incidents_expire_so_towns_can_recover_instead_of_staying_permanently_hostile",
+    "social_outcomes_and_market_inventory_keep_the_existing_compatible_save_format",
+    "distant_social_actions_commit_through_the_background_simulation",
+    "offscreen_aid_updates_both_residents_and_the_live_event_ledger_once",
+    "a_completed_worker_batch_cannot_duplicate_social_rewards"
+  ],
+  "window_smoke": {
+    "passed": true,
+    "checks": 34
+  },
+  "live_monitor_http": {
+    "passed": true,
+    "snapshots": 32,
+    "assets": {
+      "/": {
+        "status": 200,
+        "bytes": 14413,
+        "type": "text/html; charset=utf-8"
+      },
+      "/monitor.js": {
+        "status": 200,
+        "bytes": 47431,
+        "type": "text/javascript; charset=utf-8"
+      },
+      "/observatory.js": {
+        "status": 200,
+        "bytes": 14508,
+        "type": "text/javascript; charset=utf-8"
+      },
+      "/monitor.css": {
+        "status": 200,
+        "bytes": 23896,
+        "type": "text/css; charset=utf-8"
+      }
+    },
+    "npc_count": 360,
+    "town_count": 12,
+    "events": [
+      "aid",
+      "hunt",
+      "letter_dispatched",
+      "npc_equipment_purchase",
+      "raid",
+      "rob_player"
+    ]
+  },
+  "browser_ui": {
+    "source": "Replay of 32 snapshots collected from the real native HTTP server",
+    "checked": [
+      "map and trend render",
+      "no page console errors before download test",
+      "select sanctuary: 30 residents and local trend",
+      "select resident: tracking summary and trail"
+    ],
+    "download": "File completion unverified: browser tool stopped responding. Recorder export serialization and retention passed Node checks."
+  },
+  "javascript_checks": {
+    "passed": true,
+    "command": "node Tools/CheckObservatory.js",
+    "contracts": [
+      "bounded samples/events/trails",
+      "paused time",
+      "session and rewind reset",
+      "64-bit event identities",
+      "chunk/local coordinates",
+      "reconnect gap detection",
+      "JSON serialization"
+    ]
+  },
+  "benchmark": {
+    "backend": "GLFW",
+    "cache_evictions": {
+      "count": 1800,
+      "mean": 0.9155555555555556,
+      "median": 0.0,
+      "p95": 5.0,
+      "p99": 16.0
+    },
+    "cpu_cache_hits": {
+      "count": 1800,
+      "mean": 0.14055555555555554,
+      "median": 0.0,
+      "p95": 1.0,
+      "p99": 2.0
+    },
+    "cpu_frame_ms": {
+      "count": 1800,
+      "mean": 2.350495833333333,
+      "median": 1.9296,
+      "p95": 5.0497,
+      "p99": 7.246
+    },
+    "draw_calls": {
+      "count": 1800,
+      "mean": 92.67555555555556,
+      "median": 91.0,
+      "p95": 110.0,
+      "p99": 118.0
+    },
+    "framebuffer": {
+      "alpha_bits": 0,
+      "blue_bits": 8,
+      "depth_bits": 24,
+      "green_bits": 8,
+      "red_bits": 8,
+      "samples": 0,
+      "stencil_bits": 8
+    },
+    "gl_errors": 0,
+    "gpu_ms": {
+      "count": 1800,
+      "mean": 0.25498517333333376,
+      "median": 0.210304,
+      "p95": 0.562176,
+      "p99": 0.859168
+    },
+    "gpu_renderer": "NVIDIA GeForce RTX 5060/PCIe/SSE2",
+    "gpu_vendor": "NVIDIA Corporation",
+    "image_hash_fnv1a64": "10380070493326850027",
+    "image_height": 720,
+    "image_width": 1280,
+    "max_frame_ms": 26.1753,
+    "measured_frames": 1800,
+    "mesh_builds": {
+      "count": 1800,
+      "mean": 0.11722222222222223,
+      "median": 0.0,
+      "p95": 1.0,
+      "p99": 2.0
+    },
+    "mode": "realtime_world_workers",
+    "opengl_version": "4.6.0 NVIDIA 610.88",
+    "over_16_67_ms": 2,
+    "over_33_33_ms": 0,
+    "query_readback": "asynchronous; final drain outside measurement",
+    "schema": "ashen_framework_benchmark_1",
+    "upload_bytes": {
+      "count": 1800,
+      "mean": 104982.42555555556,
+      "median": 74400.0,
+      "p95": 241824.0,
+      "p99": 358272.0
+    },
+    "visible": false,
+    "vsync": 0,
+    "warmup_frames": 120,
+    "world_seed": 20261110
+  },
+  "benchmark_scope": "Real-time world with HTTP capture, before final cleanup of transient social markers on revival; browser UI verified separately with recorded real data.",
+  "save_compatibility": "No format bump. Health, goods, coins, insight, disposition and fixed vendor accounts use existing save fields. Recent incidents and observations are session data.",
+  "source_sha256_lf": {
+    "WorldSocietyDynamics.cpp": "53c678fd9c29d84e11a9fcfc6b9202d09102218bc1b4dfadfbffa13cb56608bf",
+    "WorldSociety.h": "e1b2297a95b335fdeb42645afc9c82ba9f8bef5f47962734c70936095dd47c49",
+    "WorldSociety.cpp": "dcf4b6e6c1681241b528ccfb49ce404ed4bfa798dd4bff0667fdbf4676e0024e",
+    "WorldSocietyDecision.cpp": "ae78491549069c75870362fb0d85c3f246bb9a7e051968ace2b5a6fdc860bff6",
+    "WorldSocietyNetwork.cpp": "8cbf85a5a3defb6e2c83ba578c0c0f56c9084358b8e53765e91c4d4b426de8eb",
+    "WorldSocietyEvents.cpp": "648d391acd4fe249a659bf8b6d3c6f8a46310d19095c04fee62cab915fc8f719",
+    "FarSimulation.cpp": "409cb58648cc3a866e30aa173ea62a5e464419608fef0d2be5582e4af01588ae",
+    "WorldMonitor.cpp": "b67e4799db126065f37afdddbc8069254056e339e5565b9d95084ddd59db3cbc",
+    "MonitorServer.cpp": "74c64b97e40b5bede163a1347b620f992e5f38a67d33390c9037acd1311eb1ce",
+    "WorldScene.cpp": "349fe02dbc287302492cf038a6e7a5ddbfb487b252d82eb03d99b06e01dc6f45",
+    "SocietyDynamicsChecks.cpp": "c40a92621c14c2c5a3b95f57b156c0e57772f0ef8e77c6ca0aead7b24bbf9536",
+    "Monitor/monitor.js": "8c408fc7718acd21e0ad512f633cf7c4901cac5416f7207e319aa2ac7f07af82",
+    "Monitor/observatory.js": "b0a691f331925c5d3aceffbcb17bc158c8207ec94dc2fb0e18333fd013db1a90",
+    "Monitor/index.html": "6416718206431a29055ec29d895f35711274c4d47d29475a439357539d4a5463",
+    "Monitor/monitor.css": "36b4315445221ad3643287b27c8ba5343df091dde6623fbf387df3bc7a575a39",
+    "Tools/CheckObservatory.js": "933878cc96cec94f61aaac7681ca189b1676987b92025a219a2720624c35ae75"
+  }
+}

@@ -703,6 +703,14 @@
   </Target>
   <ItemGroup>
     <ClCompile Include="PresentationSmoke.cpp" />
+    <ClCompile Include="WorldSocietyDynamics.cpp" />
+    <ClCompile Include="SocietyDynamicsChecks.cpp" />
+    <CustomBuild Include="Monitor\observatory.js">
+      <FileType>Document</FileType>
+      <Message>Copying monitor %(Filename)%(Extension)</Message>
+      <Command>if not exist "$(OutDir)Monitor" mkdir "$(OutDir)Monitor"&#xD;&#xA;copy /Y "%(FullPath)" "$(OutDir)Monitor\%(Filename)%(Extension)" &gt;nul</Command>
+      <Outputs>$(OutDir)Monitor\%(Filename)%(Extension)</Outputs>
+    </CustomBuild>
     <ClInclude Include="PresentationSmoke.h" />
   </ItemGroup>
 </Project>

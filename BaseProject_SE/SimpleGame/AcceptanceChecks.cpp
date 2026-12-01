@@ -231,6 +231,7 @@ namespace Ashen
                 BossPresentation(require);
                 RespawnRules(game, require);
                 HuntingCombat(require);
+                SocietyDynamics(require);
                 CombatStatus(require);
                 Equipment(require);
                 Wardrobe(require);

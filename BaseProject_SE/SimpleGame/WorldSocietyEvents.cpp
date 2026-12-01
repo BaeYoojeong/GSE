@@ -48,6 +48,13 @@ namespace Ashen
         npc.lastRaidAmount = amount;
         npc.raidResultSeconds = 4;
         const CitizenRecord* victim = target ? Find(target) : nullptr;
+        if (victim)
+        {
+            auto& affected = citizens.at(target);
+            // Repeated losses can turn a once-peaceful resident toward desperate choices.
+            affected.raidWeight = (std::min)(1.f, affected.raidWeight + .015f);
+            affected.decisionTimer = 0;
+        }
         std::ostringstream transfer;
         transfer << "npc=" << npc.id << " target=" << target << " transferred=" << amount
                  << " attacker_coins_after=" << npc.coins
@@ -137,15 +144,29 @@ namespace Ashen
             event.category = "life";
         }
         else if (event.type == "trade" || event.type == "player_buy" || event.type == "player_purchase" ||
-                 event.type == "player_sell" || event.type == "death_loot" || event.type == "gift")
+                 event.type == "player_sell" || event.type == "death_loot" || event.type == "gift" ||
+                 event.type == "market_supply" || event.type == "market_purchase" ||
+                 event.type == "npc_equipment_purchase")
         {
             event.category = "economy";
+        }
+        else if (event.type == "aid" || event.type == "mentoring")
+        {
+            event.category = "cooperation";
+        }
+        else if (event.type == "town_changed")
+        {
+            event.category = "world";
+            event.severity = "notice";
         }
 
         if (event.hasVillage &&
             (event.type == "murder" || event.type == "raid" || event.type == "rob_player" ||
              event.type == "trade" || event.type == "player_buy" || event.type == "player_purchase" ||
-             event.type == "player_sell"))
+             event.type == "player_sell" || event.type == "market_supply" ||
+             event.type == "market_purchase" || event.type == "npc_equipment_purchase" ||
+             event.type == "hunt" || event.type == "player_hunt" || event.type == "aid" ||
+             event.type == "mentoring"))
         {
             const double second = std::floor(simulationSeconds);
             const auto slot = static_cast<std::size_t>(std::fmod(second, RecentEventSeconds));
@@ -164,6 +185,18 @@ namespace Ashen
             else if (event.type == "raid" || event.type == "rob_player")
             {
                 ++counts.raids;
+            }
+            else if (event.type == "hunt" || event.type == "player_hunt")
+            {
+                ++counts.hunts;
+            }
+            else if (event.type == "aid")
+            {
+                ++counts.aid;
+            }
+            else if (event.type == "mentoring")
+            {
+                ++counts.mentoring;
             }
             else
             {
@@ -226,6 +259,9 @@ namespace Ashen
             result.murders += bucket.summary.murders;
             result.raids += bucket.summary.raids;
             result.trades += bucket.summary.trades;
+            result.hunts += bucket.summary.hunts;
+            result.aid += bucket.summary.aid;
+            result.mentoring += bucket.summary.mentoring;
             result.lastIncidentSeconds =
                 (std::max)(result.lastIncidentSeconds, bucket.summary.lastIncidentSeconds);
         }

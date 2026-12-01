@@ -93,6 +93,7 @@ namespace Ashen
                                       8);
             ground.position = SafeQuarryPosition(ground.village, ground.slot, ground.spawnVariant);
         }
+        RefreshTownDynamics(false);
     }
 
     const CitizenRecord* WorldSociety::Find(std::uint64_t id) const
@@ -163,6 +164,9 @@ namespace Ashen
         npc.activity = npc.intention = Activity::Rest;
         npc.hostileSeconds = npc.attackTimer = npc.actionTimer = 0;
         npc.attackVisualSeconds = npc.hitVisualSeconds = 0;
+        npc.socialTarget = 0;
+        npc.socialSeconds = npc.socialCheckSeconds = 0;
+        npc.sharedKnowledge = false;
         npc.effects.Reset();
         npc.decisionTimer = npc.intentionAge = 0;
         npc.raidCooldown = 3;
@@ -294,6 +298,8 @@ namespace Ashen
         npc.attackTimer = (std::max)(0.0f, npc.attackTimer - dt);
         npc.actionTimer = (std::max)(0.0f, npc.actionTimer - dt);
         npc.hostileSeconds = (std::max)(0.0f, npc.hostileSeconds - dt);
+        npc.socialSeconds = (std::max)(0.0f, npc.socialSeconds - dt);
+        npc.socialCheckSeconds = (std::max)(0.0f, npc.socialCheckSeconds - dt);
         const Location player = game.Absolute(game.hero->position);
         const Vec2 playerPoint = InFrame(player.chunk, player.local, npc.village);
         const bool playerNearby = !game.Dead() && Near(npc.position, playerPoint, 340);
@@ -347,6 +353,7 @@ namespace Ashen
             return;
         }
         const bool duty = IsMarketKeeper(npc);
+        SocialContact(game, npc);
         if (duty != npc.marketDuty)
         {
             npc.marketDuty = duty;
@@ -539,11 +546,16 @@ namespace Ashen
             {
                 const bool merchant = npc.profession == Profession::Merchant;
                 if (Exchange(buying ? *partner : npc, buying ? npc : *partner,
-                             buying ? (merchant ? 2 : 3) : (merchant ? 3 : 2)))
+                             SupplyPrice(Locate(npc.village, npc.position).chunk,
+                                         buying ? (merchant ? 2 : 3) : (merchant ? 3 : 2))))
                 {
                     FinishMarketVisit(npc, "traded");
                     FinishMarketVisit(*partner, "traded");
                 }
+            }
+            else if (TradeWithStall(npc))
+            {
+                FinishMarketVisit(npc, "stall_exchange");
             }
             npc.decisionTimer = 0;
             return;
@@ -570,6 +582,7 @@ namespace Ashen
     void WorldSociety::Tick(Game& game, float dt)
     {
         simulationSeconds += dt;
+        RefreshTownDynamics();
         NetworkTick();
         for (auto& pair : citizens)
         {

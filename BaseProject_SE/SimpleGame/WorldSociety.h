@@ -80,6 +80,24 @@ namespace Ashen
         int goods = 30;
     };
 
+    enum class TownCondition
+    {
+        Stable,
+        Shortage,
+        Conflict,
+        Prosperous
+    };
+
+    struct TownDynamics
+    {
+        float safety = .7f;
+        float supply = .6f;
+        float prosperity = .4f;
+        unsigned residents = 0;
+        int supplyPrice = 3;
+        TownCondition condition = TownCondition::Stable;
+    };
+
     struct CitizenRecord
     {
         std::uint64_t id = 0;
@@ -148,6 +166,11 @@ namespace Ashen
         float marketTripSeconds = 0;
         Vec2 motionVelocity = {};
         Vec2 motionOrigin = {};
+        // Short-lived observations; the health, goods and insight effects are saved normally.
+        std::uint64_t socialTarget = 0;
+        float socialSeconds = 0;
+        float socialCheckSeconds = 0;
+        bool sharedKnowledge = false;
     };
 
     struct HuntingGround
@@ -185,6 +208,8 @@ namespace Ashen
         std::uint64_t sourceEvent = 0;
         std::uint64_t originalTarget = 0;
         std::wstring originalMessage;
+        bool hasTownChange = false;
+        TownDynamics townBefore, townAfter;
     };
 
     struct IncidentSummary
@@ -193,6 +218,7 @@ namespace Ashen
         std::uint64_t raids = 0;
         std::uint64_t trades = 0;
         double lastIncidentSeconds = -1;
+        std::uint64_t hunts = 0, aid = 0, mentoring = 0;
     };
 
     // Persistent simulation owns facts; visible actors only mirror them.
@@ -251,6 +277,9 @@ namespace Ashen
         std::wstring Summary() const;
         unsigned PageCount() const;
         IncidentSummary RecentIncidents(ChunkKey village) const;
+        TownDynamics ObserveTown(ChunkKey village) const;
+        static const wchar_t* ConditionName(TownCondition condition);
+        int SupplyPrice(ChunkKey village, int basePrice = 3) const;
         bool IsMarketKeeper(const CitizenRecord& npc) const;
         static Location Locate(ChunkKey home, Vec2 point);
         static Vec2 InFrame(ChunkKey from, Vec2 point, ChunkKey to);
@@ -316,6 +345,12 @@ namespace Ashen
         }
 
         double nextNetworkUpdate = 0;
+        std::array<TownDynamics, TownWorld::Count> townDynamics;
+        double nextDynamicsUpdate = 0;
+        bool dynamicsReady = false;
+        void RefreshTownDynamics(bool publish = true);
+        bool SocialContact(Game& game, CitizenRecord& npc);
+        bool TradeWithStall(CitizenRecord& npc, bool execute = true);
         std::uint64_t nextLetter = 1;
         unsigned networkRound = 0;
         unsigned nearSteps = 0, farSteps = 0;
