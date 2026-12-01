@@ -14,6 +14,7 @@ namespace Ashen
 
       private:
         static void AudioData(const std::function<void(bool, const char*)>& require);
+        static void SocietyDynamics(const std::function<void(bool, const char*)>& require);
         static void TitleFlow(const std::filesystem::path& directory,
                               const std::function<void(bool, const char*)>& require);
         static void WandCasting(const std::function<void(bool, const char*)>& require);

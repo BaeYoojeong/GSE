@@ -162,6 +162,8 @@ GSE/
 
 ## 상세 문서
 
+교수님 평가 항목인 **연속 오픈월드·NPC 상호작용에 따른 상황 변화·필수 모니터링**의 구현과 시연 방법은 [요구사항 대응과 시연 안내](BaseProject_SE/SimpleGame/PROFESSOR_REQUIREMENTS_20261201_KR.md)에 정리했습니다. 게임에서 월드에 들어간 뒤 같은 PC의 브라우저로 `http://127.0.0.1:8765/`에 접속하면 NPC 위치 지도, 마을 환경 변화, 상호작용과 전령·이사를 실시간으로 관측할 수 있습니다.
+
 | 내용 | 문서 |
 |---|---|
 | 열두 마을·탐험 안개·포탈 | [탐험 월드](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/ATLAS_WORLD_KR.md) |

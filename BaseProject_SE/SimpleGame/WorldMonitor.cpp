@@ -3,6 +3,7 @@
 #endif
 #include <windows.h>
 #include "WorldMonitor.h"
+#include "WorldAtlas.h"
 #include "DarkAgeGame.h"
 #include "RenderProfiler.h"
 #include <algorithm>
@@ -600,22 +601,54 @@ namespace Ashen
         json.Number("raids", society.raids);
         json.Number("hunts", society.hunts);
         json.EndObject();
+        json.Object("world_map");
+        json.Number("chunk_size", ChunkSize);
+        WriteLocation(json, "player", game.player);
+        json.Array("routes");
+        for (unsigned from = 0; from < TownWorld::Count; ++from)
+        {
+            for (unsigned to = from + 1; to < TownWorld::Count; ++to)
+            {
+                if (WorldAtlas::Connected(from, to))
+                {
+                    json.Object();
+                    json.String("from", VillageId(TownWorld::Towns()[from].center));
+                    json.String("to", VillageId(TownWorld::Towns()[to].center));
+                    json.EndObject();
+                }
+            }
+        }
+        json.EndArray();
+        json.Array("quarries");
+        for (const auto& entry : society.hunting)
+        {
+            const auto& quarry = entry.second;
+            json.Object();
+            WriteLocation(json, "location", WorldSociety::Locate(quarry.village, quarry.position));
+            json.String("village_id", VillageId(quarry.village));
+            json.Boolean("alive", quarry.health > 0 && !quarry.placementPending);
+            json.Number("health", quarry.health);
+            json.Number("respawn_seconds", quarry.respawnSeconds);
+            json.EndObject();
+        }
+        json.EndArray();
+        json.EndObject();
         json.Array("villages");
         for (const auto& pair : villages)
         {
             const auto& village = pair.second;
             const auto recent = society.RecentIncidents(pair.first);
+            const auto dynamics = society.ObserveTown(pair.first);
             const double count = (std::max)(1u, village.total);
             const double raiderShare = village.jobs[1] / count;
             const double averageWeight = village.raidWeight / count;
             const double violence =
                 (std::clamp)(recent.murders * 30.0 + recent.raids * 6.0 + village.hostile / count * 30, 0.0,
                              100.0);
-            const double safety =
-                100 - (std::clamp)(averageWeight * 45 + raiderShare * 30 + violence * .6, 0.0, 100.0);
+            const double safety = dynamics.safety * 100;
             std::string type = "mixed";
             std::wstring label = L"혼합 마을", description = L"여러 직업과 성향이 공존합니다.";
-            if (violence >= 60)
+            if (dynamics.condition == TownCondition::Conflict || violence >= 60)
             {
                 type = "conflict";
                 label = L"분쟁 중";
@@ -712,6 +745,17 @@ namespace Ashen
             json.Number("visitors", village.visitors);
             json.EndObject();
             json.Object("economy");
+            json.Number("supply_score", dynamics.supply * 100);
+            json.Number("prosperity_score", dynamics.prosperity * 100);
+            json.Number("npc_supply_price", dynamics.supplyPrice);
+            json.String("condition", std::wstring(WorldSociety::ConditionName(dynamics.condition)));
+            json.String("effect",
+                        std::wstring(dynamics.condition == TownCondition::Conflict
+                                         ? L"선량한 주민은 약탈을 피하고 회복을 우선합니다. 약탈 성향이 높은 "
+                                           L"주민은 기회를 노립니다."
+                                     : dynamics.condition == TownCondition::Shortage
+                                         ? L"사냥 우선도가 높아지고 NPC 생활 물자 거래 단가가 상승합니다."
+                                         : L"물자 공급과 치안이 주민의 사냥·거래·휴식 점수에 반영됩니다."));
             json.Number("coins", village.coins);
             json.Number("goods", village.goods);
             json.Number("insight", village.insight);
@@ -732,6 +776,9 @@ namespace Ashen
             json.Number("murders", recent.murders);
             json.Number("raids", recent.raids);
             json.Number("trades", recent.trades);
+            json.Number("hunts", recent.hunts);
+            json.Number("aid", recent.aid);
+            json.Number("mentoring", recent.mentoring);
             json.EndObject();
             if (recent.lastIncidentSeconds < 0)
             {
@@ -871,6 +918,10 @@ namespace Ashen
             json.Number("coins", npc.coins);
             json.Number("goods", npc.goods);
             json.Number("insight", npc.insight);
+            json.String("social_target", std::to_string(npc.socialTarget));
+            json.Number("social_seconds", npc.socialSeconds);
+            json.String("social_action",
+                        npc.socialSeconds > 0 ? (npc.sharedKnowledge ? "mentoring" : "aid") : "none");
             json.Number("raid_weight", npc.raidWeight);
             json.String("raid_phase_label", std::wstring(WorldSociety::RaidPhase(npc)));
             json.Number("raid_cooldown_seconds", npc.raidCooldown);
@@ -931,6 +982,19 @@ namespace Ashen
             json.String("actor_id", std::to_string(event.actor));
             json.String("target_id", std::to_string(event.target));
             json.Number("amount", event.amount);
+            if (event.hasTownChange)
+            {
+                json.Object("town_change");
+                json.String("before", std::wstring(WorldSociety::ConditionName(event.townBefore.condition)));
+                json.String("after", std::wstring(WorldSociety::ConditionName(event.townAfter.condition)));
+                json.Number("safety_before", event.townBefore.safety * 100);
+                json.Number("safety_after", event.townAfter.safety * 100);
+                json.Number("supply_before", event.townBefore.supply * 100);
+                json.Number("supply_after", event.townAfter.supply * 100);
+                json.String("cause_basis",
+                            event.sourceEvent ? "recent_related_event" : "aggregate_recalculation");
+                json.EndObject();
+            }
             json.String("message", event.message);
             json.Boolean("confirmed", event.confirmed);
             json.Number("witness_count", event.witnessCount);

@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <title>월드 관측소 · Ashen Inheritance</title>
+    <title>월드 관측소 · 마법소녀 겜도카 겜기카</title>
     <link rel="stylesheet" href="/monitor.css">
+    <script src="/observatory.js" defer></script>
     <script src="/monitor.js" defer></script>
 </head>
 <body>
@@ -14,13 +15,14 @@
             <div class="brand">
                 <span class="brand-mark" aria-hidden="true"><span></span></span>
                 <div>
-                    <p class="eyebrow">ASHEN INHERITANCE / WORLD OBSERVATORY</p>
+                    <p class="eyebrow">GEMDOKA / WORLD OBSERVATORY</p>
                     <h1>월드 관측소</h1>
                 </div>
             </div>
             <div class="header-actions">
                 <a class="button button-quiet" href="/api/state" target="_blank" rel="noopener">JSON 보기 <span aria-hidden="true">↗</span></a>
                 <button class="button" id="download-json" type="button" disabled>스냅샷 저장</button>
+                <button class="button" id="download-history" type="button" disabled>관측 기록 저장</button>
             </div>
         </header>
 
@@ -43,6 +45,16 @@
                 </div>
                 <div class="activity-strip"><div><span>누적 거래</span><strong id="total-trades">—</strong></div><div><span>누적 약탈</span><strong id="total-raids">—</strong></div><div><span>누적 사냥</span><strong id="total-hunts">—</strong></div><p>1초마다 JSON 수신 · 알려진 월드의 상태를 표시합니다</p></div>
                 <details class="section-description"><summary>월드 처리 상태</summary><p id="streaming-status">게임 연결 후 표시됩니다.</p><p id="worker-status"></p></details>
+            </section>
+
+            <section aria-labelledby="observation-heading" class="villages-section">
+                <div class="section-heading"><div><p class="eyebrow">A WORLD SHAPED BY ITS PEOPLE</p><h2 id="observation-heading">움직임에서 변화까지</h2></div><span class="badge" id="observation-count">관측 대기</span></div>
+                <p class="section-description">게임의 실제 좌표와 활동을 표시하는 관측용 지도입니다. 주민이나 마을을 눌러 추적하세요. 게임에서 메뉴를 열면 시뮬레이션도 멈춥니다.</p>
+                <div class="observation-grid">
+                    <div class="panel observation-map-panel"><canvas id="world-observation-map" width="1000" height="510" role="img" aria-label="마을 도로, 주민, 사냥터 몬스터의 실시간 위치"></canvas><p class="observation-legend">● 사냥꾼 <span>● 상인</span> <span>● 약탈자</span> <span>● 구도자</span> · ◇ 사냥터 몬스터 · ★ 플레이어</p><p id="observation-selection">주민 목록에서도 추적 대상을 선택할 수 있습니다.</p></div>
+                    <div class="panel observation-trend-panel"><h3 id="trend-heading">전체 마을 평균</h3><p class="section-description">치안 · 물자 · 번영 (0–100), 최근 180개 시뮬레이션 시점</p><canvas id="world-observation-trend" width="500" height="270" role="img" aria-label="마을 치안, 물자, 번영의 시간별 변화"></canvas><p class="trend-legend"><span>치안</span><span>물자</span><span>번영</span></p><p id="observation-effect">연결 후 마을 환경이 주민 행동에 미치는 영향을 표시합니다.</p><p id="observation-pause" role="status"></p></div>
+                </div>
+                <div class="panel causal-panel"><h3>마을이 달라진 과정</h3><p class="section-description">수치의 전후 변화와 최근 관련 사건을 함께 봅니다. 관련 사건 하나가 변화의 유일한 원인이라는 뜻은 아닙니다.</p><div id="world-causal-feed" class="causal-feed">관측 중 마을 상황이 바뀌면 여기에 표시됩니다.</div></div>
             </section>
 
             <section aria-labelledby="villages-heading" class="villages-section">
@@ -86,7 +98,7 @@
             </section>
         </main>
 
-        <footer class="page-footer"><span><span class="small-dot purple"></span> 관측 전용 · 브라우저를 보는 동안에도 월드는 진행됩니다</span><span><span id="server-address">LOCAL / 연결 대기</span> <span class="footer-divider">·</span> JSON schema v1</span></footer>
+        <footer class="page-footer"><span><span class="small-dot purple"></span> 관측 전용 · 연결 중 기록만 수집 · 게임 메뉴에서는 월드 일시정지</span><span><span id="server-address">LOCAL / 연결 대기</span> <span class="footer-divider">·</span> JSON schema v1</span></footer>
     </div>
 </body>
 </html>

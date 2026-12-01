@@ -42,6 +42,10 @@ namespace Ashen
             FIELD(ambition);
             FIELD(activity);
             FIELD(raidWeight);
+            FIELD(socialTarget);
+            FIELD(socialSeconds);
+            FIELD(socialCheckSeconds);
+            FIELD(sharedKnowledge);
             FIELD(health);
             FIELD(maximumHealth);
             FIELD(coins);

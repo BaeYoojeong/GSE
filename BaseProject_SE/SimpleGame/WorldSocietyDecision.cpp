@@ -205,8 +205,8 @@ namespace Ashen
             {
                 continue;
             }
-            const int sellPrice = merchant ? 3 : 2;
-            const int buyPrice = merchant ? 2 : 3;
+            const int sellPrice = SupplyPrice(location.chunk, merchant ? 3 : 2);
+            const int buyPrice = SupplyPrice(location.chunk, merchant ? 2 : 3);
             const bool canSell = npc.goods > (merchant ? 0 : 1) && other.goods < (merchant ? 2 : 16) &&
                                  other.coins >= sellPrice && npc.coins <= CoinLimit - sellPrice;
             const bool canBuy = npc.goods < (merchant ? 16 : 2) && other.goods > (merchant ? 2 : 0) &&
@@ -248,6 +248,17 @@ namespace Ashen
         score[2] += npc.raidWeight * 95 - 35 + poverty * 12 - injury * 30;
         score[3] += (std::min)(24.0f, static_cast<float>(npc.goods) * 3) + poverty * 8;
         score[4] += npc.goods > 0 ? 10 : 0;
+        const int town = TownWorld::Index(npc.village);
+        if (town >= 0 && dynamicsReady)
+        {
+            const auto& local = townDynamics[town];
+            const float shortagePressure = 1 - local.supply;
+            const float danger = 1 - local.safety;
+            score[1] += shortagePressure * 20;
+            score[2] += danger * (npc.raidWeight >= .5f ? 16 : -24);
+            score[3] += local.safety * 8 - danger * 10;
+            score[0] += danger * injury * 18;
+        }
 
         if (npc.ambition == Ambition::Vitality)
         {
@@ -268,7 +279,8 @@ namespace Ashen
         }
 
         bool buying = false;
-        const bool canTrade = CanBuyClothes(npc) || FindTradePartner(npc, buying, false) != nullptr;
+        const bool canTrade = CanBuyClothes(npc) || FindTradePartner(npc, buying, false) != nullptr ||
+                              TradeWithStall(npc, false);
         HuntingGround* quarry = FindQuarry(npc, false);
         if (!quarry || npc.goods >= 98)
         {

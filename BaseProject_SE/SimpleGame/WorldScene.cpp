@@ -324,8 +324,23 @@ namespace
                  L"현재 페이지 " + std::to_wstring(censusPage % game.society.PageCount() + 1) + L"/" +
                      std::to_wstring(game.society.PageCount()) + L" · [ / ] 이전·다음",
                  16);
-            Text(76, 532, L"창을 열어 둔 동안 주민 행동과 전투가 일시정지됩니다.", 16);
-            Text(76, 570, L"V / Esc 닫기 · 주민은 즉시 부활합니다 · 부활 직후 3초 보호", 16, Gold);
+            const auto location = game.PlayerLocation();
+            const int town = Ashen::TownWorld::At(location.chunk);
+            if (town >= 0)
+            {
+                const auto state = game.society.ObserveTown(Ashen::TownWorld::Towns()[town].center);
+                Text(76, 532,
+                     std::wstring(Ashen::TownWorld::Towns()[town].name) + L" · " +
+                         Ashen::WorldSociety::ConditionName(state.condition) + L" · 치안 " +
+                         std::to_wstring(static_cast<int>(state.safety * 100)) + L" / 물자 " +
+                         std::to_wstring(static_cast<int>(state.supply * 100)),
+                     16);
+            }
+            else
+            {
+                Text(76, 532, L"마을 밖도 주민 활동과 연결된 연속 월드입니다.", 16);
+            }
+            Text(76, 570, L"V 닫으면 시뮬레이션 재개 · 실시간 관측: http://127.0.0.1:8765", 16, Gold);
         }
 
         if (objectives && !game.Dead())

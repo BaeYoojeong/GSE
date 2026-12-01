@@ -197,29 +197,20 @@ namespace Ashen
             const auto& definition = TownWorld::Towns()[town];
             TownNews report;
             report.authored = simulationSeconds;
-            report.trade = definition.trade;
-            report.learning = definition.learning;
-            double money = 0, raiding = 0;
-            for (const auto& pair : citizens)
-            {
-                const auto& npc = pair.second;
-                if (!(npc.village == definition.center))
-                {
-                    continue;
-                }
-                ++report.population;
-                money += npc.coins;
-                raiding += npc.raidWeight;
-            }
+            const auto local = ObserveTown(definition.center);
+            report.population = local.residents;
             const auto incidents = RecentIncidents(definition.center);
             report.murders = incidents.murders;
             report.raids = incidents.raids;
-            const float count = static_cast<float>((std::max)(1u, report.population));
-            report.wealth = static_cast<float>((std::min)(1.0, money / (count * 140)));
-            report.safety = (std::clamp)(definition.law - static_cast<float>(raiding / count) * .2f -
-                                             static_cast<float>(incidents.murders) * .04f -
-                                             static_cast<float>(incidents.raids) * .005f,
-                                         0.0f, 1.0f);
+            report.wealth = local.prosperity;
+            report.safety = local.safety;
+            report.trade = (std::clamp)(definition.trade * .6f + local.supply * .2f +
+                                            (std::min)(.2f, static_cast<float>(incidents.trades) * .01f),
+                                        0.f, 1.f);
+            report.learning =
+                (std::clamp)(definition.learning * .7f +
+                                 (std::min)(.3f, static_cast<float>(incidents.mentoring) * .02f),
+                             0.f, 1.f);
             knowledge[town][town] = report;
         }
         for (unsigned town = 0; town < TownWorld::Count; ++town)
