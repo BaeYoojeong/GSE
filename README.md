@@ -4,11 +4,11 @@
 
 별빛 마법봉을 든 마법소녀가 열두 마을을 여행하며 성장하는 **2.5D 오픈월드 RPG 프로토타입**입니다. 보랏빛 지붕과 꽃나무가 있는 판타지 세계에서 지도를 밝히고, 장비를 모으고, 서로 다른 패턴의 지역 보스에 도전합니다.
 
-![마법소녀 겜도카 겜기카 타이틀 아트](https://raw.githubusercontent.com/BaeYoojeong/GSE/dev/BaseProject_SE/SimpleGame/Assets/UI/TitlePixel.png)
+![마법소녀 겜도카 겜기카 타이틀 아트](https://raw.githubusercontent.com/BaeYoojeong/GSE/release/BaseProject_SE/SimpleGame/Assets/UI/TitlePixel.png)
 
 *게임에서 사용하는 픽셀 타이틀 아트입니다.*
 
-> **최신 게임 코드와 자산은 [dev 브랜치](https://github.com/BaeYoojeong/GSE/tree/dev)에 있습니다.** 아래 기능·조작·빌드 안내도 `dev`를 기준으로 합니다.
+> **평가·제출용 브랜치는 [release](https://github.com/BaeYoojeong/GSE/tree/release)입니다.** 이 README의 기능·조작·빌드 안내는 `release`를 기준으로 합니다. 후속 개발은 [dev 브랜치](https://github.com/BaeYoojeong/GSE/tree/dev)에서 진행합니다.
 
 ## 어떤 게임인가요?
 
@@ -106,7 +106,7 @@
 ### Visual Studio에서 실행
 
 ```powershell
-git clone --branch dev https://github.com/BaeYoojeong/GSE.git
+git clone --branch release https://github.com/BaeYoojeong/GSE.git
 cd GSE
 ```
 
@@ -164,19 +164,19 @@ GSE/
 
 | 내용 | 문서 |
 |---|---|
-| 열두 마을·탐험 안개·포탈 | [탐험 월드](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/ATLAS_WORLD_KR.md) |
-| 지도 표시·렌더링 선명도 | [지도와 해상도](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/MAP_DISPLAY_CLARITY_KR.md) |
-| 스태미나·지역 몬스터·포션 | [필드 전투](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/FIELD_COMBAT_KR.md) |
-| 보스별 전장·보상 | [지역 보스](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/TOWN_BOSSES_KR.md) |
-| 돌진·급강하·잠복 등 전투 패턴 | [보스 패턴](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/BOSS_COMBAT_VARIETY_KR.md) |
-| 장비·외형·마법봉 섹션 | [상점과 옷장](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md) |
-| UI를 열었을 때의 정지 | [메뉴 일시정지](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/MENU_PAUSE_KR.md) |
-| 일반 부활·현재 이름표 정책 | [부활과 이름표](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/RESPAWN_AND_MERCHANT_LABELS_KR.md) |
-| 배경음·보스 음악·효과음 | [오디오 시스템](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/AUDIO_SYSTEM_KR.md) |
-| Blender 모델 연결 | [자산 통합](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/GEMDOKA_BLENDER_INTEGRATION_KR.md) · [편집 원본](https://github.com/BaeYoojeong/GSE/blob/dev/Art/Blender/README_KO.md) |
-| 프레임 로그·캐시·작업자 | [성능 구조](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/FRAME_OPTIMIZATION_20261127_KR.txt) |
-| HTML·JSON 상태 모니터 | [모니터링](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/MONITORING_KR.md) |
-| 다른 PC에서의 라이브러리 구성 | [GLFW 의존성](https://github.com/BaeYoojeong/GSE/blob/dev/BaseProject_SE/SimpleGame/Dependencies/GLFW/README_KR.md) |
+| 열두 마을·탐험 안개·포탈 | [탐험 월드](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/ATLAS_WORLD_KR.md) |
+| 지도 표시·렌더링 선명도 | [지도와 해상도](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/MAP_DISPLAY_CLARITY_KR.md) |
+| 스태미나·지역 몬스터·포션 | [필드 전투](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/FIELD_COMBAT_KR.md) |
+| 보스별 전장·보상 | [지역 보스](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/TOWN_BOSSES_KR.md) |
+| 돌진·급강하·잠복 등 전투 패턴 | [보스 패턴](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/BOSS_COMBAT_VARIETY_KR.md) |
+| 장비·외형·마법봉 섹션 | [상점과 옷장](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/ITEM_SECTIONS_AND_DEBUG_GOLD_KR.md) |
+| UI를 열었을 때의 정지 | [메뉴 일시정지](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/MENU_PAUSE_KR.md) |
+| 일반 부활·현재 이름표 정책 | [부활과 이름표](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/RESPAWN_AND_MERCHANT_LABELS_KR.md) |
+| 배경음·보스 음악·효과음 | [오디오 시스템](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/AUDIO_SYSTEM_KR.md) |
+| Blender 모델 연결 | [자산 통합](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/GEMDOKA_BLENDER_INTEGRATION_KR.md) · [편집 원본](https://github.com/BaeYoojeong/GSE/blob/release/Art/Blender/README_KO.md) |
+| 프레임 로그·캐시·작업자 | [성능 구조](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/FRAME_OPTIMIZATION_20261127_KR.txt) |
+| HTML·JSON 상태 모니터 | [모니터링](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/MONITORING_KR.md) |
+| 다른 PC에서의 라이브러리 구성 | [GLFW 의존성](https://github.com/BaeYoojeong/GSE/blob/release/BaseProject_SE/SimpleGame/Dependencies/GLFW/README_KR.md) |
 
 현재 개발 중인 프로토타입입니다. 기능 설명은 소스 구현을 기준으로 하며, 실제 화면·음향·난이도·프레임 성능은 실행 환경에서 확인합니다. 세부 문서의 작성 시점이 다르므로 변경일이 최신인 후속 문서를 우선합니다.
 
