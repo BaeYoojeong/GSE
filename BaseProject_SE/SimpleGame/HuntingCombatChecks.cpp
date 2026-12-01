@@ -6,6 +6,8 @@
 #include "RegionalMonsterGeometry.h"
 #include "WorldActors.h"
 #include <cmath>
+#include <iomanip>
+#include <sstream>
 
 namespace Ashen
 {
@@ -83,6 +85,8 @@ namespace Ashen
         arena.society.Hunt(arena, npc, .1f);
         require(quarry.health == 60 && npc.position.x == 350 && npc.attackVisualSeconds > 0,
                 "hunters_shoot_in_range_before_reaching_the_exact_travel_goal");
+        require(npc.health == hunter.health,
+                "melee_quarry_cannot_retaliate_against_a_hunter_outside_its_attack_range");
         npc.attackTimer = 0;
         arena.society.Hunt(arena, npc, .1f);
         npc.attackTimer = 0;
@@ -149,6 +153,44 @@ namespace Ashen
         shortShot.Update(.1f);
         require(!shortShot.IsActive() && shortShot.position.x <= 15.001f,
                 "hostile_projectiles_expire_at_their_actual_travel_range");
+        quarry.health = HuntingGround::MaximumHealth;
+        quarry.attackTimer = 0;
+        npc.position = {470, 600};
+        npc.quarrySlot = 2;
+        npc.attackTimer = 1;
+        const float closeHealth = npc.health;
+        arena.society.Hunt(arena, npc, .1f);
+        require(npc.health < closeHealth && quarry.attackTimer > 0,
+                "melee_quarry_still_retaliates_when_the_hunter_is_inside_its_attack_range");
         arena.society.nearbyEnemies.clear();
+
+        WorldSociety clockFixture;
+        clockFixture.Initialize({});
+        unsigned variant = 0;
+        for (auto& entry : clockFixture.hunting)
+        {
+            const auto& profile = Monsters::Get(variant++ % Monsters::Count);
+            entry.second.attackTimer = profile.windup + profile.cooldown;
+        }
+        std::ostringstream encodedClocks;
+        encodedClocks << std::setprecision(9);
+        clockFixture.Write(encodedClocks);
+        WorldSociety restoredClocks;
+        std::istringstream clockInput(encodedClocks.str());
+        require(restoredClocks.Read(clockInput, 1),
+                "society_saves_accept_the_full_windup_and_cooldown_of_every_monster_profile");
+        for (const auto& entry : clockFixture.hunting)
+        {
+            const auto* restored = restoredClocks.Quarry(entry.first.first, entry.first.second);
+            require(restored && std::fabs(restored->attackTimer - entry.second.attackTimer) < .0001f,
+                    "monster_attack_clocks_survive_society_save_roundtrip_without_clamping");
+        }
+        clockFixture.hunting.begin()->second.attackTimer = 60;
+        std::ostringstream invalidClocks;
+        clockFixture.Write(invalidClocks);
+        WorldSociety rejectedClocks;
+        std::istringstream invalidClockInput(invalidClocks.str());
+        require(!rejectedClocks.Read(invalidClockInput, 1),
+                "society_saves_still_reject_out_of_bounds_monster_attack_clocks");
     }
 } // namespace Ashen

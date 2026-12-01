@@ -124,6 +124,8 @@ namespace Ashen
         InventoryInterface::Close(game);
         CitizenRecord citizen;
         citizen.id = 1;
+        // FixedVendorBase is town slot zero; the sanctuary at (0, 0) is now town slot four.
+        citizen.village = TownWorld::Towns()[0].center;
         citizen.position = WorldSociety::MarketPosition(0);
         citizen.coins = 30;
         game.society.citizens.emplace(citizen.id, citizen);

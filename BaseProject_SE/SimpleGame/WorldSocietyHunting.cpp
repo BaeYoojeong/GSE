@@ -168,7 +168,8 @@ namespace Ashen
         const bool visibleRanged = loaded &&
                                    game.chunks.count(Locate(ground->village, ground->position).chunk) &&
                                    profile.type != Monsters::Type::Melee;
-        if (ground->health > 0 && ground->attackTimer <= 0 && npc.reviveProtection <= 0 && !visibleRanged)
+        if (ground->health > 0 && ground->attackTimer <= 0 && npc.reviveProtection <= 0 && !visibleRanged &&
+            distance <= profile.range)
         {
             // Offscreen ranged combat is coarse; loaded ranged monsters use actual dodgeable projectiles.
             const bool ranged = profile.type != Monsters::Type::Melee;

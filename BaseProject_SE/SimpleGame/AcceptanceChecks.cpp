@@ -149,7 +149,9 @@ namespace Ashen
                             reloadedBoss.CurrentStage() == legacyBoss.CurrentStage(),
                         "rebalanced_boss_save_roundtrip");
                 game.growth = savedGrowth;
-                require(game.Initialize() && game.StorageHealthy(), "new_isolated_profile");
+                constexpr std::uint64_t testSeed = 20261201;
+                report["seed"] = testSeed;
+                require(game.Initialize(testSeed) && game.StorageHealthy(), "new_isolated_profile");
                 require(game.society.citizens.size() == TownWorld::InitialPopulation,
                         "twelve_towns_360_residents");
                 std::array<unsigned, TownWorld::Count> populations = {};

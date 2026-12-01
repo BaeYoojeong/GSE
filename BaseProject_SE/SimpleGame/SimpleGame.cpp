@@ -25,6 +25,7 @@ This program is free software under the What The Hell License.
 #include "PostProcessing.h"
 #include "DarkAgeRenderer.h"
 #include "GameAudio.h"
+#include "PresentationSmoke.h"
 
 namespace
 {
@@ -359,10 +360,20 @@ namespace
         check(!WorldScene::InspectInput().sprint && State(window).iconified, "iconify_callback_clears_input");
         Iconify(window, GLFW_FALSE);
         const auto prior = State(window).resizeEvents;
-        glfwSetWindowSize(window, 1280, 720);
-        glfwPollEvents();
+        int originalWidth = 0, originalHeight = 0;
+        glfwGetWindowSize(window, &originalWidth, &originalHeight);
+        const int requestedWidth = originalWidth == 1100 ? 1280 : 1100;
+        const int requestedHeight = originalHeight == 680 ? 720 : 680;
+        glfwSetWindowSize(window, requestedWidth, requestedHeight);
+        for (unsigned attempt = 0; attempt < 100 && State(window).resizeEvents == prior; ++attempt)
+        {
+            glfwWaitEventsTimeout(.005);
+        }
         int width = 0, height = 0;
         glfwGetFramebufferSize(window, &width, &height);
+        report["resize"] = {{"original", {originalWidth, originalHeight}},
+                            {"requested", {requestedWidth, requestedHeight}},
+                            {"framebuffer", {width, height}}};
         check(width > 0 && height > 0 && State(window).width == width && State(window).height == height &&
                   State(window).resizeEvents > prior,
               "framebuffer_resize_callback");
@@ -500,7 +511,7 @@ namespace
         state.iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
         glfwGetFramebufferSize(window, &state.width, &state.height);
         lifetime.scene = true;
-        if (!WorldScene::Initialize(benchmark.enabled, benchmark.stress))
+        if (!WorldScene::Initialize(benchmark.enabled && !benchmark.presentation, benchmark.stress))
         {
             std::cerr << "Could not initialize the world renderer.\n";
             return 1;
@@ -512,6 +523,10 @@ namespace
                                                     "; vsync=" + std::to_string(vsync));
         if (benchmark.enabled)
         {
+            if (benchmark.presentation)
+            {
+                return PresentationSmoke::Run(window, benchmark.output);
+            }
             if (benchmark.smoke)
             {
                 return Smoke(window, benchmark.output);
