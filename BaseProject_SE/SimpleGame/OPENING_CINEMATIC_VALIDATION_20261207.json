@@ -1,0 +1,315 @@
+{
+  "schema": "gemdoka_opening_validation_1",
+  "date": "2026-12-07",
+  "timezone": "Asia/Seoul",
+  "base_dev": "710aea6314ea13021453fe6cbd9835d82f122237",
+  "video": {
+    "duration_seconds": 22,
+    "fps": 24,
+    "frames": 528,
+    "width": 960,
+    "height": 540,
+    "audio": "original game title score",
+    "source": "Art/Blender/Opening_Cinematic/create_opening.py",
+    "bytes": 4186133,
+    "sha256": "aa4034b1870af330963ba18b46da2e4374d3b21158497bc5dc06cf24bc5f6486",
+    "video_track": "H.264",
+    "standalone_audio": "AAC original game score"
+  },
+  "native_acceptance": {
+    "x64": {
+      "passed": true,
+      "checks": 8358
+    },
+    "x86": {
+      "passed": true,
+      "checks": 8358
+    }
+  },
+  "opening_contract_checks": [
+    {
+      "name": "opening_ignores_invalid_frame_time",
+      "passed": true
+    },
+    {
+      "name": "opening_caps_resume_time_instead_of_skipping_the_movie",
+      "passed": true
+    },
+    {
+      "name": "opening_finishes_naturally_after_its_finite_timeline",
+      "passed": true
+    },
+    {
+      "name": "opening_supports_keyboard_skip",
+      "passed": true
+    },
+    {
+      "name": "opening_consumes_skip_key_repeats_and_release_before_title_input",
+      "passed": true
+    },
+    {
+      "name": "opening_supports_keyboard_skip",
+      "passed": true
+    },
+    {
+      "name": "opening_consumes_skip_key_repeats_and_release_before_title_input",
+      "passed": true
+    },
+    {
+      "name": "opening_supports_keyboard_skip",
+      "passed": true
+    },
+    {
+      "name": "opening_consumes_skip_key_repeats_and_release_before_title_input",
+      "passed": true
+    },
+    {
+      "name": "opening_skip_requires_release_inside_the_button",
+      "passed": true
+    },
+    {
+      "name": "losing_focus_cancels_the_pending_opening_skip_click",
+      "passed": true
+    },
+    {
+      "name": "letterbox_or_invalid_pointer_positions_cannot_skip_the_opening",
+      "passed": true
+    },
+    {
+      "name": "opening_skip_button_finishes_on_a_complete_valid_click",
+      "passed": true
+    },
+    {
+      "name": "opening_can_locate_its_deployed_assets",
+      "passed": true
+    },
+    {
+      "name": "the_real_opening_movie_is_deployed_and_has_a_bounded_asset_size",
+      "passed": true
+    },
+    {
+      "name": "media_foundation_decodes_the_real_opening_movie",
+      "passed": true
+    },
+    {
+      "name": "opening_movie_has_the_authored_dimensions_and_duration",
+      "passed": true
+    },
+    {
+      "name": "video_frames_use_a_bounded_rgba_buffer",
+      "passed": true
+    },
+    {
+      "name": "asynchronous_video_decode_tracks_requested_playback_time",
+      "passed": true
+    },
+    {
+      "name": "the_complete_movie_decodes_to_eof_without_an_unbounded_queue_or_codec_failure",
+      "passed": true
+    },
+    {
+      "name": "missing_video_reports_failure_without_requiring_a_window_or_hanging",
+      "passed": true
+    }
+  ],
+  "graphics_input": {
+    "passed": true,
+    "checks": 34
+  },
+  "actual_ui_audio": {
+    "audio_cues_started": 7,
+    "checks": [
+      {
+        "name": "fresh_presentation_profile_starts_without_a_save",
+        "passed": true
+      },
+      {
+        "name": "normal_startup_enters_the_opening_before_the_title",
+        "passed": true
+      },
+      {
+        "name": "the_opening_uploads_actual_decoded_movie_frames",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "the_opening_does_not_initialize_or_advance_a_player_world",
+        "passed": true
+      },
+      {
+        "name": "skipping_and_holding_space_cannot_also_start_a_new_game",
+        "passed": true
+      },
+      {
+        "name": "opening_can_be_replayed_in_the_isolated_ui_check",
+        "passed": true
+      },
+      {
+        "name": "the_visible_skip_button_reaches_the_title_without_clicking_its_menu",
+        "passed": true
+      },
+      {
+        "name": "natural_completion_fixture_starts_the_real_movie",
+        "passed": true
+      },
+      {
+        "name": "the_complete_movie_returns_to_title_without_starting_or_advancing_the_world",
+        "passed": true
+      },
+      {
+        "name": "the_real_opening_never_uses_a_missing_movie_or_decoder_fallback",
+        "passed": true
+      },
+      {
+        "name": "title_does_not_advance_world_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "audio_device_initializes_during_real_title_startup",
+        "passed": true
+      },
+      {
+        "name": "title_music_starts_on_the_audio_device",
+        "passed": true
+      },
+      {
+        "name": "new_game_from_title_creates_a_profile_and_starts_the_world",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "inventory_opens_from_the_real_world_adapter",
+        "passed": true
+      },
+      {
+        "name": "open_inventory_freezes_world_time",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "closing_inventory_resumes_the_world",
+        "passed": true
+      },
+      {
+        "name": "character_status_and_wardrobe_open",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "world_map_opens_and_pauses_the_simulation",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "global_audio_mute_is_wired_to_f11",
+        "passed": true
+      },
+      {
+        "name": "unmuting_restores_the_previous_audio_settings",
+        "passed": true
+      },
+      {
+        "name": "independent_music_and_effect_volume_keys_restore_exactly",
+        "passed": true
+      },
+      {
+        "name": "entering_the_starting_town_switches_background_music",
+        "passed": true
+      },
+      {
+        "name": "confirmation_and_menu_cues_are_submitted_to_real_source_voices",
+        "passed": true
+      },
+      {
+        "name": "presentation_audio_has_no_asset_voice_or_device_errors",
+        "passed": true
+      },
+      {
+        "name": "returning_from_the_world_does_not_replay_the_opening",
+        "passed": true
+      },
+      {
+        "name": "escape_saves_and_returns_to_a_stationary_title",
+        "passed": true
+      },
+      {
+        "name": "presentation_frame_readback_has_no_graphics_error",
+        "passed": true
+      },
+      {
+        "name": "continue_reloads_the_saved_world_and_resumes_play",
+        "passed": true
+      },
+      {
+        "name": "title_exit_requests_a_clean_shutdown",
+        "passed": true
+      }
+    ],
+    "images": [
+      "00-opening.ppm",
+      "01-title.ppm",
+      "02-world.ppm",
+      "03-inventory.ppm",
+      "04-character.ppm",
+      "05-map.ppm",
+      "06-continue-title.ppm"
+    ],
+    "isolated_profile": true,
+    "opening_natural_elapsed": 22.0,
+    "opening_uploaded_frames": 528,
+    "passed": true,
+    "schema": "gemdoka_presentation_smoke_1"
+  },
+  "builds": [
+    {
+      "platform": "x64",
+      "configuration": "Release",
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "platform": "x86",
+      "configuration": "Release",
+      "warnings": 0,
+      "errors": 0
+    }
+  ],
+  "scope": "Actual native Media Foundation decode and OpenGL render with isolated profiles; in-process key and pointer adapters, not desktop input injection.",
+  "deployed_assets": {
+    "Opening.json": "b0b5e704d5d6443172c5be979f9694d5b14d61fdf45b3844f7345bf933332627",
+    "Opening.ko.srt": "0bd5549301662f60046644cf5be51e2c7f311d43bf1005210fb7dedd8f14cad8",
+    "Opening.mp4": "aa4034b1870af330963ba18b46da2e4374d3b21158497bc5dc06cf24bc5f6486",
+    "OpeningPoster.png": "cd4972a1e260d96305a8dac8f9e1fe729a761b69dcef6c8e239a22086b166233"
+  },
+  "source_sha256_lf": {
+    "CinematicMovie.cpp": "34559b22f4fcdfe848e20f700d66eab77cac7027f4683758260686fad656373a",
+    "CinematicMovie.h": "ae1f09d17f8dde7bb56ee200c22ceee805849b18e0b3923d7d3dcef25ddce72c",
+    "OpeningTimeline.h": "8791815b9bfe2db65e9eb6046c7ca18ce5bf03b034ee391f25908c2fe2b4f853",
+    "OpeningCinematic.cpp": "59410c2f9631f8cd5f1682e3f74ffc304529455eeb3bfd3669bc6667d049604f",
+    "OpeningCinematic.h": "b65958858349b80774d70930a0aedf2d7fa57083c8f499cddde659575d8c7816",
+    "OpeningChecks.cpp": "2004f06a72ce1dbe9e91e981019c594bee46e93e0951a16a1a712dd717d7b6e2",
+    "WorldScene.cpp": "fa9a15963728ebae42ad3907d1bd28f86c1268f322e7e8e8841c7046ac81ed17",
+    "TitleScreen.cpp": "120e90182dcac5ea4cf2f7a88adba624ea06ad230807941778f8a41e54449f95",
+    "DarkAgeRenderer.cpp": "eb63614a06e8fe125af961e9d985ab203721948a506e0d12cfeb5a5b265e52ec",
+    "PresentationSmoke.cpp": "b188d49350c481ea0ba7da00f4418bd1c788557d6421542260233c0375761b25"
+  }
+}

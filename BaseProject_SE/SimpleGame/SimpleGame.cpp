@@ -440,7 +440,8 @@ namespace
     int Run(int argc, char** argv)
     {
         if (argc == 3 &&
-            (std::string(argv[1]) == "--self-test" || std::string(argv[1]) == "--wardrobe-self-test"))
+            (std::string(argv[1]) == "--self-test" || std::string(argv[1]) == "--wardrobe-self-test" ||
+             std::string(argv[1]) == "--opening-self-test"))
         {
             int count = 0;
             auto wide = CommandLineToArgvW(GetCommandLineW(), &count);
@@ -454,7 +455,8 @@ namespace
             }
             const std::filesystem::path directory(wide[2]);
             LocalFree(wide);
-            return Ashen::AcceptanceChecks::Run(directory, std::string(argv[1]) == "--wardrobe-self-test");
+            return Ashen::AcceptanceChecks::Run(directory, std::string(argv[1]) == "--wardrobe-self-test",
+                                                std::string(argv[1]) == "--opening-self-test");
         }
         const auto benchmark = FrameworkBenchmark::Parse(argc, argv);
         WindowState state;
