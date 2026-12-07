@@ -17,7 +17,7 @@ namespace TitleScreen
     void Open(bool savedGame);
     void Shutdown();
     void Update(float seconds);
-    void Render();
+    void Render(float revealOpacity = 0);
     void Arrow(WorldScene::SpecialKey key, bool down);
     void Key(unsigned char key, bool down);
     void PointerMove(float x, float y, bool valid);

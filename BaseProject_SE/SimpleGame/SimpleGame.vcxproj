@@ -712,5 +712,17 @@
       <Outputs>$(OutDir)Monitor\%(Filename)%(Extension)</Outputs>
     </CustomBuild>
     <ClInclude Include="PresentationSmoke.h" />
+    <ClCompile Include="CinematicMovie.cpp" />
+    <ClCompile Include="OpeningCinematic.cpp" />
+    <ClCompile Include="OpeningChecks.cpp" />
+    <ClInclude Include="CinematicMovie.h" />
+    <ClInclude Include="OpeningCinematic.h" />
+    <ClInclude Include="OpeningTimeline.h" />
+    <None Include="Assets\Cinematics\**\*" />
+    <OpeningAsset Include="Assets\Cinematics\**\*" />
   </ItemGroup>
+  <Target Name="CopyOpeningCinematic" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Assets\Cinematics" />
+    <Copy SourceFiles="@(OpeningAsset)" DestinationFiles="@(OpeningAsset-&gt;'$(OutDir)Assets\Cinematics\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

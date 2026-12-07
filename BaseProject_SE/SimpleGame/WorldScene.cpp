@@ -9,6 +9,7 @@
 #include "WorldLayout.h"
 #include "TownBossActors.h"
 #include "TitleScreen.h"
+#include "OpeningCinematic.h"
 #include "MagicalTheme.h"
 #include "GameAudio.h"
 #include <algorithm>
@@ -395,11 +396,13 @@ bool WorldScene::Initialize(bool benchmark, bool stress)
     GameAudio::Initialize();
     audioWorld = false;
     TitleScreen::Open(Ashen::Game::HasSavedGame());
+    OpeningCinematic::Start();
     return true;
 }
 
 void WorldScene::Shutdown()
 {
+    OpeningCinematic::Shutdown();
     GameAudio::Shutdown();
     InventoryInterface::Close(game);
     WorldMap::Shutdown();
@@ -417,9 +420,14 @@ void WorldScene::Render()
         return;
     }
 
+    if (OpeningCinematic::Active())
+    {
+        OpeningCinematic::Render();
+        return;
+    }
     if (titleActive)
     {
-        TitleScreen::Render();
+        TitleScreen::Render(OpeningCinematic::RevealOpacity());
         return;
     }
     AshenRenderer::World(game);
@@ -436,6 +444,15 @@ void WorldScene::Render()
 void WorldScene::Update(float seconds)
 {
     AudioSync audio;
+    if (ready)
+    {
+        const bool opening = OpeningCinematic::Active();
+        OpeningCinematic::Update(seconds);
+        if (opening)
+        {
+            return;
+        }
+    }
     if (ready && titleActive)
     {
         TitleScreen::Update(seconds);
@@ -502,6 +519,7 @@ void WorldScene::Resize(int width, int height)
 
 void WorldScene::ClearInput()
 {
+    OpeningCinematic::ClearInput();
     TitleScreen::ClearInput();
     InventoryInterface::CancelPointer();
     WorldMap::CancelDrag();
@@ -521,7 +539,10 @@ void WorldScene::Arrow(SpecialKey key, bool down)
     }
     if (ready && titleActive)
     {
-        TitleScreen::Arrow(key, down);
+        if (!OpeningCinematic::Active())
+        {
+            TitleScreen::Arrow(key, down);
+        }
         return;
     }
 
@@ -612,7 +633,10 @@ void WorldScene::Key(unsigned char key, bool down)
     }
     if (ready && titleActive)
     {
-        TitleScreen::Key(key, down);
+        if (!OpeningCinematic::Key(key, down))
+        {
+            TitleScreen::Key(key, down);
+        }
         return;
     }
 
@@ -829,7 +853,10 @@ void WorldScene::PointerButton(float x, float y, bool down, bool valid)
     PauseSync sync;
     if (ready && titleActive)
     {
-        TitleScreen::PointerButton(x, y, down, valid);
+        if (!OpeningCinematic::PointerButton(x, y, down, valid))
+        {
+            TitleScreen::PointerButton(x, y, down, valid);
+        }
         return;
     }
     if (ready && InventoryInterface::IsOpen())
@@ -867,7 +894,14 @@ void WorldScene::PointerMove(float x, float y, bool valid)
 {
     if (ready && titleActive)
     {
-        TitleScreen::PointerMove(x, y, valid);
+        if (OpeningCinematic::Active())
+        {
+            OpeningCinematic::PointerMove(x, y, valid);
+        }
+        else
+        {
+            TitleScreen::PointerMove(x, y, valid);
+        }
         return;
     }
     if (ready && InventoryInterface::IsOpen())

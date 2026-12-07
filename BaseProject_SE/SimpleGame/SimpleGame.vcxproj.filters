@@ -597,5 +597,11 @@
     <ClCompile Include="SocietyDynamicsChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
     <CustomBuild Include="Monitor\observatory.js"><Filter>리소스 파일</Filter></CustomBuild>
     <ClInclude Include="PresentationSmoke.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClCompile Include="CinematicMovie.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="OpeningCinematic.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="OpeningChecks.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClInclude Include="CinematicMovie.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="OpeningCinematic.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="OpeningTimeline.h"><Filter>헤더 파일</Filter></ClInclude>
   </ItemGroup>
 </Project>

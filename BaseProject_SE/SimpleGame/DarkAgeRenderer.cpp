@@ -2217,6 +2217,23 @@ unsigned AshenRenderer::CreateImage(int width, int height, const std::vector<uns
     return image;
 }
 
+bool AshenRenderer::UpdateImage(unsigned texture, int width, int height,
+                                const std::vector<unsigned char>& rgba)
+{
+    if (!texture || width <= 0 || height <= 0 || width > 2048 || height > 2048 ||
+        rgba.size() != static_cast<std::size_t>(width) * height * 4)
+    {
+        return false;
+    }
+    RenderBatch::Flush("image_update");
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+    RenderProfiler::Uploaded(rgba.size());
+    return true;
+}
+
 void AshenRenderer::DeleteImage(unsigned texture)
 {
     if (texture)

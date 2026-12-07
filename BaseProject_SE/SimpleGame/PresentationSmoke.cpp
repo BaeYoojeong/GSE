@@ -1,4 +1,5 @@
 #include "PresentationSmoke.h"
+#include "OpeningCinematic.h"
 #include "Dependencies/glew.h"
 #define GLFW_INCLUDE_NONE
 #include "Dependencies/GLFW/upstream/include/GLFW/glfw3.h"
@@ -103,6 +104,39 @@ namespace PresentationSmoke
         {
             require(!Ashen::Game::HasSavedGame(), "fresh_presentation_profile_starts_without_a_save");
             const auto titleTime = WorldScene::SimulationTime();
+            require(OpeningCinematic::Active(), "normal_startup_enters_the_opening_before_the_title");
+            pump(45);
+            require(OpeningCinematic::Inspect().videoReady && OpeningCinematic::Inspect().uploadedFrames > 0,
+                    "the_opening_uploads_actual_decoded_movie_frames");
+            image("00-opening.ppm");
+            require(WorldScene::SimulationTime() == titleTime && !Ashen::Game::HasSavedGame(),
+                    "the_opening_does_not_initialize_or_advance_a_player_world");
+            WorldScene::Key(' ', true);
+            WorldScene::Key(' ', true);
+            pump(3);
+            require(!OpeningCinematic::Active() && !Ashen::Game::HasSavedGame(),
+                    "skipping_and_holding_space_cannot_also_start_a_new_game");
+            WorldScene::Key(' ', false);
+            require(OpeningCinematic::Start(), "opening_can_be_replayed_in_the_isolated_ui_check");
+            WorldScene::PointerMove(900, 40, true);
+            WorldScene::PointerButton(900, 40, true, true);
+            WorldScene::PointerButton(900, 40, false, true);
+            pump(3);
+            require(!OpeningCinematic::Active() && !Ashen::Game::HasSavedGame(),
+                    "the_visible_skip_button_reaches_the_title_without_clicking_its_menu");
+            require(OpeningCinematic::Start(), "natural_completion_fixture_starts_the_real_movie");
+            for (unsigned wait = 0; wait < 1600 && OpeningCinematic::Active(); ++wait)
+            {
+                pump(1);
+            }
+            report["opening_natural_elapsed"] = OpeningCinematic::Inspect().elapsed;
+            report["opening_uploaded_frames"] = OpeningCinematic::Inspect().uploadedFrames;
+            require(!OpeningCinematic::Active() && OpeningCinematic::Inspect().uploadedFrames > 100 &&
+                        OpeningCinematic::Inspect().elapsed == 22 &&
+                        event("opening_finished", "natural_end_to_title") &&
+                        WorldScene::SimulationTime() == titleTime && !Ashen::Game::HasSavedGame(),
+                    "the_complete_movie_returns_to_title_without_starting_or_advancing_the_world");
+            require(!event("opening_unavailable", ""), "the_real_opening_never_uses_a_missing_movie_or_decoder_fallback");
             pump(100);
             require(WorldScene::SimulationTime() == titleTime, "title_does_not_advance_world_simulation");
             image("01-title.ppm");
@@ -164,6 +198,7 @@ namespace PresentationSmoke
             WorldScene::Arrow(WorldScene::SpecialKey::F8, false);
             key(27);
             pump(5);
+            require(!OpeningCinematic::Active(), "returning_from_the_world_does_not_replay_the_opening");
             const auto savedTime = WorldScene::SimulationTime();
             pump(8);
             require(WorldScene::SimulationTime() == savedTime && Ashen::Game::HasSavedGame(),

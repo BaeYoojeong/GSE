@@ -88,7 +88,7 @@ namespace TitleScreen
         elapsed = std::fmod(elapsed + (std::clamp)(seconds, 0.f, .1f), 60.f);
     }
 
-    void Render()
+    void Render(float revealOpacity)
     {
         using namespace AshenRenderer;
         using namespace MagicalTheme;
@@ -140,6 +140,10 @@ namespace TitleScreen
         Panel(UiLeft, UiTop + Height - 32, Width, 32, Deep);
         Text(UiLeft + 18, UiTop + Height - 24, L"F11 소리 켜기/끄기 · -/+ 배경음 · ,/. 효과음", 13, Paper);
         Text(UiLeft + 650, UiTop + Height - 24, GameAudio::Status(), 13, Paper);
+        if (revealOpacity > 0)
+        {
+            Panel(UiLeft, UiTop, Width, Height, {0, 0, 0, (std::clamp)(revealOpacity, 0.f, 1.f)});
+        }
         EndFrame();
     }
 

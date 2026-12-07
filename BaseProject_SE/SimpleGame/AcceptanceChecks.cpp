@@ -19,7 +19,7 @@
 
 namespace Ashen
 {
-    int AcceptanceChecks::Run(const std::filesystem::path& directory, bool wardrobeOnly)
+    int AcceptanceChecks::Run(const std::filesystem::path& directory, bool wardrobeOnly, bool openingOnly)
     {
         using Json = nlohmann::json;
         if (!directory.is_absolute() || std::filesystem::exists(directory))
@@ -59,7 +59,13 @@ namespace Ashen
         game.headless = true;
         try
         {
-            if (wardrobeOnly)
+            if (openingOnly)
+            {
+                Opening(directory, require);
+                report["passed"] = true;
+                report["suite"] = "opening";
+            }
+            else if (wardrobeOnly)
             {
                 Equipment(require);
                 Wardrobe(require);
@@ -226,6 +232,7 @@ namespace Ashen
                 MapAndWaypoints(game, require);
                 OpenWorld(game, require);
                 AudioData(require);
+                Opening(directory, require);
                 BossMovement(require);
                 TownBoss(game, require);
                 BossPresentation(require);
